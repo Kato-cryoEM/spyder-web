@@ -1,110 +1,209 @@
 {
   "id": "detail_filter_edge",
-  "title": "Comparison 2 · Compare filter edges (TopHat vs Gaussian)",
-  "summary": "Two filters with the same cutoff but different edge shapes. Visualise the frequency response and the real-space ringing side-by-side.",
-  "category": "Comparison",
+  "title": {
+    "en": "Comparison 2 · Compare filter edges (TopHat vs Gaussian)",
+    "ja": "比較2 · フィルタのエッジ形状を比較する (TopHat と Gaussian)"
+  },
+  "summary": {
+    "en": "Two filters with the same cutoff but different edge shapes. Visualise the frequency response and the real-space ringing side-by-side.",
+    "ja": "同じカットオフ周波数でエッジ形状の異なる2つのフィルタ。周波数応答と実空間でのリンギングを並べて可視化します。"
+  },
+  "category": {
+    "en": "Comparison",
+    "ja": "詳細"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Compare low-pass edges (how the frequency cut is shaped)",
-      "body": "Same cutoff, different frequency-edge shape → very different real-space results:\n\n  • `tophat` — rectangular window; 1.0 below fc, 0.0 above. Sharpest cut, but real-space suffers from **ringing** (Gibbs bands around edges).\n  • `gauss`  — smooth `exp(-(f/fc)²/2)` decay. Zero ringing, but a touch of low-frequency softening.\n\nIn this tutorial we drop **two `filter.lp` nodes** side by side, set one to `kind=tophat` and the other to `kind=gauss`, and run the same input through both. One node supports all 5 filter shapes via its `kind` dropdown — no need to swap node types.",
+      "title": {
+        "en": "Compare low-pass edges (how the frequency cut is shaped)",
+        "ja": "ローパスのエッジ形状を比較する (周波数カットの形状)"
+      },
+      "body": {
+        "en": "Same cutoff, different frequency-edge shape → very different real-space results:\n\n  • `tophat` — rectangular window; 1.0 below fc, 0.0 above. Sharpest cut, but real-space suffers from **ringing** (Gibbs bands around edges).\n  • `gauss`  — smooth `exp(-(f/fc)²/2)` decay. Zero ringing, but a touch of low-frequency softening.\n\nIn this tutorial we drop **two `filter.lp` nodes** side by side, set one to `kind=tophat` and the other to `kind=gauss`, and run the same input through both. One node supports all 5 filter shapes via its `kind` dropdown — no need to swap node types.",
+        "ja": "同じカットオフでも、周波数エッジの形状が異なれば実空間の結果は大きく異なります:\n\n  • `tophat` — 矩形窓; fc 以下は 1.0、以上は 0.0。最も鋭いカットですが、実空間では **リンギング** (エッジ周辺のギブス帯) が発生します。\n  • `gauss`  — 滑らかな `exp(-(f/fc)²/2)` 減衰。リンギングはゼロですが、低周波側がわずかに軟化します。\n\n本チュートリアルでは **`filter.lp` ノードを2つ** 並べ、一方を `kind=tophat`、もう一方を `kind=gauss` に設定し、同じ入力を両方に通します。1つのノードが `kind` ドロップダウンで5種類すべてのフィルタ形状に対応するため、ノードタイプを差し替える必要はありません。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Siemens Star**. The radial wedges go higher-frequency toward the centre, so you can see 'where it was cut' at a glance. Sharp wedge boundaries (light→dark edges) also make **ringing visible as fringes**.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Siemens Star**. The radial wedges go higher-frequency toward the centre, so you can see 'where it was cut' at a glance. Sharp wedge boundaries (light→dark edges) also make **ringing visible as fringes**.",
+        "ja": "パレットの Data から **Test · Siemens Star** をドラッグします。放射状のくさびは中心に近づくほど高周波になるため、「どこがカットされたか」を一目で確認できます。鋭いくさび境界 (明→暗のエッジ) により、**リンギングがフリンジとして可視化されます**。"
+      },
       "target": { "tutorId": "palette:data.siemens", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.siemens" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.siemens` shows its image before filtering.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.siemens` shows its image before filtering.",
+        "ja": "▶ Run graph を押して、フィルタリング前に `data.siemens` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.siemens" }
     },
     {
       "id": "drop-lp1",
-      "title": "Drop the first Low-pass node",
-      "body": "The Filter category contains just **`Filter · Low-pass`** and **`Filter · High-pass`** (the old separate TopHat / Gaussian / Fermi / … nodes are all folded into the `kind` dropdown inside Low-pass).\n\nDrag **Filter · Low-pass** onto the canvas. We'll point this one at TopHat later (filter-shape switching happens in the Inspector's `kind` dropdown, not the palette).",
+      "title": {
+        "en": "Drop the first Low-pass node",
+        "ja": "1つ目のローパスノードを配置"
+      },
+      "body": {
+        "en": "The Filter category contains just **`Filter · Low-pass`** and **`Filter · High-pass`** (the old separate TopHat / Gaussian / Fermi / … nodes are all folded into the `kind` dropdown inside Low-pass).\n\nDrag **Filter · Low-pass** onto the canvas. We'll point this one at TopHat later (filter-shape switching happens in the Inspector's `kind` dropdown, not the palette).",
+        "ja": "Filter カテゴリには **`Filter · Low-pass`** と **`Filter · High-pass`** の2つしかありません (旧来の TopHat / Gaussian / Fermi / … の個別ノードはすべて Low-pass 内の `kind` ドロップダウンに統合されています)。\n\n**Filter · Low-pass** をキャンバスへドラッグします。後ほどこれを TopHat に設定します (フィルタ形状の切り替えはパレットではなく Inspector の `kind` ドロップダウンで行います)。"
+      },
       "target": { "tutorId": "palette:filter.lp", "cardSide": "right", "expandPaletteCategory": "Filter" },
       "action": { "kind": "add_node", "nodeType": "filter.lp" }
     },
     {
       "id": "wire-lp1",
-      "title": "Wire Siemens → Low-pass #1",
-      "body": "Drag Siemens Star's `image` output to Low-pass #1's `image` input.",
+      "title": {
+        "en": "Wire Siemens → Low-pass #1",
+        "ja": "Siemens → Low-pass #1 を配線"
+      },
+      "body": {
+        "en": "Drag Siemens Star's `image` output to Low-pass #1's `image` input.",
+        "ja": "Siemens Star の `image` 出力から Low-pass #1 の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.siemens", "srcPort": "image", "dstNodeType": "filter.lp", "dstPort": "image" }
     },
     {
       "id": "select-lp1",
-      "title": "Click Low-pass #1",
-      "body": "Click Low-pass #1. Core params: `kind` (filter shape), `fc` (cutoff in cycles/pixel; 0.5 = Nyquist), and `padding`. Extra params (`temp` or `fp`/`fs`) appear conditionally based on `kind`.",
+      "title": {
+        "en": "Click Low-pass #1",
+        "ja": "Low-pass #1 をクリック"
+      },
+      "body": {
+        "en": "Click Low-pass #1. Core params: `kind` (filter shape), `fc` (cutoff in cycles/pixel; 0.5 = Nyquist), and `padding`. Extra params (`temp` or `fp`/`fs`) appear conditionally based on `kind`.",
+        "ja": "Low-pass #1 をクリックします。主要パラメータ: `kind` (フィルタ形状)、`fc` (カットオフ、cycles/pixel; 0.5 = ナイキスト)、`padding`。`kind` に応じて追加パラメータ (`temp` や `fp`/`fs`) が条件付きで表示されます。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "filter.lp" }
     },
     {
       "id": "set-kind-tophat",
-      "title": "Set kind to tophat (this one is the TopHat side)",
-      "body": "Change the `kind` dropdown to **`tophat`**. Low-pass #1 becomes a rectangular-window TopHat; the response plot should show a rectangle (1 below fc, 0 above).",
+      "title": {
+        "en": "Set kind to tophat (this one is the TopHat side)",
+        "ja": "kind を tophat に設定 (このノードが TopHat 側)"
+      },
+      "body": {
+        "en": "Change the `kind` dropdown to **`tophat`**. Low-pass #1 becomes a rectangular-window TopHat; the response plot should show a rectangle (1 below fc, 0 above).",
+        "ja": "`kind` ドロップダウンを **`tophat`** に変更します。Low-pass #1 が矩形窓の TopHat になり、応答プロットには矩形 (fc 以下は 1、以上は 0) が表示されるはずです。"
+      },
       "target": { "tutorId": "param:kind", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "kind", "value": "tophat" }
     },
     {
       "id": "set-fc-tophat",
-      "title": "Lower fc to 0.08",
-      "body": "Enter **0.08** in `fc`. A fairly strong low-pass that makes both the cut and the ringing easy to see.",
+      "title": {
+        "en": "Lower fc to 0.08",
+        "ja": "fc を 0.08 に下げる"
+      },
+      "body": {
+        "en": "Enter **0.08** in `fc`. A fairly strong low-pass that makes both the cut and the ringing easy to see.",
+        "ja": "`fc` に **0.08** を入力します。やや強めのローパスで、カットもリンギングも見やすくなります。"
+      },
       "target": { "tutorId": "param:fc", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "fc", "value": 0.08 }
     },
     {
       "id": "drop-lp2",
-      "title": "Drop the second Low-pass node",
-      "body": "Drag another **Filter · Low-pass** next to Low-pass #1 — this will be the Gaussian side. We leave its `kind` at the default `gauss`, so no param tweak needed on the dropdown.",
+      "title": {
+        "en": "Drop the second Low-pass node",
+        "ja": "2つ目のローパスノードを配置"
+      },
+      "body": {
+        "en": "Drag another **Filter · Low-pass** next to Low-pass #1 — this will be the Gaussian side. We leave its `kind` at the default `gauss`, so no param tweak needed on the dropdown.",
+        "ja": "もう1つ **Filter · Low-pass** を Low-pass #1 の隣にドラッグします。こちらが Gaussian 側です。`kind` はデフォルトの `gauss` のまま使うので、ドロップダウンの変更は不要です。"
+      },
       "target": { "tutorId": "palette:filter.lp", "cardSide": "right", "expandPaletteCategory": "Filter" },
       "action": { "kind": "add_node", "nodeType": "filter.lp" }
     },
     {
       "id": "wire-lp2",
-      "title": "Wire Siemens → Low-pass #2",
-      "body": "From the **same** Siemens Star's `image` output, drag to the new Low-pass #2's `image` input. The same input flows through both filters in parallel.",
+      "title": {
+        "en": "Wire Siemens → Low-pass #2",
+        "ja": "Siemens → Low-pass #2 を配線"
+      },
+      "body": {
+        "en": "From the **same** Siemens Star's `image` output, drag to the new Low-pass #2's `image` input. The same input flows through both filters in parallel.",
+        "ja": "**同じ** Siemens Star の `image` 出力から、新しい Low-pass #2 の `image` 入力までドラッグします。同じ入力が両方のフィルタに並列に流れます。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.siemens", "srcPort": "image", "dstNodeType": "filter.lp", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `filter.lp`'s default behaviour becomes a baseline — the Gaussian side has already run — before we match its fc to TopHat.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `filter.lp`'s default behaviour becomes a baseline — the Gaussian side has already run — before we match its fc to TopHat.",
+        "ja": "▶ Run graph を押します。fc を TopHat と揃える前に、`filter.lp` のデフォルト動作を基準として確認します (Gaussian 側は既に実行されています)。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "filter.lp" }
     },
     {
       "id": "select-lp2",
-      "title": "Click Low-pass #2",
-      "body": "Click the new Low-pass #2. Leave `kind` at the default `gauss` — the response plot should now be a smooth bell curve (compare with TopHat's rectangle).",
+      "title": {
+        "en": "Click Low-pass #2",
+        "ja": "Low-pass #2 をクリック"
+      },
+      "body": {
+        "en": "Click the new Low-pass #2. Leave `kind` at the default `gauss` — the response plot should now be a smooth bell curve (compare with TopHat's rectangle).",
+        "ja": "新しい Low-pass #2 をクリックします。`kind` はデフォルトの `gauss` のままにしてください。応答プロットは滑らかなベル曲線になります (TopHat の矩形と比較してください)。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "filter.lp" }
     },
     {
       "id": "set-fc-gauss",
-      "title": "Set fc to 0.08 (same cutoff)",
-      "body": "Enter **0.08** — same fc as TopHat, so only the shape differs.",
+      "title": {
+        "en": "Set fc to 0.08 (same cutoff)",
+        "ja": "fc を 0.08 に設定 (同じカットオフ)"
+      },
+      "body": {
+        "en": "Enter **0.08** — same fc as TopHat, so only the shape differs.",
+        "ja": "**0.08** を入力します。TopHat と同じ fc にすることで、差は形状のみとなります。"
+      },
       "target": { "tutorId": "param:fc", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "fc", "value": 0.08 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Both Low-passes execute and show their result previews. Lay them side-by-side — the centres look similarly blurred, but look closely at the wedge edges:\n\n  • TopHat — **ring-shaped fringes** (ringing) hug each edge.\n  • Gaussian — edges transition smoothly, zero rings.\n\nClick to zoom for extra clarity.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Both Low-passes execute and show their result previews. Lay them side-by-side — the centres look similarly blurred, but look closely at the wedge edges:\n\n  • TopHat — **ring-shaped fringes** (ringing) hug each edge.\n  • Gaussian — edges transition smoothly, zero rings.\n\nClick to zoom for extra clarity.",
+        "ja": "▶ Run graph を押します。両方の Low-pass が実行され、結果のプレビューが表示されます。並べて比較してください — 中心部は同じようにぼけて見えますが、くさびのエッジをよく見てください:\n\n  • TopHat — **リング状のフリンジ** (リンギング) が各エッジに寄り添います。\n  • Gaussian — エッジは滑らかに遷移し、リングは全くありません。\n\nクリックしてズームするとさらに明瞭になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "filter.lp" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "A sharp cutoff costs you ringing in real space (= rectangular-window-in-frequency ↔ sinc-convolution in real space). Gaussian is Gaussian in both domains → least artifact, so it's the default low-pass choice in cryo-EM.\n\n**Next steps:** Change `kind` to `fermi` to reveal the `temp` parameter. Sweep `temp` from 0.001 (≈ TopHat) → 0.05 → 0.2 (≈ Gaussian) for a continuous sharpness knob. `butter` / `raised_cos` take two-band specs via `fp` / `fs`.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "A sharp cutoff costs you ringing in real space (= rectangular-window-in-frequency ↔ sinc-convolution in real space). Gaussian is Gaussian in both domains → least artifact, so it's the default low-pass choice in cryo-EM.\n\n**Next steps:** Change `kind` to `fermi` to reveal the `temp` parameter. Sweep `temp` from 0.001 (≈ TopHat) → 0.05 → 0.2 (≈ Gaussian) for a continuous sharpness knob. `butter` / `raised_cos` take two-band specs via `fp` / `fs`.",
+        "ja": "鋭いカットオフの代償として実空間にリンギングが発生します (= 周波数領域の矩形窓 ↔ 実空間での sinc 畳み込み)。Gaussian は両領域で Gaussian となり、アーティファクトが最小のため、cryo-EM での既定のローパス選択です。\n\n**次のステップ:** `kind` を `fermi` に変更すると `temp` パラメータが表示されます。`temp` を 0.001 (≈ TopHat) → 0.05 → 0.2 (≈ Gaussian) とスイープさせれば、連続的なシャープネスつまみとして使えます。`butter` / `raised_cos` は `fp` / `fs` で2帯域指定となります。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

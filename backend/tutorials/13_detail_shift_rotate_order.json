@@ -1,208 +1,391 @@
 {
   "id": "detail_shift_rotate_order",
-  "title": "Comparison 4 · Shift / rotate order dependency",
-  "summary": "Rotate→Shift vs Shift→Rotate produce different images (R·T ≠ T·R around the image centre). Subtract to visualise the gap.",
-  "category": "Comparison",
+  "title": {
+    "en": "Comparison 4 · Shift / rotate order dependency",
+    "ja": "比較4 · 平行移動と回転の順序依存性"
+  },
+  "summary": {
+    "en": "Rotate→Shift vs Shift→Rotate produce different images (R·T ≠ T·R around the image centre). Subtract to visualise the gap.",
+    "ja": "Rotate→Shift と Shift→Rotate では異なる画像が生成されます (画像中心を基準とする場合、R·T ≠ T·R)。差分をとって違いを可視化します。"
+  },
+  "category": {
+    "en": "Comparison",
+    "ja": "詳細"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "See how operator order matters",
-      "body": "Rotation and translation generally produce **different images** if you swap their order. Rotation is around the image centre, so:\n\n  • **Rotate → Shift**: rotate around the centre first, then translate by (dy, dx) in canvas coordinates.\n  • **Shift → Rotate**: translate (dy, dx) first → content is now offset from the centre; rotating lands it at R·(dy, dx) → the shift direction appears rotated by the angle.\n\nIn this tutorial we build two pipelines A / B and visualise **A − B** as a difference image. The SPIDER / RELION convention is 'rotate first, translate second' (= pipeline A's order), and you need to agree on this when propagating alignment parameters downstream.",
+      "title": {
+        "en": "See how operator order matters",
+        "ja": "演算子の順序が結果に与える影響を見る"
+      },
+      "body": {
+        "en": "Rotation and translation generally produce **different images** if you swap their order. Rotation is around the image centre, so:\n\n  • **Rotate → Shift**: rotate around the centre first, then translate by (dy, dx) in canvas coordinates.\n  • **Shift → Rotate**: translate (dy, dx) first → content is now offset from the centre; rotating lands it at R·(dy, dx) → the shift direction appears rotated by the angle.\n\nIn this tutorial we build two pipelines A / B and visualise **A − B** as a difference image. The SPIDER / RELION convention is 'rotate first, translate second' (= pipeline A's order), and you need to agree on this when propagating alignment parameters downstream.",
+        "ja": "回転と平行移動は、適用順序を入れ替えると一般に **異なる画像** を生成します。回転は画像中心を基準とするため:\n\n  • **Rotate → Shift**: 中心まわりに回転した後、キャンバス座標系で (dy, dx) だけ平行移動します。\n  • **Shift → Rotate**: 先に (dy, dx) だけ平行移動 → 内容が中心からオフセット → 回転により R·(dy, dx) の位置に移動 → 平行移動の方向が角度分だけ回転して見えます。\n\n本チュートリアルでは2つのパイプライン A / B を構築し、**A − B** を差分画像として可視化します。SPIDER / RELION の慣習は「先に回転、次に平行移動」(= パイプライン A の順序) であり、アラインメントパラメータを下流に伝搬させる際にはこの順序を合意しておく必要があります。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Checkerboard** (256×256). Its crisp step-edges make position shifts obvious.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Checkerboard** (256×256). Its crisp step-edges make position shifts obvious.",
+        "ja": "パレットの Data から **Test · Checkerboard** (256×256) をドラッグします。鋭いステップエッジのおかげで位置のずれが明瞭に分かります。"
+      },
       "target": { "tutorId": "palette:data.checker", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.checker" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.checker` shows its image before we build the two pipelines.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.checker` shows its image before we build the two pipelines.",
+        "ja": "▶ Run graph を押して、2つのパイプラインを構築する前に `data.checker` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.checker" }
     },
     {
       "id": "drop-rotate-a",
-      "title": "Pipeline A · drop Rotate",
-      "body": "Build pipeline A (Rotate → Shift) first. From Geometry, drag **Rotate** (`geom.rotate`).",
+      "title": {
+        "en": "Pipeline A · drop Rotate",
+        "ja": "パイプライン A · Rotate を配置"
+      },
+      "body": {
+        "en": "Build pipeline A (Rotate → Shift) first. From Geometry, drag **Rotate** (`geom.rotate`).",
+        "ja": "まずパイプライン A (Rotate → Shift) を構築します。Geometry から **Rotate** (`geom.rotate`) をドラッグします。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-ra",
-      "title": "Wire Checker → Rotate (A)",
-      "body": "Drag Checker's `image` output to Rotate's `image` input.",
+      "title": {
+        "en": "Wire Checker → Rotate (A)",
+        "ja": "Checker → Rotate (A) を配線"
+      },
+      "body": {
+        "en": "Drag Checker's `image` output to Rotate's `image` input.",
+        "ja": "Checker の `image` 出力から Rotate の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "select-ra",
-      "title": "Click Rotate (A)",
-      "body": "Click this Rotate. We'll set `angle_deg` in the Inspector.",
+      "title": {
+        "en": "Click Rotate (A)",
+        "ja": "Rotate (A) をクリック"
+      },
+      "body": {
+        "en": "Click this Rotate. We'll set `angle_deg` in the Inspector.",
+        "ja": "この Rotate をクリックします。Inspector で `angle_deg` を設定します。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-ra-angle",
-      "title": "Set angle_deg to 30",
-      "body": "Enter **30** in `angle_deg`. Off-axis angles bring out the order-dependence more clearly.",
+      "title": {
+        "en": "Set angle_deg to 30",
+        "ja": "angle_deg を 30 に設定"
+      },
+      "body": {
+        "en": "Enter **30** in `angle_deg`. Off-axis angles bring out the order-dependence more clearly.",
+        "ja": "`angle_deg` に **30** を入力します。軸外の角度にすることで順序依存性がより明瞭に現れます。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 30 }
     },
     {
       "id": "drop-shift-a",
-      "title": "Pipeline A · drop Shift",
-      "body": "From Geometry, drag **Shift** (`geom.shift`). Place it after Rotate (A).",
+      "title": {
+        "en": "Pipeline A · drop Shift",
+        "ja": "パイプライン A · Shift を配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Shift** (`geom.shift`). Place it after Rotate (A).",
+        "ja": "Geometry から **Shift** (`geom.shift`) をドラッグします。Rotate (A) の後に配置してください。"
+      },
       "target": { "tutorId": "palette:geom.shift", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.shift" }
     },
     {
       "id": "wire-ra-sa",
-      "title": "Wire Rotate (A) → Shift (A)",
-      "body": "Drag Rotate's `image` output to Shift's `image` input — pipeline A (Rotate → Shift) is now assembled.",
+      "title": {
+        "en": "Wire Rotate (A) → Shift (A)",
+        "ja": "Rotate (A) → Shift (A) を配線"
+      },
+      "body": {
+        "en": "Drag Rotate's `image` output to Shift's `image` input — pipeline A (Rotate → Shift) is now assembled.",
+        "ja": "Rotate の `image` 出力から Shift の `image` 入力までドラッグします。これでパイプライン A (Rotate → Shift) が完成しました。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "geom.shift", "dstPort": "image" }
     },
     {
       "id": "select-sa",
-      "title": "Click Shift (A)",
-      "body": "Click this Shift.",
+      "title": {
+        "en": "Click Shift (A)",
+        "ja": "Shift (A) をクリック"
+      },
+      "body": {
+        "en": "Click this Shift.",
+        "ja": "この Shift をクリックします。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.shift" }
     },
     {
       "id": "set-sa-dx",
-      "title": "Set dx to 40",
-      "body": "Enter **40** in `dx`. Pipeline A becomes: rotate 30° → shift right 40 px.",
+      "title": {
+        "en": "Set dx to 40",
+        "ja": "dx を 40 に設定"
+      },
+      "body": {
+        "en": "Enter **40** in `dx`. Pipeline A becomes: rotate 30° → shift right 40 px.",
+        "ja": "`dx` に **40** を入力します。パイプライン A は「30° 回転 → 右に 40 px 平行移動」となります。"
+      },
       "target": { "tutorId": "param:dx", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "dx", "value": 40 }
     },
     {
       "id": "drop-shift-b",
-      "title": "Pipeline B · drop Shift",
-      "body": "Now build pipeline B (Shift → Rotate). From Geometry, drag another **Shift**.",
+      "title": {
+        "en": "Pipeline B · drop Shift",
+        "ja": "パイプライン B · Shift を配置"
+      },
+      "body": {
+        "en": "Now build pipeline B (Shift → Rotate). From Geometry, drag another **Shift**.",
+        "ja": "次にパイプライン B (Shift → Rotate) を構築します。Geometry からもう1つ **Shift** をドラッグします。"
+      },
       "target": { "tutorId": "palette:geom.shift", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.shift" }
     },
     {
       "id": "wire-sb",
-      "title": "Wire Checker → Shift (B)",
-      "body": "Drag Checker's `image` output to the new Shift's `image` input.",
+      "title": {
+        "en": "Wire Checker → Shift (B)",
+        "ja": "Checker → Shift (B) を配線"
+      },
+      "body": {
+        "en": "Drag Checker's `image` output to the new Shift's `image` input.",
+        "ja": "Checker の `image` 出力から、新しい Shift の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "geom.shift", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `geom.shift`'s default behaviour becomes a baseline before we set the same dx as pipeline A.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `geom.shift`'s default behaviour becomes a baseline before we set the same dx as pipeline A.",
+        "ja": "▶ Run graph を押します。パイプライン A と同じ dx を設定する前に、`geom.shift` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.shift" }
     },
     {
       "id": "select-sb",
-      "title": "Click Shift (B)",
-      "body": "Click the new Shift.",
+      "title": {
+        "en": "Click Shift (B)",
+        "ja": "Shift (B) をクリック"
+      },
+      "body": {
+        "en": "Click the new Shift.",
+        "ja": "新しい Shift をクリックします。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.shift" }
     },
     {
       "id": "set-sb-dx",
-      "title": "Set dx to 40 (same)",
-      "body": "Enter **40** in `dx` — identical to pipeline A for a fair comparison.",
+      "title": {
+        "en": "Set dx to 40 (same)",
+        "ja": "dx を 40 に設定 (同じ)"
+      },
+      "body": {
+        "en": "Enter **40** in `dx` — identical to pipeline A for a fair comparison.",
+        "ja": "`dx` に **40** を入力します。パイプライン A と同一にすることで公平な比較となります。"
+      },
       "target": { "tutorId": "param:dx", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "dx", "value": 40 }
     },
     {
       "id": "drop-rotate-b",
-      "title": "Pipeline B · drop Rotate",
-      "body": "Drag another **Rotate**. Place it after Shift (B).",
+      "title": {
+        "en": "Pipeline B · drop Rotate",
+        "ja": "パイプライン B · Rotate を配置"
+      },
+      "body": {
+        "en": "Drag another **Rotate**. Place it after Shift (B).",
+        "ja": "もう1つ **Rotate** をドラッグします。Shift (B) の後に配置してください。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-sb-rb",
-      "title": "Wire Shift (B) → Rotate (B)",
-      "body": "Drag Shift (B)'s `image` output to Rotate's `image` input — pipeline B (Shift → Rotate) is now assembled.",
+      "title": {
+        "en": "Wire Shift (B) → Rotate (B)",
+        "ja": "Shift (B) → Rotate (B) を配線"
+      },
+      "body": {
+        "en": "Drag Shift (B)'s `image` output to Rotate's `image` input — pipeline B (Shift → Rotate) is now assembled.",
+        "ja": "Shift (B) の `image` 出力から Rotate の `image` 入力までドラッグします。これでパイプライン B (Shift → Rotate) が完成しました。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.shift", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_3",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `geom.rotate`'s default behaviour becomes a baseline before we set the same angle as pipeline A.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `geom.rotate`'s default behaviour becomes a baseline before we set the same angle as pipeline A.",
+        "ja": "▶ Run graph を押します。パイプライン A と同じ角度を設定する前に、`geom.rotate` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "select-rb",
-      "title": "Click Rotate (B)",
-      "body": "Click this Rotate.",
+      "title": {
+        "en": "Click Rotate (B)",
+        "ja": "Rotate (B) をクリック"
+      },
+      "body": {
+        "en": "Click this Rotate.",
+        "ja": "この Rotate をクリックします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-rb-angle",
-      "title": "Set angle_deg to 30 (same)",
-      "body": "Enter **30** — same conditions as Rotate (A).",
+      "title": {
+        "en": "Set angle_deg to 30 (same)",
+        "ja": "angle_deg を 30 に設定 (同じ)"
+      },
+      "body": {
+        "en": "Enter **30** — same conditions as Rotate (A).",
+        "ja": "**30** を入力します。Rotate (A) と同条件です。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 30 }
     },
     {
       "id": "drop-binop",
-      "title": "Drop arith.binop for the A − B diff",
-      "body": "From Arithmetic, drag **Arithmetic · a ∘ b**. Subtracting A and B visualises the order dependence.",
+      "title": {
+        "en": "Drop arith.binop for the A − B diff",
+        "ja": "A − B の差分用に arith.binop を配置"
+      },
+      "body": {
+        "en": "From Arithmetic, drag **Arithmetic · a ∘ b**. Subtracting A and B visualises the order dependence.",
+        "ja": "Arithmetic から **Arithmetic · a ∘ b** をドラッグします。A から B を減算することで順序依存性が可視化されます。"
+      },
       "target": { "tutorId": "palette:arith.binop", "cardSide": "right", "expandPaletteCategory": "Arithmetic" },
       "action": { "kind": "add_node", "nodeType": "arith.binop" }
     },
     {
       "id": "wire-binop-a",
-      "title": "Wire Shift (A) → binop.a",
-      "body": "Drag pipeline A's final Shift node's `image` output to arith.binop's `a` input.",
+      "title": {
+        "en": "Wire Shift (A) → binop.a",
+        "ja": "Shift (A) → binop.a を配線"
+      },
+      "body": {
+        "en": "Drag pipeline A's final Shift node's `image` output to arith.binop's `a` input.",
+        "ja": "パイプライン A の最終 Shift ノードの `image` 出力から arith.binop の `a` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.shift", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "a" }
     },
     {
       "id": "wire-binop-b",
-      "title": "Wire Rotate (B) → binop.b",
-      "body": "Drag pipeline B's final Rotate node's `image` output to the same arith.binop's `b` input.",
+      "title": {
+        "en": "Wire Rotate (B) → binop.b",
+        "ja": "Rotate (B) → binop.b を配線"
+      },
+      "body": {
+        "en": "Drag pipeline B's final Rotate node's `image` output to the same arith.binop's `b` input.",
+        "ja": "パイプライン B の最終 Rotate ノードの `image` 出力から、同じ arith.binop の `b` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "b" }
     },
     {
       "id": "_run_after_wire_4",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `arith.binop`'s default behaviour becomes a baseline before we flip the op to sub.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `arith.binop`'s default behaviour becomes a baseline before we flip the op to sub.",
+        "ja": "▶ Run graph を押します。op を sub に切り替える前に、`arith.binop` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "select-binop",
-      "title": "Click binop",
-      "body": "Click arith.binop.",
+      "title": {
+        "en": "Click binop",
+        "ja": "binop をクリック"
+      },
+      "body": {
+        "en": "Click arith.binop.",
+        "ja": "arith.binop をクリックします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "arith.binop" }
     },
     {
       "id": "set-op",
-      "title": "Set op to sub",
-      "body": "Change `op` to **`sub`** — output becomes `A − B`.",
+      "title": {
+        "en": "Set op to sub",
+        "ja": "op を sub に設定"
+      },
+      "body": {
+        "en": "Change `op` to **`sub`** — output becomes `A − B`.",
+        "ja": "`op` を **`sub`** に変更します。出力は `A − B` となります。"
+      },
       "target": { "tutorId": "param:op", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "op", "value": "sub" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Both pipelines and the diff execute. What to notice:\n\n  1. **Compare the A and B previews** — the checkerboard grid is clearly in different places. A is shifted 40 px right; B's shift direction has been rotated 30° so it lands up-and-right.\n  2. **Diff (A − B) preview on binop** — bright/dark bands follow the checker outlines. Amplitude reaches nearly the original dynamic range (0..1) — a direct view of how big the order-violation offset is.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Both pipelines and the diff execute. What to notice:\n\n  1. **Compare the A and B previews** — the checkerboard grid is clearly in different places. A is shifted 40 px right; B's shift direction has been rotated 30° so it lands up-and-right.\n  2. **Diff (A − B) preview on binop** — bright/dark bands follow the checker outlines. Amplitude reaches nearly the original dynamic range (0..1) — a direct view of how big the order-violation offset is.",
+        "ja": "▶ Run graph を押します。両パイプラインと差分が実行されます。注目すべき点:\n\n  1. **A と B のプレビューを比較** — チェッカーボードのグリッドが明らかに異なる位置にあります。A は 40 px 右にシフト、B はシフト方向が 30° 回転しているため右上方向に移動しています。\n  2. **binop の差分 (A − B) プレビュー** — 明暗の帯がチェッカーの輪郭に沿って現れます。振幅は元のダイナミックレンジ (0..1) に近く達し、順序違反によるオフセットの大きさを直接可視化しています。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "**Takeaway:** rotation is centre-anchored, translation is in canvas coordinates → `R·T ≠ T·R` (**non-commutative**). When propagating alignment outputs downstream, you must agree on the application order. The SPIDER / RELION convention is **rotate first, translate second** (= pipeline A order).\n\n**Play with it:**\n  • Set either `dx` or `angle_deg` to 0 — A − B collapses to zero (order doesn't matter if one of them is identity).\n  • Set `angle_deg` to 90 — integer-multiple right-angle rotations still leave a diff (the shift direction after rotation is totally different).\n  • Switch arith.binop's `op` to `div` for a ratio visualisation — same shape, different reading.\n\nNext: **Comparison 5 · Rotate N times — accumulating interpolation error** — looks at how splitting the same total rotation across many passes affects interpolation loss.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "**Takeaway:** rotation is centre-anchored, translation is in canvas coordinates → `R·T ≠ T·R` (**non-commutative**). When propagating alignment outputs downstream, you must agree on the application order. The SPIDER / RELION convention is **rotate first, translate second** (= pipeline A order).\n\n**Play with it:**\n  • Set either `dx` or `angle_deg` to 0 — A − B collapses to zero (order doesn't matter if one of them is identity).\n  • Set `angle_deg` to 90 — integer-multiple right-angle rotations still leave a diff (the shift direction after rotation is totally different).\n  • Switch arith.binop's `op` to `div` for a ratio visualisation — same shape, different reading.\n\nNext: **Comparison 5 · Rotate N times — accumulating interpolation error** — looks at how splitting the same total rotation across many passes affects interpolation loss.",
+        "ja": "**要点:** 回転は中心を基準、平行移動はキャンバス座標系 → `R·T ≠ T·R` (**非可換**)。アラインメント出力を下流に伝搬させる際には、適用順序を合意しておく必要があります。SPIDER / RELION の慣習は **先に回転、次に平行移動** (= パイプライン A の順序) です。\n\n**試してみよう:**\n  • `dx` か `angle_deg` のいずれかを 0 に設定 — A − B はゼロになります (一方が恒等変換なら順序は無関係)。\n  • `angle_deg` を 90 に設定 — 直角の整数倍回転でも差分は残ります (回転後のシフト方向が全く異なるため)。\n  • arith.binop の `op` を `div` に切り替えると比率として可視化できます — 形状は同じで読み方が変わります。\n\n次は **比較5 · N 回の回転 — 補間誤差の積み重ね** — 同じ合計回転を多数の回に分けた場合に補間誤差がどう蓄積するかを見ます。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

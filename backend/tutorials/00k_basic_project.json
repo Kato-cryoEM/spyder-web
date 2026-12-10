@@ -1,103 +1,196 @@
 {
   "id": "basic_project",
-  "title": "Basic 11 · Project a 3D structure",
-  "summary": "Generate even Euler angles with VO EA, then project a β-gal volume at each angle with PJ 3Q to produce a projection stack.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 11 · Project a 3D structure",
+    "ja": "基礎11 · 3D 構造を投影"
+  },
+  "summary": {
+    "en": "Generate even Euler angles with VO EA, then project a β-gal volume at each angle with PJ 3Q to produce a projection stack.",
+    "ja": "VO EA で均等なオイラー角を生成し、PJ 3Q で β-gal ボリュームを各角度で投影して投影スタックを作成します。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try projection",
-      "body": "To anchor the principle of cryo-EM analysis, practise the forward problem: **3D structure → 2D projection at a known viewing direction**.\n\nPipeline:\n  1. Pull the **β-gal** map3d as a 3D structure.\n  2. Generate an even Euler-angle set on the sphere with **VO EA**.\n  3. Feed the volume + the angle set into **PJ 3Q (Project volume)** to get a stack of projections.\n\nThis is the \"ground-truth\" side of real data analysis (whose inverse is particles → angle estimation → 3D reconstruction) — a clean place to observe the principle.",
+      "title": {
+        "en": "Try projection",
+        "ja": "投影を試す"
+      },
+      "body": {
+        "en": "To anchor the principle of cryo-EM analysis, practise the forward problem: **3D structure → 2D projection at a known viewing direction**.\n\nPipeline:\n  1. Pull the **β-gal** map3d as a 3D structure.\n  2. Generate an even Euler-angle set on the sphere with **VO EA**.\n  3. Feed the volume + the angle set into **PJ 3Q (Project volume)** to get a stack of projections.\n\nThis is the \"ground-truth\" side of real data analysis (whose inverse is particles → angle estimation → 3D reconstruction) — a clean place to observe the principle.",
+        "ja": "cryo-EM 解析の原理を定着させるため、順問題を練習します: **3D 構造 → 既知の視線方向での 2D 投影**。\n\nパイプライン:\n  1. **β-gal** の map3d を 3D 構造として取得します。\n  2. **VO EA** で球面上に均等なオイラー角セットを生成します。\n  3. ボリュームと角度セットを **PJ 3Q (Project volume)** に入力し、投影スタックを得ます。\n\nこれは実データ解析の「グラウンドトゥルース」側 (逆問題は 粒子 → 角度推定 → 3D 再構成) に相当し、原理を観察するのに最適な設定です。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-betagal",
-      "title": "Drop the β-gal node",
-      "body": "From Palette (Data), drag **Test · β-gal**. A β-galactosidase map from the RELION tutorial.",
+      "title": {
+        "en": "Drop the β-gal node",
+        "ja": "β-gal ノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · β-gal**. A β-galactosidase map from the RELION tutorial.",
+        "ja": "パレットの Data から **Test · β-gal** をドラッグします。RELION チュートリアルの β-ガラクトシダーゼマップです。"
+      },
       "target": { "tutorId": "palette:data.betagal", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.betagal" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.betagal` emits its default image (an average class).",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.betagal` emits its default image (an average class).",
+        "ja": "▶ Run graph を押して `data.betagal` に既定の画像 (平均クラス) を出力させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.betagal" }
     },
     {
       "id": "select-betagal",
-      "title": "Click β-gal",
-      "body": "Click the β-gal node. The Inspector reveals `variant` / `class_index` / `size`.",
+      "title": {
+        "en": "Click β-gal",
+        "ja": "β-gal をクリック"
+      },
+      "body": {
+        "en": "Click the β-gal node. The Inspector reveals `variant` / `class_index` / `size`.",
+        "ja": "β-gal ノードをクリックします。Inspector に `variant` / `class_index` / `size` が表示されます。"
+      },
       "target": { "tutorId": "node:data.betagal", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "data.betagal" }
     },
     {
       "id": "set-variant",
-      "title": "Set variant to map3d",
-      "body": "Change `variant` to **`map3d`** so β-gal emits its 3D density map; the right-hand output port switches to `volume`.",
+      "title": {
+        "en": "Set variant to map3d",
+        "ja": "variant を map3d に設定"
+      },
+      "body": {
+        "en": "Change `variant` to **`map3d`** so β-gal emits its 3D density map; the right-hand output port switches to `volume`.",
+        "ja": "`variant` を **`map3d`** に変更すると、β-gal は 3D 密度マップを出力します。右側の出力ポートが `volume` に切り替わります。"
+      },
       "target": { "tutorId": "param:variant", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "variant", "value": "map3d" }
     },
     {
       "id": "set-size",
-      "title": "Set size to 64",
-      "body": "Change `size` to **64**. A 64³ voxel grid keeps the compute fast (native is 128³); good for a lesson that finishes in seconds.",
+      "title": {
+        "en": "Set size to 64",
+        "ja": "size を 64 に設定"
+      },
+      "body": {
+        "en": "Change `size` to **64**. A 64³ voxel grid keeps the compute fast (native is 128³); good for a lesson that finishes in seconds.",
+        "ja": "`size` を **64** に変更します。64³ ボクセルグリッドなら計算が高速に保てます (ネイティブは 128³)。数秒で終わるレッスンに適したサイズです。"
+      },
       "target": { "tutorId": "param:size", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "size", "value": 64 }
     },
     {
       "id": "drop-voea",
-      "title": "Drop VO EA (Even Euler angles)",
-      "body": "From Reconstruction, drag **Even Euler angles** (`recon.voea`) — SPIDER's VO EA. It produces a (quasi-) uniform Euler-angle set on the sphere plus `eulers_csv` (phi,theta,psi text) and `num_angles`.",
+      "title": {
+        "en": "Drop VO EA (Even Euler angles)",
+        "ja": "VO EA (均等オイラー角) を配置"
+      },
+      "body": {
+        "en": "From Reconstruction, drag **Even Euler angles** (`recon.voea`) — SPIDER's VO EA. It produces a (quasi-) uniform Euler-angle set on the sphere plus `eulers_csv` (phi,theta,psi text) and `num_angles`.",
+        "ja": "Reconstruction から **Even Euler angles** (`recon.voea`) をドラッグします — SPIDER の VO EA に相当します。球面上に (準) 一様なオイラー角セットを生成し、`eulers_csv` (phi,theta,psi のテキスト) と `num_angles` を出力します。"
+      },
       "target": { "tutorId": "palette:recon.voea", "cardSide": "right", "expandPaletteCategory": "Reconstruction" },
       "action": { "kind": "add_node", "nodeType": "recon.voea" }
     },
     {
       "id": "select-voea",
-      "title": "Click VO EA",
-      "body": "Click VO EA. The Inspector reveals `delta_theta` (angular pitch), `theta_min/max`, `phi_min/max`, and `symmetry`.",
+      "title": {
+        "en": "Click VO EA",
+        "ja": "VO EA をクリック"
+      },
+      "body": {
+        "en": "Click VO EA. The Inspector reveals `delta_theta` (angular pitch), `theta_min/max`, `phi_min/max`, and `symmetry`.",
+        "ja": "VO EA をクリックします。Inspector に `delta_theta` (角度ピッチ)、`theta_min/max`、`phi_min/max`、`symmetry` が表示されます。"
+      },
       "target": { "tutorId": "node:recon.voea", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "recon.voea" }
     },
     {
       "id": "set-delta-theta",
-      "title": "Set delta_theta to 30",
-      "body": "Enter **30** in `delta_theta` — theta pitch is 30°, phi is thinned proportionally to sin(theta). Result: roughly **~30 viewing directions** uniformly spread on the hemisphere (confirm in the `num_angles` output). Smaller values densify the grid (default 15° gives ~80).",
+      "title": {
+        "en": "Set delta_theta to 30",
+        "ja": "delta_theta を 30 に設定"
+      },
+      "body": {
+        "en": "Enter **30** in `delta_theta` — theta pitch is 30°, phi is thinned proportionally to sin(theta). Result: roughly **~30 viewing directions** uniformly spread on the hemisphere (confirm in the `num_angles` output). Smaller values densify the grid (default 15° gives ~80).",
+        "ja": "`delta_theta` に **30** を入力します — theta ピッチは 30°、phi は sin(theta) に比例して間引かれます。結果として半球上に **約 30 方向** の視線が均等に分布します (`num_angles` 出力で確認できます)。値を小さくするとグリッドが密になります (既定 15° では約 80 方向)。"
+      },
       "target": { "tutorId": "param:delta_theta", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "delta_theta", "value": 30 }
     },
     {
       "id": "drop-pj3q",
-      "title": "Drop PJ 3Q (Project volume)",
-      "body": "From Reconstruction, drag **Project volume** (`recon.pj3q`) — SPIDER's PJ 3Q. It projects a volume at the given Euler angles and returns the 2D projections as a stack.",
+      "title": {
+        "en": "Drop PJ 3Q (Project volume)",
+        "ja": "PJ 3Q (Project volume) を配置"
+      },
+      "body": {
+        "en": "From Reconstruction, drag **Project volume** (`recon.pj3q`) — SPIDER's PJ 3Q. It projects a volume at the given Euler angles and returns the 2D projections as a stack.",
+        "ja": "Reconstruction から **Project volume** (`recon.pj3q`) をドラッグします — SPIDER の PJ 3Q に相当します。与えられたオイラー角でボリュームを投影し、2D 投影をスタックとして返します。"
+      },
       "target": { "tutorId": "palette:recon.pj3q", "cardSide": "right", "expandPaletteCategory": "Reconstruction" },
       "action": { "kind": "add_node", "nodeType": "recon.pj3q" }
     },
     {
       "id": "wire-volume",
-      "title": "Wire β-gal.volume → PJ 3Q.volume",
-      "body": "Drag from β-gal's `volume` output to PJ 3Q's `volume` input — the 3D structure to project.",
+      "title": {
+        "en": "Wire β-gal.volume → PJ 3Q.volume",
+        "ja": "β-gal.volume → PJ 3Q.volume を配線"
+      },
+      "body": {
+        "en": "Drag from β-gal's `volume` output to PJ 3Q's `volume` input — the 3D structure to project.",
+        "ja": "β-gal の `volume` 出力から PJ 3Q の `volume` 入力までドラッグします — 投影対象の 3D 構造です。"
+      },
       "target": { "tutorId": "node:recon.pj3q", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.betagal", "srcPort": "volume", "dstNodeType": "recon.pj3q", "dstPort": "volume" }
     },
     {
       "id": "wire-eulers",
-      "title": "Wire VO EA.eulers_csv → PJ 3Q.eulers_csv",
-      "body": "Drag from VO EA's `eulers_csv` output (string port) to the ◇ (wireable marker) on PJ 3Q's `eulers_csv` parameter. Each row's viewing direction drives one projection.\n\nWith PJ 3Q's `batch` = ON (default), the output stack has one projection per row — `num_angles` frames in total.",
+      "title": {
+        "en": "Wire VO EA.eulers_csv → PJ 3Q.eulers_csv",
+        "ja": "VO EA.eulers_csv → PJ 3Q.eulers_csv を配線"
+      },
+      "body": {
+        "en": "Drag from VO EA's `eulers_csv` output (string port) to the ◇ (wireable marker) on PJ 3Q's `eulers_csv` parameter. Each row's viewing direction drives one projection.\n\nWith PJ 3Q's `batch` = ON (default), the output stack has one projection per row — `num_angles` frames in total.",
+        "ja": "VO EA の `eulers_csv` 出力 (文字列ポート) から PJ 3Q の `eulers_csv` パラメータの ◇ (配線可能マーカー) までドラッグします。各行の視線方向が 1 投影を生成します。\n\nPJ 3Q の `batch` = ON (既定) では、出力スタックは 1 行あたり 1 投影となり、合計で `num_angles` フレームになります。"
+      },
       "target": { "tutorId": "node:recon.pj3q", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "recon.voea", "srcPort": "eulers_csv", "dstNodeType": "recon.pj3q", "dstPort": "eulers_csv" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. β-gal map3d → VO EA builds the angle list; PJ 3Q projects the volume along each direction.\n\nThe PJ 3Q node shows a stack of projections. Sweep through them to see β-gal's shell + central hole from different viewing directions.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. β-gal map3d → VO EA builds the angle list; PJ 3Q projects the volume along each direction.\n\nThe PJ 3Q node shows a stack of projections. Sweep through them to see β-gal's shell + central hole from different viewing directions.",
+        "ja": "▶ Run graph を押します。β-gal map3d → VO EA が角度リストを構築し、PJ 3Q がボリュームを各方向に投影します。\n\nPJ 3Q ノードに投影スタックが表示されます。スクロールすると、β-gal のシェルと中央の空洞が異なる視線方向から見える様子を確認できます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "recon.pj3q" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "**Play with it:**\n  - Sweep VO EA's `delta_theta` 15 → 45 — the projection count rises/falls.\n  - Set `symmetry` to `c2` / `d2` — restrict to the asymmetric unit, halving / quartering the angle count (β-gal is actually D2).\n  - Toggle PJ 3Q's `method` between `fourier` and `real` — Fourier is ~20–50× faster at large box.\n  - Turn `batch` OFF and set `phi/theta/psi` manually to get a single projection at a specific direction.\n\nReverse the flow (projection stack + angles → 3D) and you get the back-projection in **Comparison 3 · 3D reconstruction of β-gal**. Once projection is intuitive, that lesson becomes easy to follow.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "**Play with it:**\n  - Sweep VO EA's `delta_theta` 15 → 45 — the projection count rises/falls.\n  - Set `symmetry` to `c2` / `d2` — restrict to the asymmetric unit, halving / quartering the angle count (β-gal is actually D2).\n  - Toggle PJ 3Q's `method` between `fourier` and `real` — Fourier is ~20–50× faster at large box.\n  - Turn `batch` OFF and set `phi/theta/psi` manually to get a single projection at a specific direction.\n\nReverse the flow (projection stack + angles → 3D) and you get the back-projection in **Comparison 3 · 3D reconstruction of β-gal**. Once projection is intuitive, that lesson becomes easy to follow.",
+        "ja": "**試してみよう:**\n  - VO EA の `delta_theta` を 15 → 45 と変えてみると、投影数が増減します。\n  - `symmetry` を `c2` / `d2` に設定すると、非対称ユニットに制限され、角度数が半分 / 4 分の 1 になります (β-gal は実際には D2 対称です)。\n  - PJ 3Q の `method` を `fourier` と `real` で切り替えてみると、大きなボックスではフーリエ方式が約 20〜50 倍高速です。\n  - `batch` を OFF にして `phi/theta/psi` を手動指定すると、特定方向の単一投影が得られます。\n\nフローを逆転 (投影スタック + 角度 → 3D) すると、**Comparison 3 · β-gal の 3D 再構成** での逆投影になります。投影が直感的に理解できていれば、そのレッスンはスムーズに進められます。"
+      },
       "target": { "tutorId": "node:recon.pj3q", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

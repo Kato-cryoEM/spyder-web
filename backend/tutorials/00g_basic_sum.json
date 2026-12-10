@@ -1,75 +1,144 @@
 {
   "id": "basic_sum",
-  "title": "Basic 7 · Sum two images",
-  "summary": "Arithmetic a+b on two test images via arith.binop with op=add. The atomic class-averaging operation.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 7 · Sum two images",
+    "ja": "基礎7 · 2枚の画像を加算"
+  },
+  "summary": {
+    "en": "Arithmetic a+b on two test images via arith.binop with op=add. The atomic class-averaging operation.",
+    "ja": "arith.binop の op=add を使って2枚のテスト画像に対して a+b の演算を行います。クラス平均化の原子的な操作です。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try image addition",
-      "body": "Add two images pixel-by-pixel. In cryo-EM this is the atomic operation of **class averaging** — aligning many particle images and summing them to raise S/N. Here we add two different test images and watch the two patterns combine.",
+      "title": {
+        "en": "Try image addition",
+        "ja": "画像の加算を試す"
+      },
+      "body": {
+        "en": "Add two images pixel-by-pixel. In cryo-EM this is the atomic operation of **class averaging** — aligning many particle images and summing them to raise S/N. Here we add two different test images and watch the two patterns combine.",
+        "ja": "2枚の画像をピクセル単位で加算します。cryo-EM では **クラス平均化** の原子的な操作にあたり、多数の粒子画像を整列させて加算することで S/N を上げます。ここでは異なる2枚のテスト画像を加算し、2つのパターンが組み合わさる様子を観察します。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-clock",
-      "title": "Drop the Clock image",
-      "body": "From Palette (Data), drag **Test · Clock face** (128×128).",
+      "title": {
+        "en": "Drop the Clock image",
+        "ja": "Clock 画像を配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Clock face** (128×128).",
+        "ja": "パレットの Data から **Test · Clock face** (128×128) をドラッグします。"
+      },
       "target": { "tutorId": "palette:data.clock", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.clock" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.clock` shows its image before we add the next input.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.clock` shows its image before we add the next input.",
+        "ja": "次の入力を追加する前に、▶ Run graph を押して `data.clock` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.clock" }
     },
     {
       "id": "drop-checker",
-      "title": "Drop the Checker image",
-      "body": "From Palette (Data), drag **Test · Checkerboard** (`data.checker`) — a 128×128 checkerboard.",
+      "title": {
+        "en": "Drop the Checker image",
+        "ja": "Checker 画像を配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Checkerboard** (`data.checker`) — a 128×128 checkerboard.",
+        "ja": "パレットの Data から **Test · Checkerboard** (`data.checker`) — 128×128 のチェッカーボード画像をドラッグします。"
+      },
       "target": { "tutorId": "palette:data.checker", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.checker" }
     },
     {
       "id": "_run_after_add_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.checker` now also has a preview — you can see both source images before combining them.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.checker` now also has a preview — you can see both source images before combining them.",
+        "ja": "▶ Run graph を押すと `data.checker` にもプレビューが表示され、合成前に両方の元画像を確認できます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.checker" }
     },
     {
       "id": "drop-binop",
-      "title": "Drop the Arithmetic node",
-      "body": "From the Arithmetic category, drag **Arithmetic · a ∘ b** (`arith.binop`). It's a general 2-input op whose `op` dropdown selects add / sub / mul / div. Default is `add`, which is what we want here.",
+      "title": {
+        "en": "Drop the Arithmetic node",
+        "ja": "Arithmetic ノードを配置"
+      },
+      "body": {
+        "en": "From the Arithmetic category, drag **Arithmetic · a ∘ b** (`arith.binop`). It's a general 2-input op whose `op` dropdown selects add / sub / mul / div. Default is `add`, which is what we want here.",
+        "ja": "Arithmetic カテゴリから **Arithmetic · a ∘ b** (`arith.binop`) をドラッグします。これは2入力の汎用演算ノードで、`op` ドロップダウンで add / sub / mul / div を選択できます。既定は `add` で、ここではこれが必要です。"
+      },
       "target": { "tutorId": "palette:arith.binop", "cardSide": "right", "expandPaletteCategory": "Arithmetic" },
       "action": { "kind": "add_node", "nodeType": "arith.binop" }
     },
     {
       "id": "wire-a",
-      "title": "Wire Clock → a",
-      "body": "Drag from Clock's `image` output to Arithmetic's `a` input. Clock becomes the left operand.",
+      "title": {
+        "en": "Wire Clock → a",
+        "ja": "Clock → a を配線"
+      },
+      "body": {
+        "en": "Drag from Clock's `image` output to Arithmetic's `a` input. Clock becomes the left operand.",
+        "ja": "Clock の `image` 出力から Arithmetic の `a` 入力までドラッグします。Clock が左辺のオペランドになります。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.clock", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "a" }
     },
     {
       "id": "wire-b",
-      "title": "Wire Checker → b",
-      "body": "Drag from Checkerboard's `image` output to Arithmetic's `b` input. Checker becomes the right operand.",
+      "title": {
+        "en": "Wire Checker → b",
+        "ja": "Checker → b を配線"
+      },
+      "body": {
+        "en": "Drag from Checkerboard's `image` output to Arithmetic's `b` input. Checker becomes the right operand.",
+        "ja": "Checkerboard の `image` 出力から Arithmetic の `b` 入力までドラッグします。Checker が右辺のオペランドになります。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "b" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Clock + Checker is emitted — the clock face overlaid with the checkerboard pattern, with both intensities superimposed.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Clock + Checker is emitted — the clock face overlaid with the checkerboard pattern, with both intensities superimposed.",
+        "ja": "▶ Run graph を押します。Clock + Checker が出力され、時計盤にチェッカーボードパターンが重なり、両方の輝度が合算されます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "To add inputs with mismatched scales (e.g. compute a class average), use `arith.calc` with a formula like `P1*0.5 + P2*0.5` for coefficient-weighted summation. Next, **Basic 8 · Subtract two images** takes the difference of the same pair to highlight what differs.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "To add inputs with mismatched scales (e.g. compute a class average), use `arith.calc` with a formula like `P1*0.5 + P2*0.5` for coefficient-weighted summation. Next, **Basic 8 · Subtract two images** takes the difference of the same pair to highlight what differs.",
+        "ja": "スケールが異なる入力を加算する場合 (例: クラス平均を計算する場合) は、`arith.calc` に `P1*0.5 + P2*0.5` のような式を与えて係数重み付き加算を行います。次は **基礎8 · 2枚の画像を減算** で同じペアの差を取り、違いを強調します。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

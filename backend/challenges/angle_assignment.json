@@ -1,8 +1,17 @@
 {
   "id": "angle_assignment",
-  "title": "Assign an orientation to a single particle",
-  "summary": "Given an initial β-gal (PDB:1JZ8) map and a single projection at unknown Euler angles, enumerate candidate angles → cross-correlate → identify the match → re-project at that angle.",
-  "prompt": "On the canvas:\n  - `volume` (β-galactosidase initial 3D map, 104³, 2 Å/px)\n  - `particle` (a 2D projection of `volume` at unknown Euler angles)\n\nRecover the correct Euler angle from `volume`, then re-project at that angle (the result should match `particle`) and submit.\n\n**Goal:** NCC ≥ 0.9 with `particle`.",
+  "title": {
+    "en": "Assign an orientation to a single particle",
+    "ja": "単一粒子に向きを割り当てる"
+  },
+  "summary": {
+    "en": "Given an initial β-gal (PDB:1JZ8) map and a single projection at unknown Euler angles, enumerate candidate angles → cross-correlate → identify the match → re-project at that angle.",
+    "ja": "初期 β-gal (PDB:1JZ8) マップと、未知のオイラー角で得られた 1 枚の投影が与えられます。候補となる角度を列挙 → 相互相関 → 一致する角度を特定 → その角度で再投影する流れで解きます。"
+  },
+  "prompt": {
+    "en": "On the canvas:\n  - `volume` (β-galactosidase initial 3D map, 104³, 2 Å/px)\n  - `particle` (a 2D projection of `volume` at unknown Euler angles)\n\nRecover the correct Euler angle from `volume`, then re-project at that angle (the result should match `particle`) and submit.\n\n**Goal:** NCC ≥ 0.9 with `particle`.",
+    "ja": "キャンバス上:\n  - `volume` (β-ガラクトシダーゼの初期 3D マップ、104³、2 Å/px)\n  - `particle` (`volume` を未知のオイラー角で投影した 2D 画像)\n\n`volume` から正しいオイラー角を復元し、その角度で再投影 (結果が `particle` に一致するはず) して送信してください。\n\n**目的:** `particle` との NCC ≥ 0.9。"
+  },
   "fixtures": [
     {
       "name": "volume",
@@ -34,6 +43,9 @@
   "compare_to": "particle",
   "metric": "ncc",
   "pass_score": 0.9,
-  "hint": "Suggested pipeline (6 nodes):\n  1. `recon.voea(delta_theta=15, theta_max=180)` generates a candidate Euler list (`eulers_csv`).\n  2. Wrap `particle` in a length-1 stack with `stack.collect`.\n  3. `align.ml_angle(stack, volume, candidate_angles_csv ← voea output)` → `assignments_csv` (= the estimated phi,theta,psi).\n  4. `recon.pj3q(volume, batch=true, eulers_csv ← ml_angle's assignments_csv)` re-projects at the estimated angle.\n  5. `stack.index(0)` pulls the single projection out and that is your submission.\n\nTips:\n  - Smaller `delta_theta` (10°) = more candidates, higher accuracy, slower.\n  - Enable `search_rotation=yes` on `ml_angle` to refine `psi` off the grid.\n  - The ground-truth angle lives on the VO EA grid, so 15° spacing is enough to hit it.",
+  "hint": {
+    "en": "Suggested pipeline (6 nodes):\n  1. `recon.voea(delta_theta=15, theta_max=180)` generates a candidate Euler list (`eulers_csv`).\n  2. Wrap `particle` in a length-1 stack with `stack.collect`.\n  3. `align.ml_angle(stack, volume, candidate_angles_csv ← voea output)` → `assignments_csv` (= the estimated phi,theta,psi).\n  4. `recon.pj3q(volume, batch=true, eulers_csv ← ml_angle's assignments_csv)` re-projects at the estimated angle.\n  5. `stack.index(0)` pulls the single projection out and that is your submission.\n\nTips:\n  - Smaller `delta_theta` (10°) = more candidates, higher accuracy, slower.\n  - Enable `search_rotation=yes` on `ml_angle` to refine `psi` off the grid.\n  - The ground-truth angle lives on the VO EA grid, so 15° spacing is enough to hit it.",
+    "ja": "推奨パイプライン (6 ノード):\n  1. `recon.voea(delta_theta=15, theta_max=180)` で候補オイラー角のリスト (`eulers_csv`) を生成します。\n  2. `stack.collect` で `particle` を長さ 1 のスタックに変換します。\n  3. `align.ml_angle(stack, volume, candidate_angles_csv ← voea 出力)` → `assignments_csv` (= 推定された phi, theta, psi) を得ます。\n  4. `recon.pj3q(volume, batch=true, eulers_csv ← ml_angle の assignments_csv)` で推定角度の再投影を行います。\n  5. `stack.index(0)` で 1 枚の投影を取り出し、これを送信してください。\n\nヒント:\n  - `delta_theta` を小さく (10°) すると候補数が増え、精度が上がりますが速度は低下します。\n  - `ml_angle` の `search_rotation=yes` を有効にすると、グリッドに縛られずに `psi` を微調整できます。\n  - 真の角度は VO EA グリッド上に乗っているため、15° 刻みでも十分にヒットします。"
+  },
   "order": 8
 }

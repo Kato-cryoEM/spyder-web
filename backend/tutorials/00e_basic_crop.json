@@ -1,82 +1,157 @@
 {
   "id": "basic_crop",
-  "title": "Basic 5 · Window / crop (WI)",
-  "summary": "Pull a sub-window out of an image with the Window node — centred or at an explicit (y, x). SPIDER's WI command.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 5 · Window / crop (WI)",
+    "ja": "基礎5 · Window / クロップ (WI)"
+  },
+  "summary": {
+    "en": "Pull a sub-window out of an image with the Window node — centred or at an explicit (y, x). SPIDER's WI command.",
+    "ja": "Window ノードで画像からサブウィンドウを切り出します。中心基準または明示的な (y, x) 指定で行えます。SPIDER の WI コマンドに相当します。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Crop an image",
-      "body": "Cutting a small box out of a larger image is called a window (SPIDER's `WI`). cryo-EM uses it for particle boxing (post-picking), pixel-size changes via Fourier cropping, and plain field-of-view restriction.\n\nLeave **`center = ON`** to auto-centre the crop — this is what you want for Fourier cropping (FT → Window → IFT), because the FT output has DC at the centre and a corner-anchored crop would shift DC off-centre.",
+      "title": {
+        "en": "Crop an image",
+        "ja": "画像をクロップ"
+      },
+      "body": {
+        "en": "Cutting a small box out of a larger image is called a window (SPIDER's `WI`). cryo-EM uses it for particle boxing (post-picking), pixel-size changes via Fourier cropping, and plain field-of-view restriction.\n\nLeave **`center = ON`** to auto-centre the crop — this is what you want for Fourier cropping (FT → Window → IFT), because the FT output has DC at the centre and a corner-anchored crop would shift DC off-centre.",
+        "ja": "大きな画像から小さなボックスを切り出す操作を Window と呼びます (SPIDER の `WI`)。cryo-EM では粒子ボクシング (ピッキング後)、フーリエクロップによるピクセルサイズ変更、単純な視野制限などに使われます。\n\n**`center = ON`** のままにするとクロップが自動的に中心基準になります。フーリエクロップ (FT → Window → IFT) ではこれが必要です。FT 出力の DC は中心にあり、コーナー基準のクロップでは DC が中心からずれてしまうからです。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Camera** (a 128×128 image).",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Camera** (a 128×128 image).",
+        "ja": "パレットの Data から **Test · Camera** (128×128 画像) をドラッグしてください。"
+      },
       "target": { "tutorId": "palette:data.camera", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.camera" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.camera` shows its image before cropping.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.camera` shows its image before cropping.",
+        "ja": "クロップ前に、▶ Run graph を押して `data.camera` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.camera" }
     },
     {
       "id": "drop-crop",
-      "title": "Drop the Window node",
-      "body": "From Geometry, drag **Window (crop)** (`geom.crop`).",
+      "title": {
+        "en": "Drop the Window node",
+        "ja": "Window ノードを配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Window (crop)** (`geom.crop`).",
+        "ja": "Geometry から **Window (crop)** (`geom.crop`) をドラッグします。"
+      },
       "target": { "tutorId": "palette:geom.crop", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.crop" }
     },
     {
       "id": "wire",
-      "title": "Wire Camera → Window",
-      "body": "Drag from Camera's `image` output to Window's `image` input.",
+      "title": {
+        "en": "Wire Camera → Window",
+        "ja": "Camera → Window を配線"
+      },
+      "body": {
+        "en": "Drag from Camera's `image` output to Window's `image` input.",
+        "ja": "Camera の `image` 出力から Window の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.crop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.camera", "srcPort": "image", "dstNodeType": "geom.crop", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With default sizes you'll see the default crop — a baseline before setting a sensible size.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With default sizes you'll see the default crop — a baseline before setting a sensible size.",
+        "ja": "▶ Run graph を押します。既定サイズでの既定クロップが表示されます。適切なサイズを設定する前の基準になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.crop" }
     },
     {
       "id": "select",
-      "title": "Click Window",
-      "body": "Click Window. The Inspector reveals `center` (ON = auto-centre), `ny` / `nx` (crop size), and — only when `center = OFF` — `y` / `x` (top-left anchor).",
+      "title": {
+        "en": "Click Window",
+        "ja": "Window をクリック"
+      },
+      "body": {
+        "en": "Click Window. The Inspector reveals `center` (ON = auto-centre), `ny` / `nx` (crop size), and — only when `center = OFF` — `y` / `x` (top-left anchor).",
+        "ja": "Window をクリックします。Inspector に `center` (ON = 自動中心)、`ny` / `nx` (クロップサイズ)、そして `center = OFF` のときのみ `y` / `x` (左上基準点) が表示されます。"
+      },
       "target": { "tutorId": "node:geom.crop", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.crop" }
     },
     {
       "id": "set-ny",
-      "title": "Set ny to 64",
-      "body": "Enter **64** — the vertical crop size.",
+      "title": {
+        "en": "Set ny to 64",
+        "ja": "ny を 64 に設定"
+      },
+      "body": {
+        "en": "Enter **64** — the vertical crop size.",
+        "ja": "**64** を入力します — 垂直方向のクロップサイズです。"
+      },
       "target": { "tutorId": "param:ny", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "ny", "value": 64 }
     },
     {
       "id": "set-nx",
-      "title": "Set nx to 64",
-      "body": "Enter **64** — the horizontal crop size. The 128² camera image yields a 64² centred crop.",
+      "title": {
+        "en": "Set nx to 64",
+        "ja": "nx を 64 に設定"
+      },
+      "body": {
+        "en": "Enter **64** — the horizontal crop size. The 128² camera image yields a 64² centred crop.",
+        "ja": "**64** を入力します — 水平方向のクロップサイズです。128² の Camera 画像から 64² の中心クロップが得られます。"
+      },
       "target": { "tutorId": "param:nx", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "nx", "value": 64 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. A 64×64 central crop of the camera image appears on the Window node preview.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. A 64×64 central crop of the camera image appears on the Window node preview.",
+        "ja": "▶ Run graph を押します。Camera 画像の 64×64 中心クロップが Window ノードのプレビューに表示されます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.crop" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "**Play with it:**\n  - Turn `center` OFF and you can crop from any (y, x) anchor — classic SPIDER WI corner-anchored behaviour, useful when boxing particles from a coordinate file.\n  - Real-space crop (big box → small box) restricts the field of view.\n  - FT → Window (center=ON) → IFT is the Fourier-crop recipe for coarser pixels / lighter compute.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "**Play with it:**\n  - Turn `center` OFF and you can crop from any (y, x) anchor — classic SPIDER WI corner-anchored behaviour, useful when boxing particles from a coordinate file.\n  - Real-space crop (big box → small box) restricts the field of view.\n  - FT → Window (center=ON) → IFT is the Fourier-crop recipe for coarser pixels / lighter compute.",
+        "ja": "**試してみよう:**\n  - `center` を OFF にすると任意の (y, x) 基準でクロップできます — 従来の SPIDER WI のコーナー基準挙動で、座標ファイルから粒子をボクシングする際に有用です。\n  - 実空間クロップ (大きなボックス → 小さなボックス) は視野を制限します。\n  - FT → Window (center=ON) → IFT はピクセルを粗くして計算を軽くするフーリエクロップのレシピです。"
+      },
       "target": { "tutorId": "node:geom.crop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

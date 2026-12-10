@@ -1,82 +1,157 @@
 {
   "id": "basic_pad",
-  "title": "Basic 3 · Pad an image",
-  "summary": "Grow the canvas around an image with Pad, exploring fill modes (average / set / border / circular).",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 3 · Pad an image",
+    "ja": "基礎3 · 画像をパディング"
+  },
+  "summary": {
+    "en": "Grow the canvas around an image with Pad, exploring fill modes (average / set / border / circular).",
+    "ja": "Pad で画像の周囲キャンバスを拡大し、埋め方のモード (average / set / border / circular) を試します。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try padding",
-      "body": "Pad grows an image by adding a border around it. In cryo-EM it's used routinely before and after Fourier transforms to avoid wrap-around artefacts at the box edges.",
+      "title": {
+        "en": "Try padding",
+        "ja": "パディングを試す"
+      },
+      "body": {
+        "en": "Pad grows an image by adding a border around it. In cryo-EM it's used routinely before and after Fourier transforms to avoid wrap-around artefacts at the box edges.",
+        "ja": "Pad は画像の周囲に境界を加えて拡大します。cryo-EM ではボックス端での折り返しアーチファクトを避けるため、フーリエ変換の前後で日常的に使われます。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Clock face** (a 128×128 image).",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Clock face** (a 128×128 image).",
+        "ja": "パレットの Data から **Test · Clock face** (128×128 画像) をドラッグしてください。"
+      },
       "target": { "tutorId": "palette:data.clock", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.clock" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.clock` shows its image before we add the next stage.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.clock` shows its image before we add the next stage.",
+        "ja": "次のステージを加える前に、▶ Run graph を押して `data.clock` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.clock" }
     },
     {
       "id": "drop-pad",
-      "title": "Drop the Pad node",
-      "body": "From Geometry, drag **Pad**.",
+      "title": {
+        "en": "Drop the Pad node",
+        "ja": "Pad ノードを配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Pad**.",
+        "ja": "Geometry から **Pad** をドラッグします。"
+      },
       "target": { "tutorId": "palette:geom.pad", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.pad" }
     },
     {
       "id": "wire",
-      "title": "Wire Clock → Pad",
-      "body": "Drag from Clock's `image` output to Pad's `image` input.",
+      "title": {
+        "en": "Wire Clock → Pad",
+        "ja": "Clock → Pad を配線"
+      },
+      "body": {
+        "en": "Drag from Clock's `image` output to Pad's `image` input.",
+        "ja": "Clock の `image` 出力から Pad の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.pad", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.clock", "srcPort": "image", "dstNodeType": "geom.pad", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With default sizes the output equals the input — a baseline before you grow the canvas.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With default sizes the output equals the input — a baseline before you grow the canvas.",
+        "ja": "▶ Run graph を押します。デフォルトサイズでは出力は入力と同じになります。キャンバスを拡大する前の基準になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.pad" }
     },
     {
       "id": "select",
-      "title": "Click Pad",
-      "body": "Click Pad. The Inspector reveals `ny` / `nx` (output size), `pad_type` (how to fill the border: average = image mean, set = the `background` value, etc.), and `background`.",
+      "title": {
+        "en": "Click Pad",
+        "ja": "Pad をクリック"
+      },
+      "body": {
+        "en": "Click Pad. The Inspector reveals `ny` / `nx` (output size), `pad_type` (how to fill the border: average = image mean, set = the `background` value, etc.), and `background`.",
+        "ja": "Pad をクリックします。Inspector に `ny` / `nx` (出力サイズ)、`pad_type` (境界の埋め方: average = 画像平均、set = `background` 値、など)、`background` が表示されます。"
+      },
       "target": { "tutorId": "node:geom.pad", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.pad" }
     },
     {
       "id": "set-ny",
-      "title": "Set ny to 256",
-      "body": "Enter **256** in `ny` — doubles the vertical output size.",
+      "title": {
+        "en": "Set ny to 256",
+        "ja": "ny を 256 に設定"
+      },
+      "body": {
+        "en": "Enter **256** in `ny` — doubles the vertical output size.",
+        "ja": "`ny` に **256** を入力します。垂直方向の出力サイズが 2 倍になります。"
+      },
       "target": { "tutorId": "param:ny", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "ny", "value": 256 }
     },
     {
       "id": "set-nx",
-      "title": "Set nx to 256",
-      "body": "Enter **256** in `nx` too. Output becomes 256×256 with the original 128×128 clock centred and 64 pixels of fill all around.",
+      "title": {
+        "en": "Set nx to 256",
+        "ja": "nx を 256 に設定"
+      },
+      "body": {
+        "en": "Enter **256** in `nx` too. Output becomes 256×256 with the original 128×128 clock centred and 64 pixels of fill all around.",
+        "ja": "`nx` にも **256** を入力します。出力は 256×256 となり、元の 128×128 時計盤が中央に配置され、周囲 64 ピクセルがパディングで埋められます。"
+      },
       "target": { "tutorId": "param:nx", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "nx", "value": 256 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Pad emits a 256×256 image: the clock face in the middle, surrounded by the image's mean value (default `pad_type = average`).",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Pad emits a 256×256 image: the clock face in the middle, surrounded by the image's mean value (default `pad_type = average`).",
+        "ja": "▶ Run graph を押します。Pad は 256×256 の画像を出力し、中央に時計盤、周囲は画像の平均値 (既定 `pad_type = average`) で囲まれます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.pad" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "Switch to `pad_type = set` with `background = 0` to pad with zeros (= black). That's the usual pre-processing step before a Fourier filter. Next, **Basic 4 · Apply a mask**.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "Switch to `pad_type = set` with `background = 0` to pad with zeros (= black). That's the usual pre-processing step before a Fourier filter. Next, **Basic 4 · Apply a mask**.",
+        "ja": "`pad_type = set` と `background = 0` に切り替えるとゼロ (= 黒) でパディングされます。これはフーリエフィルタ前の典型的な前処理です。次は **基礎4 · マスクを適用** です。"
+      },
       "target": { "tutorId": "node:geom.pad", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

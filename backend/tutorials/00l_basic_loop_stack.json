@@ -1,117 +1,222 @@
 {
   "id": "basic_loop_stack",
-  "title": "Basic 12 · Loops and stacks",
-  "summary": "DO loop with a stack.collect child — build a stack from N variations of one operation (e.g. rotations at increasing angles).",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 12 · Loops and stacks",
+    "ja": "基礎12 · ループとスタック"
+  },
+  "summary": {
+    "en": "DO loop with a stack.collect child — build a stack from N variations of one operation (e.g. rotations at increasing angles).",
+    "ja": "DO ループ内に stack.collect を置き、1 つの操作の N バリエーション (例: 角度を段階的に変えた回転) からスタックを構築します。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try loops and stacks",
-      "body": "A DO loop (`flow.do`) emits an iteration counter `i`. Wire `i` into Rotate's angle and feed each iteration's output into `stack.collect`, and you get a stack (multi-frame image) built automatically. In cryo-EM nearly everything operates on stacks, so this is a foundational pattern.",
+      "title": {
+        "en": "Try loops and stacks",
+        "ja": "ループとスタックを試す"
+      },
+      "body": {
+        "en": "A DO loop (`flow.do`) emits an iteration counter `i`. Wire `i` into Rotate's angle and feed each iteration's output into `stack.collect`, and you get a stack (multi-frame image) built automatically. In cryo-EM nearly everything operates on stacks, so this is a foundational pattern.",
+        "ja": "DO ループ (`flow.do`) は反復カウンタ `i` を出力します。`i` を Rotate の角度に配線し、各反復の出力を `stack.collect` に送ると、スタック (マルチフレーム画像) が自動的に構築されます。cryo-EM ではほぼ全ての操作がスタックに対して行われるため、これは基礎となるパターンです。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Siemens Star**. We'll reuse this one image and build a rotated-variant stack with the loop.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Siemens Star**. We'll reuse this one image and build a rotated-variant stack with the loop.",
+        "ja": "パレットの Data から **Test · Siemens Star** をドラッグします。この 1 枚の画像を再利用し、ループで回転バリアントのスタックを構築します。"
+      },
       "target": { "tutorId": "palette:data.siemens", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.siemens" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.siemens` shows its image before we build the loop.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.siemens` shows its image before we build the loop.",
+        "ja": "ループを構築する前に、▶ Run graph を押して `data.siemens` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.siemens" }
     },
     {
       "id": "drop-do",
-      "title": "Drop the DO loop",
-      "body": "From Control, drag **DO loop** onto the canvas. It's a container-shaped node — whatever you place inside it gets executed start..end times per iteration.",
+      "title": {
+        "en": "Drop the DO loop",
+        "ja": "DO ループを配置"
+      },
+      "body": {
+        "en": "From Control, drag **DO loop** onto the canvas. It's a container-shaped node — whatever you place inside it gets executed start..end times per iteration.",
+        "ja": "Control から **DO loop** をキャンバスへドラッグします。これはコンテナ型のノードで、内部に配置したノードは start..end の反復ごとに実行されます。"
+      },
       "target": { "tutorId": "palette:flow.do", "cardSide": "right", "expandPaletteCategory": "Control" },
       "action": { "kind": "add_node", "nodeType": "flow.do" }
     },
     {
       "id": "drop-rotate",
-      "title": "Drop Rotate inside DO",
-      "body": "From Geometry, drag **Rotate** and drop it **inside the DO container frame**. Nodes inside a DO run once per loop iteration.",
+      "title": {
+        "en": "Drop Rotate inside DO",
+        "ja": "DO の内側に Rotate を配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Rotate** and drop it **inside the DO container frame**. Nodes inside a DO run once per loop iteration.",
+        "ja": "Geometry から **Rotate** をドラッグし、**DO コンテナの枠内** にドロップします。DO 内のノードは各ループ反復で 1 回ずつ実行されます。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "drop-collect",
-      "title": "Drop Stack collect inside DO",
-      "body": "From Stack, drag **Stack collect** and drop it **inside the DO container** too. This is the \"box that collects every iteration's image\" into a stack.",
+      "title": {
+        "en": "Drop Stack collect inside DO",
+        "ja": "DO の内側に Stack collect を配置"
+      },
+      "body": {
+        "en": "From Stack, drag **Stack collect** and drop it **inside the DO container** too. This is the \"box that collects every iteration's image\" into a stack.",
+        "ja": "Stack から **Stack collect** をドラッグし、こちらも **DO コンテナの内側** にドロップします。これは「各反復の画像をスタックに集める箱」です。"
+      },
       "target": { "tutorId": "palette:stack.collect", "cardSide": "right", "expandPaletteCategory": "Stack" },
       "action": { "kind": "add_node", "nodeType": "stack.collect" }
     },
     {
       "id": "wire-image",
-      "title": "Wire Siemens → Rotate.image",
-      "body": "Drag from the Siemens Star outside the DO to Rotate's `image` input inside. Wires that cross the container boundary are re-read every iteration (the same input image here, every pass).",
+      "title": {
+        "en": "Wire Siemens → Rotate.image",
+        "ja": "Siemens → Rotate.image を配線"
+      },
+      "body": {
+        "en": "Drag from the Siemens Star outside the DO to Rotate's `image` input inside. Wires that cross the container boundary are re-read every iteration (the same input image here, every pass).",
+        "ja": "DO の外にある Siemens Star から、DO 内の Rotate の `image` 入力までドラッグします。コンテナ境界をまたぐワイヤーは反復ごとに再読み込みされます (ここでは毎回同じ入力画像が読まれます)。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.siemens", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "wire-i",
-      "title": "Wire flow.do.i → Rotate.angle_deg",
-      "body": "Drag from the DO's `i` output (the iteration counter) onto Rotate's **`angle_deg`** param handle (the ◇ to the left of the param). Each iteration will update `angle_deg` with the current `i`, so the rotation angle changes each pass.",
+      "title": {
+        "en": "Wire flow.do.i → Rotate.angle_deg",
+        "ja": "flow.do.i → Rotate.angle_deg を配線"
+      },
+      "body": {
+        "en": "Drag from the DO's `i` output (the iteration counter) onto Rotate's **`angle_deg`** param handle (the ◇ to the left of the param). Each iteration will update `angle_deg` with the current `i`, so the rotation angle changes each pass.",
+        "ja": "DO の `i` 出力 (反復カウンタ) から、Rotate の **`angle_deg`** パラメータハンドル (パラメータ左側の ◇) までドラッグします。各反復で現在の `i` が `angle_deg` に設定され、回転角度が毎回変わります。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "flow.do", "srcPort": "i", "dstNodeType": "geom.rotate", "dstPort": "angle_deg" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. Rotate now runs per iteration with the current `i` as the angle — a baseline before we attach Stack collect.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Rotate now runs per iteration with the current `i` as the angle — a baseline before we attach Stack collect.",
+        "ja": "▶ Run graph を押します。Rotate は現在の `i` を角度として反復ごとに実行されます — Stack collect をつなぐ前の基準です。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-collect",
-      "title": "Wire Rotate → Stack collect",
-      "body": "Drag from Rotate's `image` output to Stack collect's `image` input. Each iteration's rotated image accumulates into the stack.",
+      "title": {
+        "en": "Wire Rotate → Stack collect",
+        "ja": "Rotate → Stack collect を配線"
+      },
+      "body": {
+        "en": "Drag from Rotate's `image` output to Stack collect's `image` input. Each iteration's rotated image accumulates into the stack.",
+        "ja": "Rotate の `image` 出力から Stack collect の `image` 入力までドラッグします。各反復の回転後画像がスタックに蓄積されます。"
+      },
       "target": { "tutorId": "node:stack.collect", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "stack.collect", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_3",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With the default iteration count, Stack collect already has a few frames — a baseline before we choose a full angular sweep.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With the default iteration count, Stack collect already has a few frames — a baseline before we choose a full angular sweep.",
+        "ja": "▶ Run graph を押します。既定の反復回数で Stack collect には既に数フレームが入っています — 全角度スイープを設定する前の基準です。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "stack.collect" }
     },
     {
       "id": "select-do",
-      "title": "Click the DO loop",
-      "body": "Click the DO container header (top bar) to select it. The Inspector reveals `start` / `end` / `step`.",
+      "title": {
+        "en": "Click the DO loop",
+        "ja": "DO ループをクリック"
+      },
+      "body": {
+        "en": "Click the DO container header (top bar) to select it. The Inspector reveals `start` / `end` / `step`.",
+        "ja": "DO コンテナのヘッダ (上部バー) をクリックして選択します。Inspector に `start` / `end` / `step` が表示されます。"
+      },
       "target": { "tutorId": "node:flow.do", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "flow.do" }
     },
     {
       "id": "set-end",
-      "title": "Set end to 360",
-      "body": "Change `end` to **360** — the iteration will stop at 360°.",
+      "title": {
+        "en": "Set end to 360",
+        "ja": "end を 360 に設定"
+      },
+      "body": {
+        "en": "Change `end` to **360** — the iteration will stop at 360°.",
+        "ja": "`end` を **360** に変更します — 反復は 360° で停止します。"
+      },
       "target": { "tutorId": "param:end", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "end", "value": 360 }
     },
     {
       "id": "set-step",
-      "title": "Set step to 90",
-      "body": "Change `step` to **90**. With start=1 this gives i = 1, 91, 181, 271 — four iterations at roughly 0°, 90°, 180°, 270°.",
+      "title": {
+        "en": "Set step to 90",
+        "ja": "step を 90 に設定"
+      },
+      "body": {
+        "en": "Change `step` to **90**. With start=1 this gives i = 1, 91, 181, 271 — four iterations at roughly 0°, 90°, 180°, 270°.",
+        "ja": "`step` を **90** に変更します。start=1 と組み合わせると i = 1, 91, 181, 271 となり、およそ 0°、90°、180°、270° の 4 回の反復になります。"
+      },
       "target": { "tutorId": "param:step", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "step", "value": 90 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. The DO loop iterates four times; Stack collect accumulates four rotated Siemens Stars. The node preview shows the middle slice (= middle stack frame); the Inspector shows every frame.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The DO loop iterates four times; Stack collect accumulates four rotated Siemens Stars. The node preview shows the middle slice (= middle stack frame); the Inspector shows every frame.",
+        "ja": "▶ Run graph を押します。DO ループは 4 回反復し、Stack collect に 4 枚の回転 Siemens Star が蓄積されます。ノードのプレビューには中央のスライス (= スタックの中央フレーム) が表示され、Inspector では全フレームを確認できます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "stack.collect" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "Vary the iteration count by changing `end` / `step`, wire `i` into a different param, swap Rotate for Shift or Filter — endlessly extensible. In production cryo-EM you'll often \"loop ap_sh / ap_mr over a stack\", so the loop + stack.collect pattern is a daily tool.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "Vary the iteration count by changing `end` / `step`, wire `i` into a different param, swap Rotate for Shift or Filter — endlessly extensible. In production cryo-EM you'll often \"loop ap_sh / ap_mr over a stack\", so the loop + stack.collect pattern is a daily tool.",
+        "ja": "`end` / `step` を変えて反復回数を調整したり、`i` を別のパラメータに配線したり、Rotate を Shift や Filter に差し替えたりと、拡張性は無限です。実運用の cryo-EM では「スタック上で ap_sh / ap_mr をループ実行する」といった場面が頻繁にあり、ループ + stack.collect のパターンは日常的なツールです。"
+      },
       "target": { "tutorId": "node:stack.collect", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

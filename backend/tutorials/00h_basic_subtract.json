@@ -1,96 +1,183 @@
 {
   "id": "basic_subtract",
-  "title": "Basic 8 · Subtract two images",
-  "summary": "Arith a−b with op=sub — the standard 'what changed?' visualisation between two processings.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 8 · Subtract two images",
+    "ja": "基礎8 · 2枚の画像を減算"
+  },
+  "summary": {
+    "en": "Arith a−b with op=sub — the standard 'what changed?' visualisation between two processings.",
+    "ja": "op=sub による a−b の演算 — 2つの処理の間で「何が変わったか」を可視化する定番手法です。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Make a difference image",
-      "body": "Pixel-wise `a − b`. In cryo-EM a **before − after** diff visualises what changed after a processing step, or subtracts a background model from a particle. Same wiring as Basic 7 (Sum) with `op` switched from `add` to `sub`.",
+      "title": {
+        "en": "Make a difference image",
+        "ja": "差分画像を作る"
+      },
+      "body": {
+        "en": "Pixel-wise `a − b`. In cryo-EM a **before − after** diff visualises what changed after a processing step, or subtracts a background model from a particle. Same wiring as Basic 7 (Sum) with `op` switched from `add` to `sub`.",
+        "ja": "ピクセル単位の `a − b`。cryo-EM では **処理前 − 処理後** の差分で処理ステップによる変化を可視化したり、粒子から背景モデルを差し引いたりします。配線は基礎7 (加算) と同じで、`op` を `add` から `sub` に切り替えるだけです。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-clock",
-      "title": "Drop the Clock image",
-      "body": "From Palette (Data), drag **Test · Clock face**.",
+      "title": {
+        "en": "Drop the Clock image",
+        "ja": "Clock 画像を配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Clock face**.",
+        "ja": "パレットの Data から **Test · Clock face** をドラッグします。"
+      },
       "target": { "tutorId": "palette:data.clock", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.clock" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.clock` shows its image.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.clock` shows its image.",
+        "ja": "▶ Run graph を押して `data.clock` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.clock" }
     },
     {
       "id": "drop-checker",
-      "title": "Drop the Checker image",
-      "body": "From Palette (Data), drag **Test · Checkerboard**.",
+      "title": {
+        "en": "Drop the Checker image",
+        "ja": "Checker 画像を配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Checkerboard**.",
+        "ja": "パレットの Data から **Test · Checkerboard** をドラッグします。"
+      },
       "target": { "tutorId": "palette:data.checker", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.checker" }
     },
     {
       "id": "_run_after_add_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. Both source images now have previews.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Both source images now have previews.",
+        "ja": "▶ Run graph を押します。両方の元画像にプレビューが表示されます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.checker" }
     },
     {
       "id": "drop-binop",
-      "title": "Drop the Arithmetic node",
-      "body": "From Arithmetic, drag **Arithmetic · a ∘ b** (`arith.binop`).",
+      "title": {
+        "en": "Drop the Arithmetic node",
+        "ja": "Arithmetic ノードを配置"
+      },
+      "body": {
+        "en": "From Arithmetic, drag **Arithmetic · a ∘ b** (`arith.binop`).",
+        "ja": "Arithmetic から **Arithmetic · a ∘ b** (`arith.binop`) をドラッグします。"
+      },
       "target": { "tutorId": "palette:arith.binop", "cardSide": "right", "expandPaletteCategory": "Arithmetic" },
       "action": { "kind": "add_node", "nodeType": "arith.binop" }
     },
     {
       "id": "wire-a",
-      "title": "Wire Clock → a",
-      "body": "Drag from Clock's `image` to Arithmetic's `a`. Left operand (the one being subtracted from) = Clock.",
+      "title": {
+        "en": "Wire Clock → a",
+        "ja": "Clock → a を配線"
+      },
+      "body": {
+        "en": "Drag from Clock's `image` to Arithmetic's `a`. Left operand (the one being subtracted from) = Clock.",
+        "ja": "Clock の `image` から Arithmetic の `a` までドラッグします。左辺のオペランド (減算される側) = Clock です。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.clock", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "a" }
     },
     {
       "id": "wire-b",
-      "title": "Wire Checker → b",
-      "body": "Drag from Checker's `image` to Arithmetic's `b`. Right operand (what gets subtracted) = Checker.",
+      "title": {
+        "en": "Wire Checker → b",
+        "ja": "Checker → b を配線"
+      },
+      "body": {
+        "en": "Drag from Checker's `image` to Arithmetic's `b`. Right operand (what gets subtracted) = Checker.",
+        "ja": "Checker の `image` から Arithmetic の `b` までドラッグします。右辺のオペランド (減算する側) = Checker です。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "b" }
     },
     {
       "id": "_run_after_wire_3",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With default `op=add` the result is Clock + Checker — a baseline before we switch the op to sub.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With default `op=add` the result is Clock + Checker — a baseline before we switch the op to sub.",
+        "ja": "▶ Run graph を押します。既定の `op=add` では結果は Clock + Checker になります — op を sub に切り替える前の基準です。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "select",
-      "title": "Click Arithmetic",
-      "body": "Click the Arithmetic node. Change `op` in the Inspector.",
+      "title": {
+        "en": "Click Arithmetic",
+        "ja": "Arithmetic をクリック"
+      },
+      "body": {
+        "en": "Click the Arithmetic node. Change `op` in the Inspector.",
+        "ja": "Arithmetic ノードをクリックします。Inspector で `op` を変更します。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "arith.binop" }
     },
     {
       "id": "set-op",
-      "title": "Set op to sub",
-      "body": "Change `op` to **`sub`**. Only the operator differs from `add` — the same node body is reused.",
+      "title": {
+        "en": "Set op to sub",
+        "ja": "op を sub に設定"
+      },
+      "body": {
+        "en": "Change `op` to **`sub`**. Only the operator differs from `add` — the same node body is reused.",
+        "ja": "`op` を **`sub`** に変更します。`add` とは演算子だけが異なり、ノード本体は同じものを再利用します。"
+      },
       "target": { "tutorId": "param:op", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "op", "value": "sub" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Clock − Checker appears. Where Checker is white the Clock value is pushed down (dark); where Checker is black the Clock passes through — a clock face punched by a checkerboard.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Clock − Checker appears. Where Checker is white the Clock value is pushed down (dark); where Checker is black the Clock passes through — a clock face punched by a checkerboard.",
+        "ja": "▶ Run graph を押します。Clock − Checker が表示されます。Checker が白い部分では Clock の値が下げられて暗くなり、Checker が黒い部分では Clock がそのまま通ります — チェッカーボードで打ち抜かれた時計盤のような見た目になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "To get a before-vs-after diff, wire: Clock → some processing → `sub.b` and Clock → `sub.a` (or reverse). `sub` produces signed values; negatives may be clipped to grey in the preview — Save to MRC for quantitative inspection.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "To get a before-vs-after diff, wire: Clock → some processing → `sub.b` and Clock → `sub.a` (or reverse). `sub` produces signed values; negatives may be clipped to grey in the preview — Save to MRC for quantitative inspection.",
+        "ja": "処理前後の差分を得るには、Clock → 何らかの処理 → `sub.b`、Clock → `sub.a` と配線します (逆でも可)。`sub` は符号付きの値を出力します。負値はプレビュー上で灰色にクリップされることがあるため、定量的に確認したい場合は MRC に保存してください。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

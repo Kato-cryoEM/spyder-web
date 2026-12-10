@@ -1,75 +1,144 @@
 {
   "id": "basic_flip",
-  "title": "Basic 6 · Mirror an image (MR)",
-  "summary": "Flip an image across its horizontal or vertical centre line — SPIDER's MR command. Useful for handedness tests.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 6 · Mirror an image (MR)",
+    "ja": "基礎6 · 画像を反転 (MR)"
+  },
+  "summary": {
+    "en": "Flip an image across its horizontal or vertical centre line — SPIDER's MR command. Useful for handedness tests.",
+    "ja": "画像を水平または垂直の中心線で反転します — SPIDER の MR コマンドに相当します。キラリティーのテストに有用です。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try mirroring",
-      "body": "Flip an image across an axis. For cryo-EM particles this is used to detect/fix handedness (mirror-image), to grow a reference set under an assumed symmetry, or to re-orient particles after a CTF phase flip. SPIDER's `MR`.",
+      "title": {
+        "en": "Try mirroring",
+        "ja": "反転を試す"
+      },
+      "body": {
+        "en": "Flip an image across an axis. For cryo-EM particles this is used to detect/fix handedness (mirror-image), to grow a reference set under an assumed symmetry, or to re-orient particles after a CTF phase flip. SPIDER's `MR`.",
+        "ja": "ある軸を基準に画像を反転します。cryo-EM の粒子では、キラリティー (鏡像) の検出・修正、仮定した対称性のもとで参照セットを拡張する、CTF 位相反転後に粒子を再配向するなどに使われます。SPIDER の `MR` に相当します。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Clock face**. The clock is asymmetric both horizontally and vertically, so the effect of a mirror is immediately visible.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Clock face**. The clock is asymmetric both horizontally and vertically, so the effect of a mirror is immediately visible.",
+        "ja": "パレットの Data から **Test · Clock face** をドラッグしてください。時計盤は水平・垂直ともに非対称なので、反転の効果がすぐに見て取れます。"
+      },
       "target": { "tutorId": "palette:data.clock", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.clock" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.clock` shows its image before we attach the flip.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.clock` shows its image before we attach the flip.",
+        "ja": "反転をつなぐ前に、▶ Run graph を押して `data.clock` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.clock" }
     },
     {
       "id": "drop-flip",
-      "title": "Drop the Flip node",
-      "body": "From Geometry, drag **Flip (mirror)** (`geom.flip`).",
+      "title": {
+        "en": "Drop the Flip node",
+        "ja": "Flip ノードを配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Flip (mirror)** (`geom.flip`).",
+        "ja": "Geometry から **Flip (mirror)** (`geom.flip`) をドラッグします。"
+      },
       "target": { "tutorId": "palette:geom.flip", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.flip" }
     },
     {
       "id": "wire",
-      "title": "Wire Clock → Flip",
-      "body": "Drag from Clock's `image` output to Flip's `image` input.",
+      "title": {
+        "en": "Wire Clock → Flip",
+        "ja": "Clock → Flip を配線"
+      },
+      "body": {
+        "en": "Drag from Clock's `image` output to Flip's `image` input.",
+        "ja": "Clock の `image` 出力から Flip の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.flip", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.clock", "srcPort": "image", "dstNodeType": "geom.flip", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With the default axis you'll see one mirror direction already — a baseline before we flip the other way.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With the default axis you'll see one mirror direction already — a baseline before we flip the other way.",
+        "ja": "▶ Run graph を押します。既定の軸で一方向の反転がすでに見られます — もう一方の軸で反転する前の基準になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.flip" }
     },
     {
       "id": "select",
-      "title": "Click Flip",
-      "body": "Click Flip. The Inspector's `axis` dropdown selects `horizontal` (left-right flip = mirror about the x axis) or `vertical` (top-bottom = mirror about the y axis).",
+      "title": {
+        "en": "Click Flip",
+        "ja": "Flip をクリック"
+      },
+      "body": {
+        "en": "Click Flip. The Inspector's `axis` dropdown selects `horizontal` (left-right flip = mirror about the x axis) or `vertical` (top-bottom = mirror about the y axis).",
+        "ja": "Flip をクリックします。Inspector の `axis` ドロップダウンで `horizontal` (左右反転 = x 軸に関する鏡映) または `vertical` (上下反転 = y 軸に関する鏡映) を選択できます。"
+      },
       "target": { "tutorId": "node:geom.flip", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.flip" }
     },
     {
       "id": "set-axis",
-      "title": "Set axis to vertical",
-      "body": "Change `axis` to **`vertical`**. Top-bottom mirror — the 12 moves down, the 6 moves up, and both digits themselves appear upside down (mirrored glyphs).",
+      "title": {
+        "en": "Set axis to vertical",
+        "ja": "axis を vertical に設定"
+      },
+      "body": {
+        "en": "Change `axis` to **`vertical`**. Top-bottom mirror — the 12 moves down, the 6 moves up, and both digits themselves appear upside down (mirrored glyphs).",
+        "ja": "`axis` を **`vertical`** に変更します。上下反転になり、12 が下に、6 が上に移動します。数字自体も上下逆 (鏡像化) になります。"
+      },
       "target": { "tutorId": "param:axis", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "axis", "value": "vertical" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. The Flip node preview shows the clock face mirrored top-to-bottom.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The Flip node preview shows the clock face mirrored top-to-bottom.",
+        "ja": "▶ Run graph を押します。Flip ノードのプレビューに上下反転された時計盤が表示されます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.flip" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "Switch `axis` to `horizontal` for a left-right flip: 12 and 6 stay in place but their glyphs mirror; 3 and 9 swap positions (both appearing as mirror characters). Important: a mirror only **flips pixel positions** — the glyph itself is also reflected (an \"E\" becomes \"Ǝ\"), not re-read as a different digit. Mirror is a linear map, so combining it with rotation (Basic 1) lets you build pairs of references that differ only by a single handedness flip — useful for growing the reference set during mirror-aware alignment.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "Switch `axis` to `horizontal` for a left-right flip: 12 and 6 stay in place but their glyphs mirror; 3 and 9 swap positions (both appearing as mirror characters). Important: a mirror only **flips pixel positions** — the glyph itself is also reflected (an \"E\" becomes \"Ǝ\"), not re-read as a different digit. Mirror is a linear map, so combining it with rotation (Basic 1) lets you build pairs of references that differ only by a single handedness flip — useful for growing the reference set during mirror-aware alignment.",
+        "ja": "`axis` を `horizontal` に切り替えると左右反転となり、12 と 6 は位置が変わらないものの字形が鏡像化され、3 と 9 は位置が入れ替わります (両方とも鏡像文字で表示)。重要: 反転は**ピクセル位置を入れ替えるだけ**で、字形そのものも鏡映されます (「E」が「Ǝ」になる)。別の数字として読み替えられるわけではありません。反転は線形写像なので、回転 (基礎1) と組み合わせると、キラリティーが1回だけ反転した参照ペアを作れます — ミラー対応アライメントで参照セットを拡張する際に有用です。"
+      },
       "target": { "tutorId": "node:geom.flip", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

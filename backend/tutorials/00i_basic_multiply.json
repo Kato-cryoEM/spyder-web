@@ -1,124 +1,235 @@
 {
   "id": "basic_multiply",
-  "title": "Basic 9 · Image × mask (Multiply)",
-  "summary": "Make a circular mask with the MO (Model image) node, then multiply it by a Camera image to keep only the central disk.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 9 · Image × mask (Multiply)",
+    "ja": "基礎9 · 画像 × マスク (乗算)"
+  },
+  "summary": {
+    "en": "Make a circular mask with the MO (Model image) node, then multiply it by a Camera image to keep only the central disk.",
+    "ja": "MO (Model image) ノードで円形マスクを作成し、Camera 画像と乗算して中央のディスクだけを残します。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Build masking with multiplication",
-      "body": "The most practical use of multiply is **image × mask**. The mask is a binary (or soft-coefficient) image whose value is 1 where you want to keep content and 0 where you want to discard it, so:\n\n  **output = image × mask** → 1 regions pass through, 0 regions become 0.\n\nBasic 4's Circular mask does exactly this internally. Here we build it explicitly: generate a circular mask with **MO (Model image)** and multiply it against a Camera image via `arith.binop` with op=mul.",
+      "title": {
+        "en": "Build masking with multiplication",
+        "ja": "乗算でマスキングを構築"
+      },
+      "body": {
+        "en": "The most practical use of multiply is **image × mask**. The mask is a binary (or soft-coefficient) image whose value is 1 where you want to keep content and 0 where you want to discard it, so:\n\n  **output = image × mask** → 1 regions pass through, 0 regions become 0.\n\nBasic 4's Circular mask does exactly this internally. Here we build it explicitly: generate a circular mask with **MO (Model image)** and multiply it against a Camera image via `arith.binop` with op=mul.",
+        "ja": "乗算の最も実用的な用途は **画像 × マスク** です。マスクは残したい領域で 1、捨てたい領域で 0 となる 2 値 (またはソフト係数) 画像で、次のように作用します:\n\n  **output = image × mask** → 1 の領域はそのまま通り、0 の領域は 0 になります。\n\n基礎4 の Circular mask は内部でこれを行っています。ここでは明示的に構築します: **MO (Model image)** で円形マスクを生成し、`arith.binop` の op=mul で Camera 画像と乗算します。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-camera",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Camera** (128×128). This is the image we'll mask.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Camera** (128×128). This is the image we'll mask.",
+        "ja": "パレットの Data から **Test · Camera** (128×128) をドラッグします。これがマスクを掛ける対象画像です。"
+      },
       "target": { "tutorId": "palette:data.camera", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.camera" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.camera` shows its image.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.camera` shows its image.",
+        "ja": "▶ Run graph を押して `data.camera` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.camera" }
     },
     {
       "id": "drop-mo",
-      "title": "Drop MO (Model image)",
-      "body": "From Palette (Data), drag **Model image** (`data.mo`) — the mask-generator node. Its `kind` dropdown offers circle / gaussian / soft_circle / rectangle / ring and more.",
+      "title": {
+        "en": "Drop MO (Model image)",
+        "ja": "MO (Model image) を配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Model image** (`data.mo`) — the mask-generator node. Its `kind` dropdown offers circle / gaussian / soft_circle / rectangle / ring and more.",
+        "ja": "パレットの Data から **Model image** (`data.mo`) — マスク生成ノードをドラッグします。`kind` ドロップダウンでは circle / gaussian / soft_circle / rectangle / ring などが選べます。"
+      },
       "target": { "tutorId": "palette:data.mo", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.mo" }
     },
     {
       "id": "_run_after_add_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.mo` shows its mask image.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.mo` shows its mask image.",
+        "ja": "▶ Run graph を押して `data.mo` のマスク画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.mo" }
     },
     {
       "id": "select-mo",
-      "title": "Click MO",
-      "body": "Click MO. The Inspector reveals `nx` / `ny` (output size), `kind`, `density` (value inside the shape), `radius`, and more. Defaults: `kind=circle`, `density=1`, `radius=20`, `nx=ny=128`.",
+      "title": {
+        "en": "Click MO",
+        "ja": "MO をクリック"
+      },
+      "body": {
+        "en": "Click MO. The Inspector reveals `nx` / `ny` (output size), `kind`, `density` (value inside the shape), `radius`, and more. Defaults: `kind=circle`, `density=1`, `radius=20`, `nx=ny=128`.",
+        "ja": "MO をクリックします。Inspector に `nx` / `ny` (出力サイズ)、`kind`、`density` (形状内部の値)、`radius` などが表示されます。既定値は `kind=circle`、`density=1`、`radius=20`、`nx=ny=128`。"
+      },
       "target": { "tutorId": "node:data.mo", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "data.mo" }
     },
     {
       "id": "set-nx",
-      "title": "Set nx to 128",
-      "body": "Enter **128** in `nx` — matches Camera's size (both operands must share shape for multiply).",
+      "title": {
+        "en": "Set nx to 128",
+        "ja": "nx を 128 に設定"
+      },
+      "body": {
+        "en": "Enter **128** in `nx` — matches Camera's size (both operands must share shape for multiply).",
+        "ja": "`nx` に **128** を入力します — Camera のサイズに合わせます (乗算では両オペランドが同形状である必要があります)。"
+      },
       "target": { "tutorId": "param:nx", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "nx", "value": 128 }
     },
     {
       "id": "set-ny",
-      "title": "Set ny to 128",
-      "body": "Enter **128** in `ny` — matches Camera vertically.",
+      "title": {
+        "en": "Set ny to 128",
+        "ja": "ny を 128 に設定"
+      },
+      "body": {
+        "en": "Enter **128** in `ny` — matches Camera vertically.",
+        "ja": "`ny` に **128** を入力します — Camera の垂直サイズに合わせます。"
+      },
       "target": { "tutorId": "param:ny", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "ny", "value": 128 }
     },
     {
       "id": "set-radius",
-      "title": "Set radius to 40",
-      "body": "Enter **40** in `radius`. A radius-40 disk gets value **1** inside and **0** outside — this binary mask decides the keep/kill regions for the multiply step.",
+      "title": {
+        "en": "Set radius to 40",
+        "ja": "radius を 40 に設定"
+      },
+      "body": {
+        "en": "Enter **40** in `radius`. A radius-40 disk gets value **1** inside and **0** outside — this binary mask decides the keep/kill regions for the multiply step.",
+        "ja": "`radius` に **40** を入力します。半径 40 のディスクは内部が **1**、外部が **0** になります — この 2 値マスクが乗算での保持/消去領域を決めます。"
+      },
       "target": { "tutorId": "param:radius", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "radius", "value": 40 }
     },
     {
       "id": "drop-binop",
-      "title": "Drop the Arithmetic node",
-      "body": "From Arithmetic, drag **Arithmetic · a ∘ b** (`arith.binop`) — the multiply happens here.",
+      "title": {
+        "en": "Drop the Arithmetic node",
+        "ja": "Arithmetic ノードを配置"
+      },
+      "body": {
+        "en": "From Arithmetic, drag **Arithmetic · a ∘ b** (`arith.binop`) — the multiply happens here.",
+        "ja": "Arithmetic から **Arithmetic · a ∘ b** (`arith.binop`) をドラッグします — ここで乗算を行います。"
+      },
       "target": { "tutorId": "palette:arith.binop", "cardSide": "right", "expandPaletteCategory": "Arithmetic" },
       "action": { "kind": "add_node", "nodeType": "arith.binop" }
     },
     {
       "id": "wire-a",
-      "title": "Wire Camera → a",
-      "body": "Drag from Camera's `image` output to `arith.binop.a`. Convention: the image being masked goes on `a`.",
+      "title": {
+        "en": "Wire Camera → a",
+        "ja": "Camera → a を配線"
+      },
+      "body": {
+        "en": "Drag from Camera's `image` output to `arith.binop.a`. Convention: the image being masked goes on `a`.",
+        "ja": "Camera の `image` 出力から `arith.binop.a` までドラッグします。規約として、マスクされる画像は `a` に接続します。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.camera", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "a" }
     },
     {
       "id": "wire-b",
-      "title": "Wire MO → b",
-      "body": "Drag from MO's `image` output to `arith.binop.b`. The mask goes on `b`.",
+      "title": {
+        "en": "Wire MO → b",
+        "ja": "MO → b を配線"
+      },
+      "body": {
+        "en": "Drag from MO's `image` output to `arith.binop.b`. The mask goes on `b`.",
+        "ja": "MO の `image` 出力から `arith.binop.b` までドラッグします。マスクは `b` に接続します。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.mo", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "b" }
     },
     {
       "id": "_run_after_wire_3",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. The default `op=add` gives Camera + Mask — a baseline before we switch to multiply.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The default `op=add` gives Camera + Mask — a baseline before we switch to multiply.",
+        "ja": "▶ Run graph を押します。既定の `op=add` では Camera + Mask が得られます — 乗算に切り替える前の基準です。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "select-binop",
-      "title": "Click Arithmetic",
-      "body": "Click Arithmetic. Default `op` is `add`; switch to `mul`.",
+      "title": {
+        "en": "Click Arithmetic",
+        "ja": "Arithmetic をクリック"
+      },
+      "body": {
+        "en": "Click Arithmetic. Default `op` is `add`; switch to `mul`.",
+        "ja": "Arithmetic をクリックします。既定の `op` は `add` ですが、`mul` に切り替えます。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "arith.binop" }
     },
     {
       "id": "set-op",
-      "title": "Set op to mul",
-      "body": "Change `op` to **`mul`**. Multiply mode engaged.",
+      "title": {
+        "en": "Set op to mul",
+        "ja": "op を mul に設定"
+      },
+      "body": {
+        "en": "Change `op` to **`mul`**. Multiply mode engaged.",
+        "ja": "`op` を **`mul`** に変更します。乗算モードが有効になります。"
+      },
       "target": { "tutorId": "param:op", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "op", "value": "mul" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. The MO circular mask is multiplied pixel-wise with Camera: only the inside of the disk keeps the camera content, everything outside becomes 0 (black).",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The MO circular mask is multiplied pixel-wise with Camera: only the inside of the disk keeps the camera content, everything outside becomes 0 (black).",
+        "ja": "▶ Run graph を押します。MO の円形マスクが Camera とピクセル単位で乗算され、ディスク内部のみ Camera 画像が残り、外側はすべて 0 (黒) になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "**Play with it — change the mask shape:**\n  - MO `kind` = **`soft_circle`** → cosine-rolled boundary, best for suppressing Fourier-domain ringing.\n  - `kind` = **`gaussian`** → a Gaussian window (centre-weighted window function).\n  - `kind` = **`ring`** + `radius` / `width` → annular mask (same effect as a Basic-4 mask with the centre punched out).\n  - `kind` = **`rectangle`** + `width` / `height` → rectangular crop.\n  - `density` = 0.5 → softly dim the whole image by 50 %.\n\n**Takeaway:** MO + binop lets you design arbitrary mask shapes — Basic 4's Circular mask is convenient but shape-locked. In real cryo-EM, a soft-edged circular or elliptical mask from MO is routinely multiplied with particles.\n\nThat completes the arith trio (`add` / `sub` / `mul`) — same `arith.binop` node, only `op` changes. Next: **Basic 10 · Apply a filter** moves us into frequency filtering.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "**Play with it — change the mask shape:**\n  - MO `kind` = **`soft_circle`** → cosine-rolled boundary, best for suppressing Fourier-domain ringing.\n  - `kind` = **`gaussian`** → a Gaussian window (centre-weighted window function).\n  - `kind` = **`ring`** + `radius` / `width` → annular mask (same effect as a Basic-4 mask with the centre punched out).\n  - `kind` = **`rectangle`** + `width` / `height` → rectangular crop.\n  - `density` = 0.5 → softly dim the whole image by 50 %.\n\n**Takeaway:** MO + binop lets you design arbitrary mask shapes — Basic 4's Circular mask is convenient but shape-locked. In real cryo-EM, a soft-edged circular or elliptical mask from MO is routinely multiplied with particles.\n\nThat completes the arith trio (`add` / `sub` / `mul`) — same `arith.binop` node, only `op` changes. Next: **Basic 10 · Apply a filter** moves us into frequency filtering.",
+        "ja": "**試してみよう — マスク形状を変える:**\n  - MO `kind` = **`soft_circle`** → 境界がコサインで滑らかになり、フーリエ領域のリンギング抑制に最適です。\n  - `kind` = **`gaussian`** → ガウス窓 (中央に重み付けされた窓関数)。\n  - `kind` = **`ring`** + `radius` / `width` → 環状マスク (中心を抜いた基礎4 のマスクと同じ効果)。\n  - `kind` = **`rectangle`** + `width` / `height` → 矩形クロップ。\n  - `density` = 0.5 → 画像全体を 50 % 柔らかく暗くします。\n\n**要点:** MO + binop で任意形状のマスクを設計できます — 基礎4 の Circular mask は便利ですが形状が固定です。実際の cryo-EM では MO で作ったソフトエッジの円形・楕円形マスクを粒子に乗算する操作が日常的です。\n\nこれで arith 三種 (`add` / `sub` / `mul`) が揃いました — 同じ `arith.binop` ノードで `op` のみを切り替えています。次は **基礎10 · フィルタを適用** で周波数フィルタリングに進みます。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

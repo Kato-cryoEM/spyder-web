@@ -1,8 +1,17 @@
 {
   "id": "projection_theorem",
-  "title": "Projection–slice theorem: synthesise the projection in Fourier",
-  "summary": "Produce the projection from a 3D helix volume using the Fourier-slice theorem.",
-  "prompt": "On the canvas: a 3D helix `volume` and its projection `projection`. Produce an image matching `projection` from `volume` using Fourier-domain nodes only.\n\n**Goal:** NCC ≥ 0.99 with `projection`.",
+  "title": {
+    "en": "Projection–slice theorem: synthesise the projection in Fourier",
+    "ja": "投影切断定理: フーリエ領域で投影を合成する"
+  },
+  "summary": {
+    "en": "Produce the projection from a 3D helix volume using the Fourier-slice theorem.",
+    "ja": "フーリエ切断定理を用いて、3D らせんボリュームから投影を生成します。"
+  },
+  "prompt": {
+    "en": "On the canvas: a 3D helix `volume` and its projection `projection`. Produce an image matching `projection` from `volume` using Fourier-domain nodes only.\n\n**Goal:** NCC ≥ 0.99 with `projection`.",
+    "ja": "キャンバス上: 3D らせんの `volume` と、その投影 `projection` があります。フーリエ領域のノードのみを用いて、`volume` から `projection` に一致する画像を生成してください。\n\n**目的:** `projection` との NCC ≥ 0.99。"
+  },
   "fixtures": [
     {
       "name": "volume",
@@ -33,6 +42,9 @@
   "compare_to": "projection",
   "metric": "ncc",
   "pass_score": 0.99,
-  "hint": "Central-slice (projection–slice) theorem:\n  the 2D FFT of a projection along direction d = the central slice of the volume's 3D FFT perpendicular to d.\n\nSo: volume → 3D FFT → central slice perpendicular to d → 2D IFFT recovers the d-direction projection.\n\nThree-node solution: volume → ft.forward(dims=3d) → recon.slice3d(axis=?, index=-1, tilt_deg=0) → ft.inverse(dims=2d)\n\nHint for choosing `axis`: observe which direction was integrated to form `projection` and pick that axis. Here the slice is axis-aligned so `tilt_deg = 0` is enough. The Inspector's slice diagram shows where you're cutting through the cube.",
+  "hint": {
+    "en": "Central-slice (projection–slice) theorem:\n  the 2D FFT of a projection along direction d = the central slice of the volume's 3D FFT perpendicular to d.\n\nSo: volume → 3D FFT → central slice perpendicular to d → 2D IFFT recovers the d-direction projection.\n\nThree-node solution: volume → ft.forward(dims=3d) → recon.slice3d(axis=?, index=-1, tilt_deg=0) → ft.inverse(dims=2d)\n\nHint for choosing `axis`: observe which direction was integrated to form `projection` and pick that axis. Here the slice is axis-aligned so `tilt_deg = 0` is enough. The Inspector's slice diagram shows where you're cutting through the cube.",
+    "ja": "中心断面 (投影切断) 定理:\n  方向 d に沿った投影の 2D FFT = ボリュームの 3D FFT を d に垂直な中心断面で切り出したもの。\n\nしたがって: volume → 3D FFT → d に垂直な中心断面 → 2D IFFT で d 方向の投影が得られます。\n\n3 ノードでの解法: volume → ft.forward(dims=3d) → recon.slice3d(axis=?, index=-1, tilt_deg=0) → ft.inverse(dims=2d)\n\n`axis` の選び方のヒント: `projection` がどの方向に積分されて作られたかを観察し、その軸を選んでください。ここでは断面が軸に揃っているため `tilt_deg = 0` で十分です。インスペクタの断面図から、キューブのどこを切っているかが確認できます。"
+  },
   "order": 5
 }

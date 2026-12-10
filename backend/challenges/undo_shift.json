@@ -1,8 +1,17 @@
 {
   "id": "undo_shift",
-  "title": "Undo the shift",
-  "summary": "Recover a shifted image back to the original — the first warm-up challenge.",
-  "prompt": "On the canvas: `reference` (original image) and `shifted` (the same image translated by (dy, dx) = (12, -7) pixels). Build a graph that transforms `shifted` back to match the original. The palette is restricted to the nodes you need.\n\n**Goal:** mark the node whose output matches `reference` with NCC ≥ 0.9 and submit.",
+  "title": {
+    "en": "Undo the shift",
+    "ja": "平行移動を元に戻す"
+  },
+  "summary": {
+    "en": "Recover a shifted image back to the original — the first warm-up challenge.",
+    "ja": "平行移動した画像を元に戻す最初のウォームアップ課題です。"
+  },
+  "prompt": {
+    "en": "On the canvas: `reference` (original image) and `shifted` (the same image translated by (dy, dx) = (12, -7) pixels). Build a graph that transforms `shifted` back to match the original. The palette is restricted to the nodes you need.\n\n**Goal:** mark the node whose output matches `reference` with NCC ≥ 0.9 and submit.",
+    "ja": "キャンバス上: `reference` (元画像) と `shifted` (同じ画像を (dy, dx) = (12, -7) ピクセル平行移動したもの) があります。`shifted` を元画像に一致するよう変換するグラフを構築してください。パレットには必要なノードのみが用意されています。\n\n**目的:** `reference` との NCC ≥ 0.9 となるノードを選択して送信してください。"
+  },
   "fixtures": [
     {
       "name": "reference",
@@ -29,6 +38,9 @@
   "compare_to": "reference",
   "metric": "ncc",
   "pass_score": 0.9,
-  "hint": "Cross-correlate `shifted` (a) against `reference` (b) with `align.cc` → read the peak location with `align.peaks` → feed `shifted` into `geom.shift` and enter dy = -(peak dy), dx = -(peak dx) to undo the translation.",
+  "hint": {
+    "en": "Cross-correlate `shifted` (a) against `reference` (b) with `align.cc` → read the peak location with `align.peaks` → feed `shifted` into `geom.shift` and enter dy = -(peak dy), dx = -(peak dx) to undo the translation.",
+    "ja": "`align.cc` で `shifted` (a) と `reference` (b) を相互相関 → `align.peaks` でピーク位置を取得 → `shifted` を `geom.shift` に接続し、dy = -(peak dy)、dx = -(peak dx) を設定して平行移動を打ち消してください。"
+  },
   "order": 1
 }

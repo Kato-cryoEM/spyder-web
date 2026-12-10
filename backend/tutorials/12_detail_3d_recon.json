@@ -1,117 +1,222 @@
 {
   "id": "detail_3d_recon_bp",
-  "title": "Comparison 3 · 3D reconstruction of β-gal (projection stack + Euler → volume)",
-  "summary": "Project a β-gal map at 50 Euler angles, then back-project the stack with recon.bp to recover the volume. The canonical reconstruction self-consistency demo.",
-  "category": "Comparison",
+  "title": {
+    "en": "Comparison 3 · 3D reconstruction of β-gal (projection stack + Euler → volume)",
+    "ja": "比較3 · β-gal の 3D 再構成 (投影スタック + オイラー角 → ボリューム)"
+  },
+  "summary": {
+    "en": "Project a β-gal map at 50 Euler angles, then back-project the stack with recon.bp to recover the volume. The canonical reconstruction self-consistency demo.",
+    "ja": "β-gal マップを 50 個のオイラー角で投影し、そのスタックを recon.bp で逆投影してボリュームを復元します。再構成の自己整合性を確認する定番デモです。"
+  },
+  "category": {
+    "en": "Comparison",
+    "ja": "詳細"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try 3D reconstruction",
-      "body": "The endpoint of cryo-EM is recovering a 3D structure from many 2D particle images at random orientations. The workhorse operation is **back-projection (BP)** — smear each 2D projection back along its known viewing direction into 3D and sum. Ideally the original volume reappears. `recon.bp` also exposes the equivalent Fourier version (central-slice insertion) via `method=bp3g/bp3n`.\n\nIn this tutorial:\n  1. Load the **β-galactosidase** test volume (shipped RELION 3.0 tutorial map).\n  2. Use **data.sim.projections** to make 50 projections at known Euler angles (ground-truth angles kept).\n  3. Feed stack + eulers_csv into **recon.bp** to recover the 3D volume.\n\nUnlike real data, here angles are known exactly and there's no noise — perfect for observing what BP recovers in principle.",
+      "title": {
+        "en": "Try 3D reconstruction",
+        "ja": "3D 再構成を試す"
+      },
+      "body": {
+        "en": "The endpoint of cryo-EM is recovering a 3D structure from many 2D particle images at random orientations. The workhorse operation is **back-projection (BP)** — smear each 2D projection back along its known viewing direction into 3D and sum. Ideally the original volume reappears. `recon.bp` also exposes the equivalent Fourier version (central-slice insertion) via `method=bp3g/bp3n`.\n\nIn this tutorial:\n  1. Load the **β-galactosidase** test volume (shipped RELION 3.0 tutorial map).\n  2. Use **data.sim.projections** to make 50 projections at known Euler angles (ground-truth angles kept).\n  3. Feed stack + eulers_csv into **recon.bp** to recover the 3D volume.\n\nUnlike real data, here angles are known exactly and there's no noise — perfect for observing what BP recovers in principle.",
+        "ja": "cryo-EM の最終目的は、ランダムな向きで撮影された多数の 2D 粒子画像から 3D 構造を復元することです。中核となる演算が **逆投影 (BP)** で、各 2D 投影を既知の視線方向に沿って 3D 空間に引き戻し、総和をとります。理想的には元のボリュームが復元されます。`recon.bp` では等価な Fourier 版 (中央スライス挿入) も `method=bp3g/bp3n` で利用できます。\n\n本チュートリアルでは:\n  1. **β-ガラクトシダーゼ** のテストボリューム (同梱の RELION 3.0 チュートリアルマップ) を読み込みます。\n  2. **data.sim.projections** で 50 個の既知オイラー角で投影を生成します (ground-truth の角度を保持)。\n  3. スタック + eulers_csv を **recon.bp** に入力して 3D ボリュームを復元します。\n\n実データと異なり、ここでは角度が厳密に既知でノイズも無いため、BP が原理的に何を復元するかを観察するのに最適です。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-betagal",
-      "title": "Drop the β-gal node",
-      "body": "From Palette (Data), drag **Test · β-gal**. β-galactosidase is a standard test specimen in cryo-EM; the bundled map comes from the RELION tutorial reconstruction.",
+      "title": {
+        "en": "Drop the β-gal node",
+        "ja": "β-gal ノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · β-gal**. β-galactosidase is a standard test specimen in cryo-EM; the bundled map comes from the RELION tutorial reconstruction.",
+        "ja": "パレットの Data から **Test · β-gal** をドラッグします。β-ガラクトシダーゼは cryo-EM の標準的なテスト試料で、同梱のマップは RELION チュートリアルの再構成に由来します。"
+      },
       "target": { "tutorId": "palette:data.betagal", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.betagal" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.betagal` shows its default image before we switch it to volume mode.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.betagal` shows its default image before we switch it to volume mode.",
+        "ja": "▶ Run graph を押します。ボリュームモードに切り替える前に、`data.betagal` のデフォルト画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.betagal" }
     },
     {
       "id": "select-betagal",
-      "title": "Click β-gal",
-      "body": "Click the β-gal node. The Inspector shows `variant` (which of image / stack / volume to emit), `class_index`, and `size`.",
+      "title": {
+        "en": "Click β-gal",
+        "ja": "β-gal をクリック"
+      },
+      "body": {
+        "en": "Click the β-gal node. The Inspector shows `variant` (which of image / stack / volume to emit), `class_index`, and `size`.",
+        "ja": "β-gal ノードをクリックします。Inspector に `variant` (image / stack / volume のどれを出力するか)、`class_index`、`size` が表示されます。"
+      },
       "target": { "tutorId": "node:data.betagal", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "data.betagal" }
     },
     {
       "id": "set-variant",
-      "title": "Set variant to map3d",
-      "body": "Change `variant` to **`map3d`**. The right-hand output port flips to `volume` (variant automatically switches the active port). β-gal's 3D density map is now available.",
+      "title": {
+        "en": "Set variant to map3d",
+        "ja": "variant を map3d に設定"
+      },
+      "body": {
+        "en": "Change `variant` to **`map3d`**. The right-hand output port flips to `volume` (variant automatically switches the active port). β-gal's 3D density map is now available.",
+        "ja": "`variant` を **`map3d`** に変更します。右側の出力ポートが `volume` に切り替わります (variant がアクティブポートを自動的に切り替えます)。β-gal の 3D 密度マップが利用可能になります。"
+      },
       "target": { "tutorId": "param:variant", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "variant", "value": "map3d" }
     },
     {
       "id": "set-size",
-      "title": "Set size to 64",
-      "body": "Change `size` to **64**. 64³ voxels keeps the tutorial runtime in seconds (native is 128³). For real analyses use 128 or higher.",
+      "title": {
+        "en": "Set size to 64",
+        "ja": "size を 64 に設定"
+      },
+      "body": {
+        "en": "Change `size` to **64**. 64³ voxels keeps the tutorial runtime in seconds (native is 128³). For real analyses use 128 or higher.",
+        "ja": "`size` を **64** に変更します。64³ ボクセルならチュートリアルの実行時間が数秒程度に収まります (ネイティブは 128³)。実解析では 128 以上を使用してください。"
+      },
       "target": { "tutorId": "param:size", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "size", "value": 64 }
     },
     {
       "id": "drop-sim-proj",
-      "title": "Drop Sim · Random Projections",
-      "body": "From Data, drag **Sim · Random Projections** (`data.sim.projections`). This handy node projects an input volume at **n random Euler angles** and emits the stack plus a per-frame `eulers_csv`. With the ground-truth angles known, we can verify that BP recovers the structure as expected.",
+      "title": {
+        "en": "Drop Sim · Random Projections",
+        "ja": "Sim · Random Projections を配置"
+      },
+      "body": {
+        "en": "From Data, drag **Sim · Random Projections** (`data.sim.projections`). This handy node projects an input volume at **n random Euler angles** and emits the stack plus a per-frame `eulers_csv`. With the ground-truth angles known, we can verify that BP recovers the structure as expected.",
+        "ja": "Data から **Sim · Random Projections** (`data.sim.projections`) をドラッグします。入力ボリュームを **n 個のランダムなオイラー角** で投影し、スタックとフレームごとの `eulers_csv` を出力する便利なノードです。ground-truth の角度が既知なので、BP が期待通りに構造を復元するかを検証できます。"
+      },
       "target": { "tutorId": "palette:data.sim.projections", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.sim.projections" }
     },
     {
       "id": "_run_after_add_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.sim.projections` produces an initial baseline output before we wire the volume in.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.sim.projections` produces an initial baseline output before we wire the volume in.",
+        "ja": "▶ Run graph を押します。ボリュームを配線する前に、`data.sim.projections` の初期の基準出力を生成させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.sim.projections" }
     },
     {
       "id": "wire-vol-proj",
-      "title": "Wire β-gal.volume → Sim · Projections.volume",
-      "body": "Drag from β-gal's `volume` output to Sim · Projections' `volume` input so the β-gal map is the source volume to project.",
+      "title": {
+        "en": "Wire β-gal.volume → Sim · Projections.volume",
+        "ja": "β-gal.volume → Sim · Projections.volume を配線"
+      },
+      "body": {
+        "en": "Drag from β-gal's `volume` output to Sim · Projections' `volume` input so the β-gal map is the source volume to project.",
+        "ja": "β-gal の `volume` 出力から Sim · Projections の `volume` 入力までドラッグし、β-gal マップを投影元のボリュームとします。"
+      },
       "target": { "tutorId": "node:data.sim.projections", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.betagal", "srcPort": "volume", "dstNodeType": "data.sim.projections", "dstPort": "volume" }
     },
     {
       "id": "select-sim-proj",
-      "title": "Click Sim · Projections",
-      "body": "Click Sim · Projections. The Inspector shows `n` (number of projections), `seed` (RNG seed for angle generation), `uniform_sphere` (whether to spread uniformly on S²), `shift_sigma` / `noise_sigma` (optional artifact injection).",
+      "title": {
+        "en": "Click Sim · Projections",
+        "ja": "Sim · Projections をクリック"
+      },
+      "body": {
+        "en": "Click Sim · Projections. The Inspector shows `n` (number of projections), `seed` (RNG seed for angle generation), `uniform_sphere` (whether to spread uniformly on S²), `shift_sigma` / `noise_sigma` (optional artifact injection).",
+        "ja": "Sim · Projections をクリックします。Inspector に `n` (投影数)、`seed` (角度生成の RNG シード)、`uniform_sphere` (S² 上に一様に分布させるか)、`shift_sigma` / `noise_sigma` (任意のアーティファクト注入) が表示されます。"
+      },
       "target": { "tutorId": "node:data.sim.projections", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "data.sim.projections" }
     },
     {
       "id": "set-n",
-      "title": "Set n to 50",
-      "body": "Change `n` to **50** — 50 uniformly distributed Euler-angle projections. More → finer reconstruction; fewer → striation artifacts from angular undersampling.",
+      "title": {
+        "en": "Set n to 50",
+        "ja": "n を 50 に設定"
+      },
+      "body": {
+        "en": "Change `n` to **50** — 50 uniformly distributed Euler-angle projections. More → finer reconstruction; fewer → striation artifacts from angular undersampling.",
+        "ja": "`n` を **50** に変更します。50 個の一様分布したオイラー角投影です。多いほど再構成が精緻になり、少なければ角度不足による縞状アーティファクトが現れます。"
+      },
       "target": { "tutorId": "param:n", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "n", "value": 50 }
     },
     {
       "id": "drop-bp",
-      "title": "Drop recon.bp (3D back-project)",
-      "body": "From Reconstruction, drag **3D back-project / Fourier insert** (`recon.bp`) — the 3D reconstruction node. The `method` dropdown in the Inspector switches between four algorithms (bp3f / bp3d / bp3g / bp3n).",
+      "title": {
+        "en": "Drop recon.bp (3D back-project)",
+        "ja": "recon.bp を配置 (3D 逆投影)"
+      },
+      "body": {
+        "en": "From Reconstruction, drag **3D back-project / Fourier insert** (`recon.bp`) — the 3D reconstruction node. The `method` dropdown in the Inspector switches between four algorithms (bp3f / bp3d / bp3g / bp3n).",
+        "ja": "Reconstruction から **3D back-project / Fourier insert** (`recon.bp`) をドラッグします。3D 再構成ノードです。Inspector の `method` ドロップダウンで4つのアルゴリズム (bp3f / bp3d / bp3g / bp3n) を切り替えられます。"
+      },
       "target": { "tutorId": "palette:recon.bp", "cardSide": "right", "expandPaletteCategory": "Reconstruction" },
       "action": { "kind": "add_node", "nodeType": "recon.bp" }
     },
     {
       "id": "wire-stack",
-      "title": "Wire Sim · Projections.stack → recon.bp.stack",
-      "body": "Drag from Sim · Projections' `stack` output to recon.bp's `stack` input — the 50 2D projections flow into BP.",
+      "title": {
+        "en": "Wire Sim · Projections.stack → recon.bp.stack",
+        "ja": "Sim · Projections.stack → recon.bp.stack を配線"
+      },
+      "body": {
+        "en": "Drag from Sim · Projections' `stack` output to recon.bp's `stack` input — the 50 2D projections flow into BP.",
+        "ja": "Sim · Projections の `stack` 出力から recon.bp の `stack` 入力までドラッグします。50 個の 2D 投影が BP に流れ込みます。"
+      },
       "target": { "tutorId": "node:recon.bp", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.sim.projections", "srcPort": "stack", "dstNodeType": "recon.bp", "dstPort": "stack" }
     },
     {
       "id": "wire-eulers",
-      "title": "Wire Sim · Projections.eulers_csv → recon.bp.eulers_csv",
-      "body": "Drag from Sim · Projections' `eulers_csv` output (string port) to the ◇ marker on recon.bp's **`eulers_csv`** parameter (the wireable mark on the left). The ground-truth Euler angle for each frame is passed to BP.\n\nThis is the key: BP cannot put a projection back into the volume unless it knows which viewing direction the projection came from. With real data, angles come from an alignment step; here we hand the ground truth directly, so reconstruction should be clean.",
+      "title": {
+        "en": "Wire Sim · Projections.eulers_csv → recon.bp.eulers_csv",
+        "ja": "Sim · Projections.eulers_csv → recon.bp.eulers_csv を配線"
+      },
+      "body": {
+        "en": "Drag from Sim · Projections' `eulers_csv` output (string port) to the ◇ marker on recon.bp's **`eulers_csv`** parameter (the wireable mark on the left). The ground-truth Euler angle for each frame is passed to BP.\n\nThis is the key: BP cannot put a projection back into the volume unless it knows which viewing direction the projection came from. With real data, angles come from an alignment step; here we hand the ground truth directly, so reconstruction should be clean.",
+        "ja": "Sim · Projections の `eulers_csv` 出力 (文字列ポート) から、recon.bp の **`eulers_csv`** パラメータにある ◇ マーカー (左側の配線可能マーク) までドラッグします。各フレームの ground-truth オイラー角が BP に渡されます。\n\nこれが鍵となります: BP は投影がどの視線方向から得られたかを知らなければ、ボリュームに戻すことができません。実データでは角度はアラインメント処理から得られますが、ここでは ground truth を直接渡すため、再構成はクリーンに仕上がるはずです。"
+      },
       "target": { "tutorId": "node:recon.bp", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.sim.projections", "srcPort": "eulers_csv", "dstNodeType": "recon.bp", "dstPort": "eulers_csv" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. β-gal map → 50 projections → BP → recovered volume. The recon.bp node shows a 3D volume.\n\nFlip through central slices and compare with the original β-gal map. With 50 uniform Euler angles + exact angles + no noise, BP returns a volume close to the original. Success looks like: the central-slice barrel structure and the C2 (really D2) symmetry of β-gal survive back-projection.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. β-gal map → 50 projections → BP → recovered volume. The recon.bp node shows a 3D volume.\n\nFlip through central slices and compare with the original β-gal map. With 50 uniform Euler angles + exact angles + no noise, BP returns a volume close to the original. Success looks like: the central-slice barrel structure and the C2 (really D2) symmetry of β-gal survive back-projection.",
+        "ja": "▶ Run graph を押します。β-gal マップ → 50 投影 → BP → 復元されたボリューム。recon.bp ノードに 3D ボリュームが表示されます。\n\n中央スライスをめくって元の β-gal マップと比較してください。50 個の一様なオイラー角 + 厳密な角度 + ノイズなしの条件なら、BP は元に近いボリュームを返します。成功の目安: 中央スライスの樽状構造と β-gal の C2 (実際は D2) 対称性が逆投影後も保たれていることです。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "recon.bp" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "**Play with it:**\n  - Swap `recon.bp`'s `method` between bp3f (default, ramp-filtered) and bp3d (no ramp correction) — the low-frequency bias BP picks up without ramp filtering becomes obvious (= the ramp filter visualised). bp3g / bp3n (Fourier insertion) show a different striation pattern from real-space BP.\n  - Drop Sim · Projections' `n` to 20 — undersampling-induced striation becomes visible.\n  - Raise `n` to 200 — details come back.\n  - Set `noise_sigma = 0.5` — see how BP degrades under realistic noise.\n  - Set `symmetry` to c2 — a cyclic-symmetry constraint effectively doubles the projection count (β-gal is actually D2; c2 already helps).\n\nReal-world flow goes the other way: noisy particles → alignment estimates angles → BP. Here we exercised the clean 'angles known → project → recover with BP' pipeline to internalise the principle. For angle estimation, try the `angle_assignment` challenge.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "**Play with it:**\n  - Swap `recon.bp`'s `method` between bp3f (default, ramp-filtered) and bp3d (no ramp correction) — the low-frequency bias BP picks up without ramp filtering becomes obvious (= the ramp filter visualised). bp3g / bp3n (Fourier insertion) show a different striation pattern from real-space BP.\n  - Drop Sim · Projections' `n` to 20 — undersampling-induced striation becomes visible.\n  - Raise `n` to 200 — details come back.\n  - Set `noise_sigma = 0.5` — see how BP degrades under realistic noise.\n  - Set `symmetry` to c2 — a cyclic-symmetry constraint effectively doubles the projection count (β-gal is actually D2; c2 already helps).\n\nReal-world flow goes the other way: noisy particles → alignment estimates angles → BP. Here we exercised the clean 'angles known → project → recover with BP' pipeline to internalise the principle. For angle estimation, try the `angle_assignment` challenge.",
+        "ja": "**試してみよう:**\n  - `recon.bp` の `method` を bp3f (既定、ランプフィルタ付き) と bp3d (ランプ補正なし) で切り替え — ランプフィルタなしで BP に乗ってくる低周波バイアスが一目瞭然になります (= ランプフィルタの可視化)。bp3g / bp3n (Fourier 挿入) は実空間 BP とは異なる縞パターンを示します。\n  - Sim · Projections の `n` を 20 に下げる — 角度不足による縞状アーティファクトが見えるようになります。\n  - `n` を 200 に上げる — 細部が戻ります。\n  - `noise_sigma = 0.5` に設定 — 現実的なノイズ下で BP がどう劣化するかを確認します。\n  - `symmetry` を c2 に設定 — 巡回対称性の拘束により実効的に投影数が倍になります (β-gal は実際には D2 ですが、c2 でも効果があります)。\n\n実世界のフローは逆向きです: ノイジーな粒子 → アラインメントで角度を推定 → BP。ここでは原理を体得するために「角度既知 → 投影 → BP で復元」のクリーンなパイプラインを体験しました。角度推定については `angle_assignment` チャレンジを試してください。"
+      },
       "target": { "tutorId": "node:recon.bp", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

@@ -1,75 +1,144 @@
 {
   "id": "basic_shift",
-  "title": "Basic 2 · Shift an image",
-  "summary": "Same one-node cycle as rotate, applied to a translation (dx, dy) with the Shift node.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 2 · Shift an image",
+    "ja": "基礎2 · 画像を平行移動する"
+  },
+  "summary": {
+    "en": "Same one-node cycle as rotate, applied to a translation (dx, dy) with the Shift node.",
+    "ja": "回転と同じ1ノードのサイクルを、Shift ノードによる平行移動 (dx, dy) に適用します。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try translation",
-      "body": "Shifting an image right/left, up/down is called translation. It's the workhorse of particle centring in cryo-EM.",
+      "title": {
+        "en": "Try translation",
+        "ja": "平行移動を試す"
+      },
+      "body": {
+        "en": "Shifting an image right/left, up/down is called translation. It's the workhorse of particle centring in cryo-EM.",
+        "ja": "画像を左右・上下にずらすことを平行移動と呼びます。cryo-EM では粒子のセンタリングで常用される基本操作です。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Clock face** onto the canvas.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Clock face** onto the canvas.",
+        "ja": "パレットの Data から **Test · Clock face** をキャンバスへドラッグしてください。"
+      },
       "target": { "tutorId": "palette:data.clock", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.clock" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. The `data.clock` node now shows its image so you can see the starting input.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The `data.clock` node now shows its image so you can see the starting input.",
+        "ja": "▶ Run graph を押してください。`data.clock` ノードに画像が表示され、開始時の入力を確認できます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.clock" }
     },
     {
       "id": "drop-shift",
-      "title": "Drop the Shift node",
-      "body": "From Geometry, drag **Shift** onto the canvas.",
+      "title": {
+        "en": "Drop the Shift node",
+        "ja": "Shift ノードを配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Shift** onto the canvas.",
+        "ja": "Geometry から **Shift** をキャンバスへドラッグします。"
+      },
       "target": { "tutorId": "palette:geom.shift", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.shift" }
     },
     {
       "id": "wire",
-      "title": "Wire Clock → Shift",
-      "body": "Drag from Clock's `image` output to Shift's `image` input.",
+      "title": {
+        "en": "Wire Clock → Shift",
+        "ja": "Clock → Shift を配線"
+      },
+      "body": {
+        "en": "Drag from Clock's `image` output to Shift's `image` input.",
+        "ja": "Clock の `image` 出力から Shift の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.clock", "srcPort": "image", "dstNodeType": "geom.shift", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With defaults (dx = dy = 0), Shift is a pass-through, so the output matches Clock exactly — a baseline before you set a shift.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With defaults (dx = dy = 0), Shift is a pass-through, so the output matches Clock exactly — a baseline before you set a shift.",
+        "ja": "▶ Run graph を押します。デフォルト (dx = dy = 0) では Shift は恒等変換となり、出力は Clock と完全に一致します。平行移動を設定する前の基準になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.shift" }
     },
     {
       "id": "select",
-      "title": "Click Shift",
-      "body": "Click Shift. The Inspector reveals `dx` (horizontal, + = right), `dy` (vertical, + = down), `cval` (the fill value for freshly-exposed border pixels), and `interpolation`.",
+      "title": {
+        "en": "Click Shift",
+        "ja": "Shift をクリック"
+      },
+      "body": {
+        "en": "Click Shift. The Inspector reveals `dx` (horizontal, + = right), `dy` (vertical, + = down), `cval` (the fill value for freshly-exposed border pixels), and `interpolation`.",
+        "ja": "Shift をクリックします。Inspector に `dx` (水平方向、+ = 右)、`dy` (垂直方向、+ = 下)、`cval` (新たに露出した境界ピクセルを埋める値)、`interpolation` が表示されます。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.shift" }
     },
     {
       "id": "set-dx",
-      "title": "Set dx to 30",
-      "body": "Enter **30** in `dx`. The image slides 30 pixels to the right.",
+      "title": {
+        "en": "Set dx to 30",
+        "ja": "dx を 30 に設定"
+      },
+      "body": {
+        "en": "Enter **30** in `dx`. The image slides 30 pixels to the right.",
+        "ja": "`dx` に **30** を入力してください。画像が右へ 30 ピクセル平行移動します。"
+      },
       "target": { "tutorId": "param:dx", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "dx", "value": 30 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. The clock shifts 30 pixels right; the 30 freshly-exposed pixels on the left are filled with `cval` (0 = black).",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The clock shifts 30 pixels right; the 30 freshly-exposed pixels on the left are filled with `cval` (0 = black).",
+        "ja": "▶ Run graph を押します。時計盤が右に 30 ピクセル移動し、左端に新たに露出した 30 ピクセルは `cval` (0 = 黒) で埋められます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.shift" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "Set `dy` too for a diagonal shift. Non-integer values (e.g. 1.5) force interpolation, so changing `interpolation` changes the result (see Comparison 1). Next, **Basic 3 · Pad an image** introduces the Pad node for resizing.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "Set `dy` too for a diagonal shift. Non-integer values (e.g. 1.5) force interpolation, so changing `interpolation` changes the result (see Comparison 1). Next, **Basic 3 · Pad an image** introduces the Pad node for resizing.",
+        "ja": "`dy` も設定すれば斜め方向の平行移動になります。整数以外の値 (例: 1.5) では補間が必要になるため、`interpolation` を変えると結果も変わります (Comparison 1 を参照)。次は **基礎3 · 画像をパディング** で Pad ノードによるサイズ変更を学びます。"
+      },
       "target": { "tutorId": "node:geom.shift", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

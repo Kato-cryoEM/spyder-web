@@ -1,8 +1,17 @@
 {
   "id": "particle_picking",
-  "title": "Auto-pick particles from a micrograph",
-  "summary": "A 1024×1024 micrograph with 30 β-galactosidase (RCSB 1JZ8) projections dropped at random orientations and non-overlapping positions on a zero background. Detect them with template-matching: build a template → pad → cross-correlate → threshold.",
-  "prompt": "On the canvas: `micrograph` (1024×1024 synthetic cryo-EM image, 2 Å/px, β-gal projections, noise-free) and `truth_mask` (ground-truth positions). Build a pick-mask that matches `truth_mask`. There are 30 particles in random 3D orientations, laid out without overlap.\n\n**Goal:** mark a node whose output matches `truth_mask` with NCC ≥ 0.5 and submit.",
+  "title": {
+    "en": "Auto-pick particles from a micrograph",
+    "ja": "マイクログラフから粒子を自動ピッキングする"
+  },
+  "summary": {
+    "en": "A 1024×1024 micrograph with 30 β-galactosidase (RCSB 1JZ8) projections dropped at random orientations and non-overlapping positions on a zero background. Detect them with template-matching: build a template → pad → cross-correlate → threshold.",
+    "ja": "1024×1024 のマイクログラフに、β-ガラクトシダーゼ (RCSB 1JZ8) の投影 30 個がランダムな向きで非重複に配置された画像 (背景はゼロ)。テンプレートマッチング (テンプレート作成 → パディング → 相互相関 → 閾値処理) で検出します。"
+  },
+  "prompt": {
+    "en": "On the canvas: `micrograph` (1024×1024 synthetic cryo-EM image, 2 Å/px, β-gal projections, noise-free) and `truth_mask` (ground-truth positions). Build a pick-mask that matches `truth_mask`. There are 30 particles in random 3D orientations, laid out without overlap.\n\n**Goal:** mark a node whose output matches `truth_mask` with NCC ≥ 0.5 and submit.",
+    "ja": "キャンバス上: `micrograph` (1024×1024 の合成クライオ EM 画像、2 Å/px、β-gal の投影、ノイズなし) と `truth_mask` (正解位置) があります。`truth_mask` に一致するピックマスクを構築してください。粒子はランダムな 3D 向きで 30 個、非重複に配置されています。\n\n**目的:** `truth_mask` との NCC ≥ 0.5 となるノードを選択して送信してください。"
+  },
   "fixtures": [
     {
       "name": "micrograph",
@@ -43,6 +52,9 @@
   "compare_to": "truth_mask",
   "metric": "ncc",
   "pass_score": 0.5,
-  "hint": "Suggested pipeline (SPIDER style):\n  1. Build a template — pick ONE:\n     a. `data.pt` (pattern=filled_circle, nx=ny=80, x1=y1=40, radius=16–20) for a disk\n     b. `data.mo` (kind=gaussian, radius=16–20) for a soft blob\n     c. `data.betagal` (variant=average, size=64) uses a real β-gal 2D class average — the most accurate choice\n  2. `geom.pad` the template up to 1024×1024 (**pad_type=set, background=0** so you don't inject a DC bias)\n  3. `align.cc` between `micrograph` (a) and the padded template (b), with **log_display=False** for the raw CC\n  4. Threshold with `arith.ar_if` or `mask.binarize` → a mask with 1 at each particle centre\n\nTips:\n  - β-gal is a complex tetramer — no single template will match every orientation perfectly. Peaks still rise at every particle centre; a sensible threshold does the rest.\n  - Particles are synthesised from PDB atomic coordinates onto a zero background, so CC peaks reach the thousands (threshold ~1000–5000 works).\n  - Watch the CC map's max value before choosing a threshold; 2000–3000 is a safe default.\n  - A light `filter.lp` (kind=gauss, fc ≈ 0.1) on the CC map can reduce false positives.",
+  "hint": {
+    "en": "Suggested pipeline (SPIDER style):\n  1. Build a template — pick ONE:\n     a. `data.pt` (pattern=filled_circle, nx=ny=80, x1=y1=40, radius=16–20) for a disk\n     b. `data.mo` (kind=gaussian, radius=16–20) for a soft blob\n     c. `data.betagal` (variant=average, size=64) uses a real β-gal 2D class average — the most accurate choice\n  2. `geom.pad` the template up to 1024×1024 (**pad_type=set, background=0** so you don't inject a DC bias)\n  3. `align.cc` between `micrograph` (a) and the padded template (b), with **log_display=False** for the raw CC\n  4. Threshold with `arith.ar_if` or `mask.binarize` → a mask with 1 at each particle centre\n\nTips:\n  - β-gal is a complex tetramer — no single template will match every orientation perfectly. Peaks still rise at every particle centre; a sensible threshold does the rest.\n  - Particles are synthesised from PDB atomic coordinates onto a zero background, so CC peaks reach the thousands (threshold ~1000–5000 works).\n  - Watch the CC map's max value before choosing a threshold; 2000–3000 is a safe default.\n  - A light `filter.lp` (kind=gauss, fc ≈ 0.1) on the CC map can reduce false positives.",
+    "ja": "推奨パイプライン (SPIDER 流):\n  1. テンプレートを作成 — 以下のいずれか 1 つを選択:\n     a. `data.pt` (pattern=filled_circle, nx=ny=80, x1=y1=40, radius=16〜20) で円盤テンプレート\n     b. `data.mo` (kind=gaussian, radius=16〜20) でソフトなブロブ\n     c. `data.betagal` (variant=average, size=64) で実際の β-gal 2D クラス平均を利用 (最も精度が高い選択肢)\n  2. テンプレートを `geom.pad` で 1024×1024 にパディング (**pad_type=set, background=0** として DC バイアスを混入させない)\n  3. `micrograph` (a) とパディング済みテンプレート (b) を `align.cc` で相互相関 (**log_display=False** で生の CC を得ます)\n  4. `arith.ar_if` または `mask.binarize` で閾値処理 → 各粒子中心に 1 が立つマスクを得ます\n\nヒント:\n  - β-gal は複雑な四量体なので、単一のテンプレートで全ての向きに完璧に一致するものはありません。それでもピークは各粒子中心で立ち、適切な閾値で検出できます。\n  - 粒子は PDB の原子座標からゼロ背景上に合成されているため、CC ピークは数千に達します (閾値 1000〜5000 程度が有効)。\n  - 閾値を決める前に CC マップの最大値を確認してください。2000〜3000 が安全な初期値です。\n  - CC マップに軽い `filter.lp` (kind=gauss, fc ≈ 0.1) をかけると偽陽性を減らせます。"
+  },
   "order": 3
 }

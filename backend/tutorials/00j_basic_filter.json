@@ -1,75 +1,144 @@
 {
   "id": "basic_filter",
-  "title": "Basic 10 · Apply a filter",
-  "summary": "Frequency-domain filter (low-pass / high-pass variants) with a tunable cutoff. Previews the live filter response ring.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 10 · Apply a filter",
+    "ja": "基礎10 · フィルタを適用"
+  },
+  "summary": {
+    "en": "Frequency-domain filter (low-pass / high-pass variants) with a tunable cutoff. Previews the live filter response ring.",
+    "ja": "周波数領域フィルタ (ローパス / ハイパスの各種) をカットオフを調整しながら適用します。フィルタ応答リングをリアルタイムでプレビューします。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try a filter",
-      "body": "Apply a Gaussian low-pass in frequency space to attenuate high-frequency content. We use the **Siemens star** — a radial test chart whose lines become higher-frequency as they approach the centre — so you can see exactly which frequencies the filter cuts.",
+      "title": {
+        "en": "Try a filter",
+        "ja": "フィルタを試す"
+      },
+      "body": {
+        "en": "Apply a Gaussian low-pass in frequency space to attenuate high-frequency content. We use the **Siemens star** — a radial test chart whose lines become higher-frequency as they approach the centre — so you can see exactly which frequencies the filter cuts.",
+        "ja": "周波数空間でガウシアンローパスを適用し、高周波成分を減衰させます。**Siemens star** を使います — 放射状のテストチャートで、線は中心に近づくほど高周波になります — これにより、フィルタがどの周波数をカットしているかが明確に見えます。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Siemens Star** onto the canvas.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Siemens Star** onto the canvas.",
+        "ja": "パレットの Data から **Test · Siemens Star** をキャンバスへドラッグしてください。"
+      },
       "target": { "tutorId": "palette:data.siemens", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.siemens" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.siemens` shows the full-frequency star before filtering.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.siemens` shows the full-frequency star before filtering.",
+        "ja": "フィルタリング前に、▶ Run graph を押して `data.siemens` の全周波数の星を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.siemens" }
     },
     {
       "id": "drop-filter",
-      "title": "Drop the Low-pass node",
-      "body": "From the Filter category, drag **Filter · Low-pass** (`filter.lp`) next to the Siemens star. The default `kind` is `gauss` — acts as a Gaussian LP out of the box.",
+      "title": {
+        "en": "Drop the Low-pass node",
+        "ja": "Low-pass ノードを配置"
+      },
+      "body": {
+        "en": "From the Filter category, drag **Filter · Low-pass** (`filter.lp`) next to the Siemens star. The default `kind` is `gauss` — acts as a Gaussian LP out of the box.",
+        "ja": "Filter カテゴリから **Filter · Low-pass** (`filter.lp`) を Siemens Star の隣にドラッグします。既定の `kind` は `gauss` で、そのままガウシアンローパスとして動作します。"
+      },
       "target": { "tutorId": "palette:filter.lp", "cardSide": "right", "expandPaletteCategory": "Filter" },
       "action": { "kind": "add_node", "nodeType": "filter.lp" }
     },
     {
       "id": "wire",
-      "title": "Wire Siemens → Low-pass",
-      "body": "Drag from the Siemens Star's right output to the Low-pass's left input.",
+      "title": {
+        "en": "Wire Siemens → Low-pass",
+        "ja": "Siemens → Low-pass を配線"
+      },
+      "body": {
+        "en": "Drag from the Siemens Star's right output to the Low-pass's left input.",
+        "ja": "Siemens Star の右側出力から Low-pass の左側入力までドラッグします。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.siemens", "srcPort": "image", "dstNodeType": "filter.lp", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. The default cutoff is already mild — the filtered star shows subtle blurring at the centre as a baseline.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The default cutoff is already mild — the filtered star shows subtle blurring at the centre as a baseline.",
+        "ja": "▶ Run graph を押します。既定のカットオフは穏やかなので、フィルタ後の星は中心付近にわずかなぼかしがかかった状態になります — これが基準です。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "filter.lp" }
     },
     {
       "id": "select",
-      "title": "Click the Low-pass node",
-      "body": "Click Low-pass. Core params: `kind` (filter shape, default gauss) and `fc` (cutoff in cycles/pixel; 0.5 = Nyquist). Default `fc` is 0.1 (= 10-pixel period). The Inspector shows a live frequency-response plot that updates as you tweak `fc`.",
+      "title": {
+        "en": "Click the Low-pass node",
+        "ja": "Low-pass ノードをクリック"
+      },
+      "body": {
+        "en": "Click Low-pass. Core params: `kind` (filter shape, default gauss) and `fc` (cutoff in cycles/pixel; 0.5 = Nyquist). Default `fc` is 0.1 (= 10-pixel period). The Inspector shows a live frequency-response plot that updates as you tweak `fc`.",
+        "ja": "Low-pass をクリックします。主要パラメータは `kind` (フィルタ形状、既定は gauss) と `fc` (カットオフ、cycles/pixel 単位。0.5 = ナイキスト)。既定の `fc` は 0.1 (= 10 ピクセル周期)。Inspector には `fc` の変更に合わせて更新される周波数応答プロットがリアルタイムで表示されます。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "filter.lp" }
     },
     {
       "id": "set-fc",
-      "title": "Lower fc to 0.05",
-      "body": "Enter **0.05** in `fc`. The low-pass becomes more aggressive (heavier smoothing).",
+      "title": {
+        "en": "Lower fc to 0.05",
+        "ja": "fc を 0.05 に下げる"
+      },
+      "body": {
+        "en": "Enter **0.05** in `fc`. The low-pass becomes more aggressive (heavier smoothing).",
+        "ja": "`fc` に **0.05** を入力します。ローパスがより強くなり (スムージングが強まり) ます。"
+      },
       "target": { "tutorId": "param:fc", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "fc", "value": 0.05 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. The Low-pass node preview shows a smoothed Siemens star — the thin lines near the centre (high frequency) are gone while the thicker outer lines survive: direct visual evidence of what frequencies got cut.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The Low-pass node preview shows a smoothed Siemens star — the thin lines near the centre (high frequency) are gone while the thicker outer lines survive: direct visual evidence of what frequencies got cut.",
+        "ja": "▶ Run graph を押します。Low-pass ノードのプレビューにスムージングされた Siemens Star が表示されます — 中心付近の細い線 (高周波) は消え、外側の太い線は残っています。どの周波数がカットされたかが視覚的に直接確認できます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "filter.lp" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "Drop `fc` to 0.02 and the centre becomes almost a flat disk; raise it to 0.2 and the result is nearly the original. Switch `kind` to `tophat` / `fermi` / `butter` / `raised_cos` to see how the transition shape near the cutoff changes (Comparison 2 explores this in depth).",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "Drop `fc` to 0.02 and the centre becomes almost a flat disk; raise it to 0.2 and the result is nearly the original. Switch `kind` to `tophat` / `fermi` / `butter` / `raised_cos` to see how the transition shape near the cutoff changes (Comparison 2 explores this in depth).",
+        "ja": "`fc` を 0.02 まで下げると中心はほぼ一様なディスクになり、0.2 まで上げるとほぼ元の画像に戻ります。`kind` を `tophat` / `fermi` / `butter` / `raised_cos` に切り替えると、カットオフ付近の遷移形状がどう変わるかが分かります (Comparison 2 で詳しく扱います)。"
+      },
       "target": { "tutorId": "node:filter.lp", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

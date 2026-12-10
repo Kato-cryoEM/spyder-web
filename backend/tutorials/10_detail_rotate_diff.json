@@ -1,173 +1,326 @@
 {
   "id": "detail_rotate_diff",
-  "title": "Comparison 1 · Quantify rotation-interpolation differences",
-  "summary": "Run two Rotates differing only in interpolation (nearest vs linear), subtract the results, and read the min / max / sigma from stats.moments to put numbers on the mismatch.",
-  "category": "Comparison",
+  "title": {
+    "en": "Comparison 1 · Quantify rotation-interpolation differences",
+    "ja": "比較1 · 回転の補間方式による差分を定量化する"
+  },
+  "summary": {
+    "en": "Run two Rotates differing only in interpolation (nearest vs linear), subtract the results, and read the min / max / sigma from stats.moments to put numbers on the mismatch.",
+    "ja": "補間方式のみ異なる Rotate を2つ (nearest と linear) 実行し、結果を減算して stats.moments から min / max / sigma を読み取り、不一致を数値で表現します。"
+  },
+  "category": {
+    "en": "Comparison",
+    "ja": "詳細"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Quantify an image difference",
-      "body": "Running two Rotates that differ only in interpolation and eyeballing the previews is intuitive — but you can't say *how much* they differ.\n\nIn this tutorial:\n\n  1. **arith.binop (op=sub)** builds a difference image → one glance shows where the two disagree.\n  2. **stats.moments** reports min / max / mean / sigma on the diff → you can state the discrepancy numerically.\n\nThe diff + stats pattern is the single most common 'behavioural difference' visualisation in image processing — worth adding to your toolkit.",
+      "title": {
+        "en": "Quantify an image difference",
+        "ja": "画像の差分を定量化する"
+      },
+      "body": {
+        "en": "Running two Rotates that differ only in interpolation and eyeballing the previews is intuitive — but you can't say *how much* they differ.\n\nIn this tutorial:\n\n  1. **arith.binop (op=sub)** builds a difference image → one glance shows where the two disagree.\n  2. **stats.moments** reports min / max / mean / sigma on the diff → you can state the discrepancy numerically.\n\nThe diff + stats pattern is the single most common 'behavioural difference' visualisation in image processing — worth adding to your toolkit.",
+        "ja": "補間方式だけが異なる Rotate を2つ実行してプレビューを目で比較するのは直感的ですが、*どの程度*違うかを言うことはできません。\n\n本チュートリアルでは:\n\n  1. **arith.binop (op=sub)** で差分画像を作成 → 2つがどこで食い違うかを一目で把握。\n  2. **stats.moments** が差分の min / max / mean / sigma を出力 → 食い違いを数値で述べられる。\n\nこの「差分 + 統計」のパターンは、画像処理における「挙動の違い」の可視化手法として最も一般的で、ぜひツールキットに加えておきたい手法です。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Checkerboard**. Sharp edges maximise interpolation differences, making it the ideal input for this comparison.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Checkerboard**. Sharp edges maximise interpolation differences, making it the ideal input for this comparison.",
+        "ja": "パレットの Data から **Test · Checkerboard** をドラッグします。鋭いエッジが補間方式の差を最大化するため、この比較に最適な入力です。"
+      },
       "target": { "tutorId": "palette:data.checker", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.checker" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.checker` shows its image before we start wiring filters.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.checker` shows its image before we start wiring filters.",
+        "ja": "▶ Run graph を押して、フィルタの配線を始める前に `data.checker` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.checker" }
     },
     {
       "id": "drop-rotate1",
-      "title": "Drop Rotate #1 (for nearest)",
-      "body": "From Geometry, drag **Rotate** — this one will be the nearest side.",
+      "title": {
+        "en": "Drop Rotate #1 (for nearest)",
+        "ja": "Rotate #1 を配置 (nearest 側)"
+      },
+      "body": {
+        "en": "From Geometry, drag **Rotate** — this one will be the nearest side.",
+        "ja": "Geometry から **Rotate** をドラッグしてください。これが nearest 側になります。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-1",
-      "title": "Wire Checker → Rotate #1",
-      "body": "Drag from Checkerboard's `image` output to Rotate #1's `image` input.",
+      "title": {
+        "en": "Wire Checker → Rotate #1",
+        "ja": "Checker → Rotate #1 を配線"
+      },
+      "body": {
+        "en": "Drag from Checkerboard's `image` output to Rotate #1's `image` input.",
+        "ja": "Checkerboard の `image` 出力から Rotate #1 の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "select-1",
-      "title": "Click Rotate #1",
-      "body": "Click Rotate #1. We'll set `angle_deg` and `interpolation`.",
+      "title": {
+        "en": "Click Rotate #1",
+        "ja": "Rotate #1 をクリック"
+      },
+      "body": {
+        "en": "Click Rotate #1. We'll set `angle_deg` and `interpolation`.",
+        "ja": "Rotate #1 をクリックします。`angle_deg` と `interpolation` を設定します。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-angle-1",
-      "title": "Set angle_deg to 15",
-      "body": "Enter **15** in `angle_deg`. An off-grid angle forces interpolation on every pixel.",
+      "title": {
+        "en": "Set angle_deg to 15",
+        "ja": "angle_deg を 15 に設定"
+      },
+      "body": {
+        "en": "Enter **15** in `angle_deg`. An off-grid angle forces interpolation on every pixel.",
+        "ja": "`angle_deg` に **15** を入力します。グリッドに乗らない角度を選ぶことで、すべてのピクセルに補間が発生します。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 15 }
     },
     {
       "id": "set-interp-1",
-      "title": "Set interpolation to nearest",
-      "body": "Change `interpolation` to `nearest`.",
+      "title": {
+        "en": "Set interpolation to nearest",
+        "ja": "interpolation を nearest に設定"
+      },
+      "body": {
+        "en": "Change `interpolation` to `nearest`.",
+        "ja": "`interpolation` を `nearest` に変更します。"
+      },
       "target": { "tutorId": "param:interpolation", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "interpolation", "value": "nearest" }
     },
     {
       "id": "drop-rotate2",
-      "title": "Drop Rotate #2 (for linear)",
-      "body": "Drag another **Rotate**. Place it next to Rotate #1.",
+      "title": {
+        "en": "Drop Rotate #2 (for linear)",
+        "ja": "Rotate #2 を配置 (linear 側)"
+      },
+      "body": {
+        "en": "Drag another **Rotate**. Place it next to Rotate #1.",
+        "ja": "もう1つ **Rotate** をドラッグします。Rotate #1 の隣に配置してください。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-2",
-      "title": "Wire Checker → Rotate #2",
-      "body": "Drag from the *same* Checkerboard `image` output to the new Rotate #2's `image` input.",
+      "title": {
+        "en": "Wire Checker → Rotate #2",
+        "ja": "Checker → Rotate #2 を配線"
+      },
+      "body": {
+        "en": "Drag from the *same* Checkerboard `image` output to the new Rotate #2's `image` input.",
+        "ja": "*同じ* Checkerboard の `image` 出力から、新しい Rotate #2 の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `geom.rotate`'s default behaviour becomes a baseline before we tune angle and interpolation.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `geom.rotate`'s default behaviour becomes a baseline before we tune angle and interpolation.",
+        "ja": "▶ Run graph を押します。角度と補間を調整する前に、`geom.rotate` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "select-2",
-      "title": "Click Rotate #2",
-      "body": "Click Rotate #2.",
+      "title": {
+        "en": "Click Rotate #2",
+        "ja": "Rotate #2 をクリック"
+      },
+      "body": {
+        "en": "Click Rotate #2.",
+        "ja": "Rotate #2 をクリックします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-angle-2",
-      "title": "Set angle_deg to 15 (same)",
-      "body": "Enter **15** — same angle as Rotate #1 so the only difference is the interpolation method.",
+      "title": {
+        "en": "Set angle_deg to 15 (same)",
+        "ja": "angle_deg を 15 に設定 (同じ)"
+      },
+      "body": {
+        "en": "Enter **15** — same angle as Rotate #1 so the only difference is the interpolation method.",
+        "ja": "**15** を入力します。Rotate #1 と同じ角度にすることで、差は補間方式のみとなります。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 15 }
     },
     {
       "id": "set-interp-2",
-      "title": "Set interpolation to linear",
-      "body": "Change `interpolation` to `linear`.",
+      "title": {
+        "en": "Set interpolation to linear",
+        "ja": "interpolation を linear に設定"
+      },
+      "body": {
+        "en": "Change `interpolation` to `linear`.",
+        "ja": "`interpolation` を `linear` に変更します。"
+      },
       "target": { "tutorId": "param:interpolation", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "interpolation", "value": "linear" }
     },
     {
       "id": "drop-binop",
-      "title": "Drop the Arithmetic node",
-      "body": "From Arithmetic, drag **Arithmetic · a ∘ b** (`arith.binop`). It has two inputs (`a`, `b`) and emits the result of the op chosen by the `op` dropdown (add / sub / mul / div).",
+      "title": {
+        "en": "Drop the Arithmetic node",
+        "ja": "Arithmetic ノードを配置"
+      },
+      "body": {
+        "en": "From Arithmetic, drag **Arithmetic · a ∘ b** (`arith.binop`). It has two inputs (`a`, `b`) and emits the result of the op chosen by the `op` dropdown (add / sub / mul / div).",
+        "ja": "Arithmetic から **Arithmetic · a ∘ b** (`arith.binop`) をドラッグします。2つの入力 (`a`, `b`) を持ち、`op` ドロップダウンで選択した演算 (add / sub / mul / div) の結果を出力します。"
+      },
       "target": { "tutorId": "palette:arith.binop", "cardSide": "right", "expandPaletteCategory": "Arithmetic" },
       "action": { "kind": "add_node", "nodeType": "arith.binop" }
     },
     {
       "id": "wire-binop-a",
-      "title": "Wire Rotate #1 (nearest) → arith.binop.a",
-      "body": "Drag from Rotate #1's `image` output to `arith.binop.a`.",
+      "title": {
+        "en": "Wire Rotate #1 (nearest) → arith.binop.a",
+        "ja": "Rotate #1 (nearest) → arith.binop.a を配線"
+      },
+      "body": {
+        "en": "Drag from Rotate #1's `image` output to `arith.binop.a`.",
+        "ja": "Rotate #1 の `image` 出力から `arith.binop.a` までドラッグします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "a" }
     },
     {
       "id": "wire-binop-b",
-      "title": "Wire Rotate #2 (linear) → arith.binop.b",
-      "body": "Drag from Rotate #2's `image` output to `arith.binop.b`.",
+      "title": {
+        "en": "Wire Rotate #2 (linear) → arith.binop.b",
+        "ja": "Rotate #2 (linear) → arith.binop.b を配線"
+      },
+      "body": {
+        "en": "Drag from Rotate #2's `image` output to `arith.binop.b`.",
+        "ja": "Rotate #2 の `image` 出力から `arith.binop.b` までドラッグします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "b" }
     },
     {
       "id": "_run_after_wire_3",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. With default `op=add` the result is nearest + linear — a baseline before we flip the op to sub.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. With default `op=add` the result is nearest + linear — a baseline before we flip the op to sub.",
+        "ja": "▶ Run graph を押します。デフォルトの `op=add` では結果は nearest + linear となり、op を sub に切り替える前の基準となります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "select-binop",
-      "title": "Click arith.binop",
-      "body": "Click arith.binop. Default `op` is `add` — we want the difference, so switch to `sub`.",
+      "title": {
+        "en": "Click arith.binop",
+        "ja": "arith.binop をクリック"
+      },
+      "body": {
+        "en": "Click arith.binop. Default `op` is `add` — we want the difference, so switch to `sub`.",
+        "ja": "arith.binop をクリックします。デフォルトの `op` は `add` ですが、差分が欲しいので `sub` に切り替えます。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "arith.binop" }
     },
     {
       "id": "set-op-sub",
-      "title": "Set op to sub",
-      "body": "Change `op` to **`sub`**. Output becomes `a − b = nearest − linear`.",
+      "title": {
+        "en": "Set op to sub",
+        "ja": "op を sub に設定"
+      },
+      "body": {
+        "en": "Change `op` to **`sub`**. Output becomes `a − b = nearest − linear`.",
+        "ja": "`op` を **`sub`** に変更します。出力は `a − b = nearest − linear` となります。"
+      },
       "target": { "tutorId": "param:op", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "op", "value": "sub" }
     },
     {
       "id": "drop-stats",
-      "title": "Drop the Statistics node",
-      "body": "From Statistics, drag **Statistics (FS)**. It summarises the diff image into numbers.",
+      "title": {
+        "en": "Drop the Statistics node",
+        "ja": "Statistics ノードを配置"
+      },
+      "body": {
+        "en": "From Statistics, drag **Statistics (FS)**. It summarises the diff image into numbers.",
+        "ja": "Statistics から **Statistics (FS)** をドラッグします。差分画像を数値に要約します。"
+      },
       "target": { "tutorId": "palette:stats.moments", "cardSide": "right", "expandPaletteCategory": "Statistics" },
       "action": { "kind": "add_node", "nodeType": "stats.moments" }
     },
     {
       "id": "wire-stats",
-      "title": "Wire arith.binop.out → Statistics.image",
-      "body": "Drag from arith.binop's `out` output to Statistics' `image` input.",
+      "title": {
+        "en": "Wire arith.binop.out → Statistics.image",
+        "ja": "arith.binop.out → Statistics.image を配線"
+      },
+      "body": {
+        "en": "Drag from arith.binop's `out` output to Statistics' `image` input.",
+        "ja": "arith.binop の `out` 出力から Statistics の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:stats.moments", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "arith.binop", "srcPort": "out", "dstNodeType": "stats.moments", "dstPort": "image" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Four nodes execute (Rotate ×2 → arith.binop → Statistics). What to look at:\n\n  • **arith.binop's preview image** — bright/dark bands sit along the checker edges. That's where nearest and linear disagree. Flat regions (pure white / black) have diff ≈ 0 → uniform grey.\n  • **Statistics' numbers** — `min` / `max` give the amplitude of the diff; `sigma` gives the typical mismatch size. Identical interpolation → everything 0; a 15° rotation should produce non-zero values.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Four nodes execute (Rotate ×2 → arith.binop → Statistics). What to look at:\n\n  • **arith.binop's preview image** — bright/dark bands sit along the checker edges. That's where nearest and linear disagree. Flat regions (pure white / black) have diff ≈ 0 → uniform grey.\n  • **Statistics' numbers** — `min` / `max` give the amplitude of the diff; `sigma` gives the typical mismatch size. Identical interpolation → everything 0; a 15° rotation should produce non-zero values.",
+        "ja": "▶ Run graph を押します。4つのノード (Rotate ×2 → arith.binop → Statistics) が実行されます。注目すべき点:\n\n  • **arith.binop のプレビュー画像** — 明暗の帯がチェッカーのエッジに沿って現れます。nearest と linear が食い違う箇所です。平坦領域 (純白/純黒) は差分 ≈ 0 となり、一様な灰色になります。\n  • **Statistics の数値** — `min` / `max` は差分の振幅、`sigma` は典型的な不一致の大きさを示します。補間が同じなら全て 0、15° 回転ではゼロでない値が得られるはずです。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "stats.moments" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "The diff-image + stats pattern is a daily tool in real cryo-EM for asking \"how much did my change affect the result?\".\n\n**Play with it:**\n  • Set `angle_deg` to 0 / 45 / 90 — integer-friendly angles shrink the diff (nearest ≈ linear), half-pixel angles maximise it.\n  • Swap input to Siemens Star / Noise — edge-rich images blow up the sigma (= interpolation effects live at high frequency).\n  • Switch one Rotate's `interpolation` to `cubic` / `quintic` to compare cubic vs linear.\n  • Flip arith.binop's `op` to `div` for a ratio image, `mul` for masked diff — four ops from the same node.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "The diff-image + stats pattern is a daily tool in real cryo-EM for asking \"how much did my change affect the result?\".\n\n**Play with it:**\n  • Set `angle_deg` to 0 / 45 / 90 — integer-friendly angles shrink the diff (nearest ≈ linear), half-pixel angles maximise it.\n  • Swap input to Siemens Star / Noise — edge-rich images blow up the sigma (= interpolation effects live at high frequency).\n  • Switch one Rotate's `interpolation` to `cubic` / `quintic` to compare cubic vs linear.\n  • Flip arith.binop's `op` to `div` for a ratio image, `mul` for masked diff — four ops from the same node.",
+        "ja": "差分画像 + 統計のパターンは、実際の cryo-EM において「自分の変更が結果にどれくらい影響したか」を問うための日常的なツールです。\n\n**試してみよう:**\n  • `angle_deg` を 0 / 45 / 90 に設定 — 整数にフレンドリーな角度では差分が縮小 (nearest ≈ linear)、半ピクセル角度では最大化します。\n  • 入力を Siemens Star / Noise に差し替え — エッジが多い画像では sigma が急増します (= 補間の影響は高周波に存在)。\n  • どちらかの Rotate の `interpolation` を `cubic` / `quintic` に切り替え、cubic と linear を比較します。\n  • arith.binop の `op` を `div` に切り替えると比率画像、`mul` でマスク済み差分 — 同じノードから4つの演算が可能です。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

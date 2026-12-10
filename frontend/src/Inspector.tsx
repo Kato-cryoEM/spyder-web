@@ -225,6 +225,14 @@ export default function Inspector({
         </div>
       )}
 
+      {/* Diagram illustrating what plane the slice node extracts — rendered
+          right under the description so the user has the "picture of what
+          this node does" before scanning the parameters below. Params below
+          control the same view, giving a live preview as they change. */}
+      {(spec.id === "recon.slice3d" || spec.id === "recon.vol_slice") && (
+        <SliceDiagram params={params} />
+      )}
+
       {spec.params.length > 0 && (
         <div className="ins-section-title">
           {lang === "ja" ? "パラメータ" : "Parameters"}
@@ -330,10 +338,6 @@ export default function Inspector({
 
       {(spec.id === "mask.circle" || spec.id === "mask.gaussian") && (
         <MaskProfile nodeType={spec.id} params={params} />
-      )}
-
-      {spec.id === "recon.slice3d" && (
-        <SliceDiagram params={params} />
       )}
 
       {spec.id === "recon.sum_axis" && (

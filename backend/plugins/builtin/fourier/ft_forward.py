@@ -1,14 +1,15 @@
 """Built-in node — ft.forward (Forward FFT, 2D/3D) — Fourier.
 
-Unified 2D / 3D forward FFT. The ``dims`` dropdown defaults to ``auto``,
-which chooses based on the input's dimensionality: 2D → 2D FFT, 3D → 3D
-FFT. Override to ``2d`` when a 3D array is really a stack of 2D frames
-and you want per-frame FFT.
+Unified forward FFT. Dimensionality follows the input automatically:
+2D image → 2D FFT (emitted on the ``fourier`` port); 3D volume → full 3D
+FFT (emitted on the ``fourier3d`` port). No dropdown — the node decides
+from the input shape so a user can't wire a 3D volume in and silently get
+per-frame 2D FFTs (or vice versa).
 """
 
 from __future__ import annotations
 
-from backend.plugin_api import register, N, Param, Port
+from backend.plugin_api import register, N, Port
 from backend.nodes import (_fn_ft)
 
 
@@ -16,20 +17,19 @@ register(N(
     "ft.forward", "Forward FFT", "Fourier",
     "image:image",
     [
-        Port("fourier",   "fourier",   depends_on=("dims", ["auto", "2d"])),
-        Port("fourier3d", "fourier3d", depends_on=("dims", ["auto", "3d"])),
+        # Both outputs always visible; only the one matching input ndim is
+        # populated per run. Keeping both as declared ports preserves the
+        # separate port *kinds* ("fourier" vs "fourier3d") so downstream
+        # type-checking still catches a 3D-FT wired into a 2D-only consumer.
+        Port("fourier",   "fourier"),
+        Port("fourier3d", "fourier3d"),
     ],
-    [Param("dims", "select", "auto", ["auto", "2d", "3d"])],
-    "Forward FFT with DC pre-shifted to the geometric centre.\n\n"
-    "**`dims=auto`** (default): 2D input → 2D FFT; 3D input → full 3D FFT. "
-    "Only override when a 3D array is actually a stack of 2D frames.\n\n"
-    "**`dims=2d`**: numpy fft2 on the last two axes. A 2D image gives a "
-    "single 2D FT; a 3D stack `(N, ny, nx)` gives per-frame 2D FTs "
-    "(PJ 3Q → FT → MU → IFT flows unchanged). Output appears on the "
-    "`fourier` port (kind=fourier).\n\n"
-    "**`dims=3d`**: numpy fftn over all three axes — a proper volumetric "
-    "FT. Requires a 3D volume input. Output appears on `fourier3d` "
-    "(kind=fourier3d) so 2D-only downstream nodes don't accidentally "
-    "consume a volume FT.\n\n"
-    "`ft.inverse` matches so FT → IFT is identity.",
+    [],
+    "Forward FFT with DC pre-shifted to the geometric centre. The node "
+    "matches its output dimensionality to the input shape:\n\n"
+    "- **2D input** → 2D FFT on the `fourier` port.\n"
+    "- **3D input** → full 3D FFT on the `fourier3d` port.\n\n"
+    "Wire from whichever output matches your input's dimensionality — the "
+    "other output is left empty. `ft.inverse` applies the matching convention "
+    "so `ft.forward` → `ft.inverse` is identity.",
     _fn_ft, manual="FT"))

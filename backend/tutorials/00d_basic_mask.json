@@ -1,75 +1,144 @@
 {
   "id": "basic_mask",
-  "title": "Basic 4 · Apply a mask",
-  "summary": "Circular mask: keep only the central disk of an image, replace the outside with a background value. Fundamental for particle masking.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 4 · Apply a mask",
+    "ja": "基礎4 · マスクを適用"
+  },
+  "summary": {
+    "en": "Circular mask: keep only the central disk of an image, replace the outside with a background value. Fundamental for particle masking.",
+    "ja": "円形マスク: 画像の中心ディスクだけを残し、外側を背景値で置き換えます。粒子マスキングの基本操作です。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try masking",
-      "body": "Masking keeps a chosen region of an image and replaces the rest with a background value. In cryo-EM it's used all the time to crop the noisy surround away from particle centres. This lesson cuts out a circular region with **Circular mask**.",
+      "title": {
+        "en": "Try masking",
+        "ja": "マスクを試す"
+      },
+      "body": {
+        "en": "Masking keeps a chosen region of an image and replaces the rest with a background value. In cryo-EM it's used all the time to crop the noisy surround away from particle centres. This lesson cuts out a circular region with **Circular mask**.",
+        "ja": "マスキングは画像の指定領域を残し、残りを背景値で置き換える操作です。cryo-EM では粒子中心の周囲にあるノイジーな領域を切り捨てる目的で常用されます。本レッスンでは **Circular mask** で円形領域を切り出します。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Camera**.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Camera**.",
+        "ja": "パレットの Data から **Test · Camera** をドラッグしてください。"
+      },
       "target": { "tutorId": "palette:data.camera", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.camera" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.camera` shows its image before we attach the mask.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.camera` shows its image before we attach the mask.",
+        "ja": "マスクをつなぐ前に、▶ Run graph を押して `data.camera` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.camera" }
     },
     {
       "id": "drop-mask",
-      "title": "Drop Circular mask",
-      "body": "From the Masking category, drag **Circular mask** (`mask.circle`).",
+      "title": {
+        "en": "Drop Circular mask",
+        "ja": "Circular mask を配置"
+      },
+      "body": {
+        "en": "From the Masking category, drag **Circular mask** (`mask.circle`).",
+        "ja": "Masking カテゴリから **Circular mask** (`mask.circle`) をドラッグします。"
+      },
       "target": { "tutorId": "palette:mask.circle", "cardSide": "right", "expandPaletteCategory": "Masking" },
       "action": { "kind": "add_node", "nodeType": "mask.circle" }
     },
     {
       "id": "wire",
-      "title": "Wire Camera → Mask",
-      "body": "Drag from Camera's `image` output to Circular mask's `image` input.",
+      "title": {
+        "en": "Wire Camera → Mask",
+        "ja": "Camera → Mask を配線"
+      },
+      "body": {
+        "en": "Drag from Camera's `image` output to Circular mask's `image` input.",
+        "ja": "Camera の `image` 出力から Circular mask の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:mask.circle", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.camera", "srcPort": "image", "dstNodeType": "mask.circle", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. The default radius is small, so you'll see a tiny preserved disk — the baseline before you pick a sensible radius.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The default radius is small, so you'll see a tiny preserved disk — the baseline before you pick a sensible radius.",
+        "ja": "▶ Run graph を押します。既定の半径は小さいため、ごく小さなディスクだけが残ります。適切な半径を選ぶ前の基準になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "mask.circle" }
     },
     {
       "id": "select",
-      "title": "Click Mask",
-      "body": "Click Mask. The Inspector reveals `outer_radius` (radius of the kept disk, in pixels), `inner_radius` (for an annulus — set > 0 to punch a central hole), `edge` (`disk` = hard / `cos` = soft), `edge_width`, `background_mode`, and `background`.",
+      "title": {
+        "en": "Click Mask",
+        "ja": "Mask をクリック"
+      },
+      "body": {
+        "en": "Click Mask. The Inspector reveals `outer_radius` (radius of the kept disk, in pixels), `inner_radius` (for an annulus — set > 0 to punch a central hole), `edge` (`disk` = hard / `cos` = soft), `edge_width`, `background_mode`, and `background`.",
+        "ja": "Mask をクリックします。Inspector に `outer_radius` (残すディスクの半径、ピクセル単位)、`inner_radius` (環状マスク用 — > 0 にすると中央に穴が開く)、`edge` (`disk` = ハード / `cos` = ソフト)、`edge_width`、`background_mode`、`background` が表示されます。"
+      },
       "target": { "tutorId": "node:mask.circle", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "mask.circle" }
     },
     {
       "id": "set-radius",
-      "title": "Set outer_radius to 60",
-      "body": "Enter **60**. A disk of radius 60 is kept in the centre.",
+      "title": {
+        "en": "Set outer_radius to 60",
+        "ja": "outer_radius を 60 に設定"
+      },
+      "body": {
+        "en": "Enter **60**. A disk of radius 60 is kept in the centre.",
+        "ja": "**60** を入力します。半径 60 のディスクが中央に残ります。"
+      },
       "target": { "tutorId": "param:outer_radius", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "outer_radius", "value": 60 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. The output has the camera image inside the radius-60 disk and the image mean (default `background_mode = average`) outside.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. The output has the camera image inside the radius-60 disk and the image mean (default `background_mode = average`) outside.",
+        "ja": "▶ Run graph を押します。出力では半径 60 のディスク内に Camera 画像が残り、外側は画像平均 (既定 `background_mode = average`) になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "mask.circle" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "Change `edge` to `cos` for a cosine roll-off at the boundary — this suppresses ringing in Fourier space (Comparison 2 explores a similar point for filters). The Masking category also offers `mask.gaussian`, `mask.binarize`, and `mask.threshold` for other use cases. Next: **Basic 5 · Window / crop (WI)**.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "Change `edge` to `cos` for a cosine roll-off at the boundary — this suppresses ringing in Fourier space (Comparison 2 explores a similar point for filters). The Masking category also offers `mask.gaussian`, `mask.binarize`, and `mask.threshold` for other use cases. Next: **Basic 5 · Window / crop (WI)**.",
+        "ja": "`edge` を `cos` に変えると境界がコサインで滑らかになり、フーリエ空間でのリンギングを抑えられます (Comparison 2 ではフィルタについて類似の点を扱います)。Masking カテゴリには他にも `mask.gaussian`、`mask.binarize`、`mask.threshold` があり、別の用途で利用できます。次は **基礎5 · Window / クロップ (WI)** です。"
+      },
       "target": { "tutorId": "node:mask.circle", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

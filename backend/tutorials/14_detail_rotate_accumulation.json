@@ -1,229 +1,430 @@
 {
   "id": "detail_rotate_accumulation",
-  "title": "Comparison 5 · Repeated rotations — accumulated interpolation error",
-  "summary": "One 30° rotation vs ten 3° rotations via a DO + flow.state feedback loop. Each extra spline interpolation blurs the result slightly; the diff image shows how fast that stacks up.",
-  "category": "Comparison",
+  "title": {
+    "en": "Comparison 5 · Repeated rotations — accumulated interpolation error",
+    "ja": "比較5 · 回転の繰り返し — 補間誤差の積み重ね"
+  },
+  "summary": {
+    "en": "One 30° rotation vs ten 3° rotations via a DO + flow.state feedback loop. Each extra spline interpolation blurs the result slightly; the diff image shows how fast that stacks up.",
+    "ja": "1 回の 30° 回転と、DO + flow.state のフィードバックループによる 10° × 3 回の回転を比較します。スプライン補間が増えるごとに結果がわずかにボケていきます。差分画像により、その積み重なり方が明らかになります。"
+  },
+  "category": {
+    "en": "Comparison",
+    "ja": "詳細"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Measure cumulative interpolation loss with a DO loop",
-      "body": "Each spline interpolation acts like a tiny low-pass filter, so **for the same total 30°**:\n\n  • **One 30° rotation**: one interpolation's worth of loss.\n  • **10° × 3 rotations**: three interpolations' worth (cumulative).\n\nGives different results.\n\nTutorial layout:\n\n  1. **Circular mask** confines the image inside radius 120 and zeroes the outside. The disk's support is rotation-invariant, so **content stays within the box at every angle** — no side effects from corner clipping.\n  2. **DO loop + `flow.state`** sets up a feedback: 'this iteration's output becomes the next iteration's input.'\n  3. Subtract the single-30° result from the DO version with arith.binop — the diff image shows **pure cumulative interpolation loss**.\n\n`flow.state` is a special node that carries a value across iterations: `initial` is the starting value from outside the loop; `value_in` is the value you feed in at the end of this iteration (becomes next iteration's state); `value_out` is the current value visible at the start of this iteration.",
+      "title": {
+        "en": "Measure cumulative interpolation loss with a DO loop",
+        "ja": "DO ループを使って累積的な補間損失を計測する"
+      },
+      "body": {
+        "en": "Each spline interpolation acts like a tiny low-pass filter, so **for the same total 30°**:\n\n  • **One 30° rotation**: one interpolation's worth of loss.\n  • **10° × 3 rotations**: three interpolations' worth (cumulative).\n\nGives different results.\n\nTutorial layout:\n\n  1. **Circular mask** confines the image inside radius 120 and zeroes the outside. The disk's support is rotation-invariant, so **content stays within the box at every angle** — no side effects from corner clipping.\n  2. **DO loop + `flow.state`** sets up a feedback: 'this iteration's output becomes the next iteration's input.'\n  3. Subtract the single-30° result from the DO version with arith.binop — the diff image shows **pure cumulative interpolation loss**.\n\n`flow.state` is a special node that carries a value across iterations: `initial` is the starting value from outside the loop; `value_in` is the value you feed in at the end of this iteration (becomes next iteration's state); `value_out` is the current value visible at the start of this iteration.",
+        "ja": "スプライン補間はそれぞれ小さなローパスフィルタのように働くため、**合計 30° が同じでも**:\n\n  • **1 回の 30° 回転**: 補間 1 回分の損失。\n  • **10° × 3 回の回転**: 補間 3 回分の損失 (累積)。\n\nとなり、異なる結果が得られます。\n\nチュートリアルの構成:\n\n  1. **Circular mask** で画像を半径 120 の内側に限定し、外側はゼロにします。円板の支持は回転不変なので、**どの角度でも内容が枠内に収まります** — 隅のクリッピングによる副作用はありません。\n  2. **DO ループ + `flow.state`** でフィードバックを構築: 「今回の反復の出力が次回の反復の入力になる」。\n  3. 1 回の 30° 回転の結果から DO 版を arith.binop で減算すると、差分画像が **純粋な累積補間損失** を示します。\n\n`flow.state` は反復をまたいで値を保持する特別なノードです: `initial` はループ外からの初期値、`value_in` は今回の反復の末尾で与える値 (次回の反復の状態となる)、`value_out` は今回の反復の冒頭で見える現在値です。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Checkerboard** (256×256).",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Checkerboard** (256×256).",
+        "ja": "パレットの Data から **Test · Checkerboard** (256×256) をドラッグします。"
+      },
       "target": { "tutorId": "palette:data.checker", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.checker" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph so `data.checker` shows its image before we start masking.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph so `data.checker` shows its image before we start masking.",
+        "ja": "▶ Run graph を押して、マスキングを始める前に `data.checker` の画像を表示させます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.checker" }
     },
     {
       "id": "drop-mask",
-      "title": "Drop the Circular mask node",
-      "body": "From Masking, drag **Circular mask** (`mask.circle`). Confines the image inside a circle and zeroes the outside so corner clipping during rotation doesn't eat information.",
+      "title": {
+        "en": "Drop the Circular mask node",
+        "ja": "Circular mask ノードを配置"
+      },
+      "body": {
+        "en": "From Masking, drag **Circular mask** (`mask.circle`). Confines the image inside a circle and zeroes the outside so corner clipping during rotation doesn't eat information.",
+        "ja": "Masking から **Circular mask** (`mask.circle`) をドラッグします。画像を円の内側に限定し外側をゼロにするため、回転時の隅のクリッピングで情報が失われることを防ぎます。"
+      },
       "target": { "tutorId": "palette:mask.circle", "cardSide": "right", "expandPaletteCategory": "Masking" },
       "action": { "kind": "add_node", "nodeType": "mask.circle" }
     },
     {
       "id": "wire-checker-mask",
-      "title": "Wire Checker → Mask",
-      "body": "Drag Checker's `image` output to Circular mask's `image` input.",
+      "title": {
+        "en": "Wire Checker → Mask",
+        "ja": "Checker → Mask を配線"
+      },
+      "body": {
+        "en": "Drag Checker's `image` output to Circular mask's `image` input.",
+        "ja": "Checker の `image` 出力から Circular mask の `image` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:mask.circle", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.checker", "srcPort": "image", "dstNodeType": "mask.circle", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `mask.circle`'s default behaviour becomes a baseline before we tune the radius and background.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `mask.circle`'s default behaviour becomes a baseline before we tune the radius and background.",
+        "ja": "▶ Run graph を押します。半径と背景を調整する前に、`mask.circle` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "mask.circle" }
     },
     {
       "id": "select-mask",
-      "title": "Click Mask",
-      "body": "Click Circular mask. Set `outer_radius` (the radius to keep) and `background_mode` / `background` (value outside).",
+      "title": {
+        "en": "Click Mask",
+        "ja": "Mask をクリック"
+      },
+      "body": {
+        "en": "Click Circular mask. Set `outer_radius` (the radius to keep) and `background_mode` / `background` (value outside).",
+        "ja": "Circular mask をクリックします。`outer_radius` (保持する半径) と `background_mode` / `background` (外側の値) を設定します。"
+      },
       "target": { "tutorId": "node:mask.circle", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "mask.circle" }
     },
     {
       "id": "set-outer-radius",
-      "title": "Set outer_radius to 120",
-      "body": "Enter **120** in `outer_radius`. Content inside radius 120 is preserved (image is 256×256). A circular support is rotation-invariant, so no information bleeds into the corners at any angle (128 → 120 leaves a small safety margin).",
+      "title": {
+        "en": "Set outer_radius to 120",
+        "ja": "outer_radius を 120 に設定"
+      },
+      "body": {
+        "en": "Enter **120** in `outer_radius`. Content inside radius 120 is preserved (image is 256×256). A circular support is rotation-invariant, so no information bleeds into the corners at any angle (128 → 120 leaves a small safety margin).",
+        "ja": "`outer_radius` に **120** を入力します。半径 120 の内側の内容が保持されます (画像は 256×256)。円形の支持は回転不変なので、どの角度でも情報が隅ににじみ出ることはありません (128 → 120 の分がわずかな安全マージンになります)。"
+      },
       "target": { "tutorId": "param:outer_radius", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "outer_radius", "value": 120 }
     },
     {
       "id": "set-bg-mode",
-      "title": "Set background_mode to external",
-      "body": "Change `background_mode` to **`external`**. Outside the circle becomes `background` (scalar, default **0**). The default `average` (≈ 0.5) would make a grey rim; 0 gives a clean black outside.",
+      "title": {
+        "en": "Set background_mode to external",
+        "ja": "background_mode を external に設定"
+      },
+      "body": {
+        "en": "Change `background_mode` to **`external`**. Outside the circle becomes `background` (scalar, default **0**). The default `average` (≈ 0.5) would make a grey rim; 0 gives a clean black outside.",
+        "ja": "`background_mode` を **`external`** に変更します。円外は `background` (スカラー、既定は **0**) の値になります。デフォルトの `average` (≈ 0.5) だとグレーの縁になりますが、0 だと外側が純黒でクリーンに仕上がります。"
+      },
       "target": { "tutorId": "param:background_mode", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "background_mode", "value": "external" }
     },
     {
       "id": "drop-rx",
-      "title": "Pipeline X · drop Rotate",
-      "body": "From Geometry, drag **Rotate** (`geom.rotate`). This is X (one-shot 30° rotation). Place it outside the DO loop.",
+      "title": {
+        "en": "Pipeline X · drop Rotate",
+        "ja": "パイプライン X · Rotate を配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Rotate** (`geom.rotate`). This is X (one-shot 30° rotation). Place it outside the DO loop.",
+        "ja": "Geometry から **Rotate** (`geom.rotate`) をドラッグします。これが X (1 回の 30° 回転) となります。DO ループの外に配置してください。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-mask-rx",
-      "title": "Wire Mask → Rotate (X)",
-      "body": "Drag Mask's `image` output to Rotate (X)'s `image` input. The masked disk is the input.",
+      "title": {
+        "en": "Wire Mask → Rotate (X)",
+        "ja": "Mask → Rotate (X) を配線"
+      },
+      "body": {
+        "en": "Drag Mask's `image` output to Rotate (X)'s `image` input. The masked disk is the input.",
+        "ja": "Mask の `image` 出力から Rotate (X) の `image` 入力までドラッグします。マスク済みの円板が入力となります。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "mask.circle", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "select-rx",
-      "title": "Click Rotate (X)",
-      "body": "Click this Rotate.",
+      "title": {
+        "en": "Click Rotate (X)",
+        "ja": "Rotate (X) をクリック"
+      },
+      "body": {
+        "en": "Click this Rotate.",
+        "ja": "この Rotate をクリックします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-rx-angle",
-      "title": "Set angle_deg to 30",
-      "body": "Enter **30** in `angle_deg`. X: a single-interpolation 30° rotation.",
+      "title": {
+        "en": "Set angle_deg to 30",
+        "ja": "angle_deg を 30 に設定"
+      },
+      "body": {
+        "en": "Enter **30** in `angle_deg`. X: a single-interpolation 30° rotation.",
+        "ja": "`angle_deg` に **30** を入力します。X: 補間 1 回の 30° 回転です。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 30 }
     },
     {
       "id": "drop-do",
-      "title": "Drop the DO loop",
-      "body": "From Control, drag **DO loop** (`flow.do`). We'll place Rotate and flow.state inside it to accumulate 3 passes of rotation.",
+      "title": {
+        "en": "Drop the DO loop",
+        "ja": "DO ループを配置"
+      },
+      "body": {
+        "en": "From Control, drag **DO loop** (`flow.do`). We'll place Rotate and flow.state inside it to accumulate 3 passes of rotation.",
+        "ja": "Control から **DO loop** (`flow.do`) をドラッグします。この中に Rotate と flow.state を配置し、3 回分の回転を積み重ねます。"
+      },
       "target": { "tutorId": "palette:flow.do", "cardSide": "right", "expandPaletteCategory": "Control" },
       "action": { "kind": "add_node", "nodeType": "flow.do" }
     },
     {
       "id": "drop-state",
-      "title": "Drop flow.state inside DO",
-      "body": "From Control, drag **Loop state** (`flow.state`) and drop it **inside the DO container frame**. This node holds the 'current iteration's image'.",
+      "title": {
+        "en": "Drop flow.state inside DO",
+        "ja": "DO 内に flow.state を配置"
+      },
+      "body": {
+        "en": "From Control, drag **Loop state** (`flow.state`) and drop it **inside the DO container frame**. This node holds the 'current iteration's image'.",
+        "ja": "Control から **Loop state** (`flow.state`) をドラッグし、**DO コンテナ枠の内側** にドロップします。このノードは「現在の反復の画像」を保持します。"
+      },
       "target": { "tutorId": "palette:flow.state", "cardSide": "right", "expandPaletteCategory": "Control" },
       "action": { "kind": "add_node", "nodeType": "flow.state" }
     },
     {
       "id": "drop-ry",
-      "title": "Drop Rotate inside DO",
-      "body": "From Geometry, drag **Rotate** and drop it **inside the DO container**. This is Y — it applies 10° per iteration.",
+      "title": {
+        "en": "Drop Rotate inside DO",
+        "ja": "DO 内に Rotate を配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Rotate** and drop it **inside the DO container**. This is Y — it applies 10° per iteration.",
+        "ja": "Geometry から **Rotate** をドラッグし、**DO コンテナの内側** にドロップします。これが Y で、反復ごとに 10° を適用します。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-state-initial",
-      "title": "Wire Mask → state.initial",
-      "body": "Drag from Mask (outside the DO) to `flow.state`'s **`initial`** input inside (top handle). This is the value state sees on iteration 1 = the masked checkerboard.",
+      "title": {
+        "en": "Wire Mask → state.initial",
+        "ja": "Mask → state.initial を配線"
+      },
+      "body": {
+        "en": "Drag from Mask (outside the DO) to `flow.state`'s **`initial`** input inside (top handle). This is the value state sees on iteration 1 = the masked checkerboard.",
+        "ja": "Mask (DO の外側) から、内側にある `flow.state` の **`initial`** 入力 (上側のハンドル) までドラッグします。これが反復 1 回目で state が見る値 = マスク済みチェッカーボードです。"
+      },
       "target": { "tutorId": "node:flow.state", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "mask.circle", "srcPort": "image", "dstNodeType": "flow.state", "dstPort": "initial" }
     },
     {
       "id": "wire-state-rotate",
-      "title": "Wire state.value_out → Rotate (Y)",
-      "body": "Drag from `flow.state`'s `value_out` output to Rotate (Y)'s `image` input inside the DO. At the start of every iteration, the current state value flows into Rotate.",
+      "title": {
+        "en": "Wire state.value_out → Rotate (Y)",
+        "ja": "state.value_out → Rotate (Y) を配線"
+      },
+      "body": {
+        "en": "Drag from `flow.state`'s `value_out` output to Rotate (Y)'s `image` input inside the DO. At the start of every iteration, the current state value flows into Rotate.",
+        "ja": "`flow.state` の `value_out` 出力から、DO 内の Rotate (Y) の `image` 入力までドラッグします。各反復の冒頭で、現在の state の値が Rotate に流れ込みます。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "flow.state", "srcPort": "value_out", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_3",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `geom.rotate`'s default behaviour inside the loop becomes a baseline before we wire the feedback.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `geom.rotate`'s default behaviour inside the loop becomes a baseline before we wire the feedback.",
+        "ja": "▶ Run graph を押します。フィードバックを配線する前に、ループ内の `geom.rotate` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire-rotate-back",
-      "title": "Wire Rotate (Y) → state.value_in (feedback)",
-      "body": "Drag from Rotate (Y)'s `image` output to `flow.state`'s **`value_in`** input (bottom handle). This stores Rotate's result as the next iteration's state value — rotations now accumulate.",
+      "title": {
+        "en": "Wire Rotate (Y) → state.value_in (feedback)",
+        "ja": "Rotate (Y) → state.value_in を配線 (フィードバック)"
+      },
+      "body": {
+        "en": "Drag from Rotate (Y)'s `image` output to `flow.state`'s **`value_in`** input (bottom handle). This stores Rotate's result as the next iteration's state value — rotations now accumulate.",
+        "ja": "Rotate (Y) の `image` 出力から、`flow.state` の **`value_in`** 入力 (下側のハンドル) までドラッグします。これにより Rotate の結果が次回の反復の state の値として保存され、回転が積み重なるようになります。"
+      },
       "target": { "tutorId": "node:flow.state", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "flow.state", "dstPort": "value_in" }
     },
     {
       "id": "select-ry",
-      "title": "Click Rotate (Y)",
-      "body": "Click the Rotate inside the DO.",
+      "title": {
+        "en": "Click Rotate (Y)",
+        "ja": "Rotate (Y) をクリック"
+      },
+      "body": {
+        "en": "Click the Rotate inside the DO.",
+        "ja": "DO 内の Rotate をクリックします。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-ry-angle",
-      "title": "Set angle_deg to 10",
-      "body": "Enter **10** in `angle_deg`. 10° per iteration, 3 iterations → 30° total — matches X.",
+      "title": {
+        "en": "Set angle_deg to 10",
+        "ja": "angle_deg を 10 に設定"
+      },
+      "body": {
+        "en": "Enter **10** in `angle_deg`. 10° per iteration, 3 iterations → 30° total — matches X.",
+        "ja": "`angle_deg` に **10** を入力します。反復ごとに 10°、3 回の反復で合計 30° となり、X と一致します。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 10 }
     },
     {
       "id": "select-do",
-      "title": "Click the DO loop",
-      "body": "Click the DO container header to select it. `start` / `end` / `step` appear in the Inspector.",
+      "title": {
+        "en": "Click the DO loop",
+        "ja": "DO ループをクリック"
+      },
+      "body": {
+        "en": "Click the DO container header to select it. `start` / `end` / `step` appear in the Inspector.",
+        "ja": "DO コンテナのヘッダをクリックして選択します。Inspector に `start` / `end` / `step` が表示されます。"
+      },
       "target": { "tutorId": "node:flow.do", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "flow.do" }
     },
     {
       "id": "set-end",
-      "title": "Set end to 3",
-      "body": "Change `end` to **3**. With default `start=1, step=1` and `end=3` we get 3 iterations (i = 1, 2, 3).",
+      "title": {
+        "en": "Set end to 3",
+        "ja": "end を 3 に設定"
+      },
+      "body": {
+        "en": "Change `end` to **3**. With default `start=1, step=1` and `end=3` we get 3 iterations (i = 1, 2, 3).",
+        "ja": "`end` を **3** に変更します。デフォルトの `start=1, step=1` と `end=3` により、3 回の反復 (i = 1, 2, 3) となります。"
+      },
       "target": { "tutorId": "param:end", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "end", "value": 3 }
     },
     {
       "id": "drop-binop",
-      "title": "Drop arith.binop for the X − Y diff",
-      "body": "From Arithmetic, drag **Arithmetic · a ∘ b**. Place it outside the DO. We'll compare X's output against the DO's final Rotate (Y) output.",
+      "title": {
+        "en": "Drop arith.binop for the X − Y diff",
+        "ja": "X − Y の差分用に arith.binop を配置"
+      },
+      "body": {
+        "en": "From Arithmetic, drag **Arithmetic · a ∘ b**. Place it outside the DO. We'll compare X's output against the DO's final Rotate (Y) output.",
+        "ja": "Arithmetic から **Arithmetic · a ∘ b** をドラッグします。DO の外側に配置してください。X の出力と DO 最終の Rotate (Y) の出力を比較します。"
+      },
       "target": { "tutorId": "palette:arith.binop", "cardSide": "right", "expandPaletteCategory": "Arithmetic" },
       "action": { "kind": "add_node", "nodeType": "arith.binop" }
     },
     {
       "id": "wire-binop-a",
-      "title": "Wire Rotate (X) → binop.a",
-      "body": "Drag from the outside Rotate (X)'s `image` output to arith.binop's `a` input.",
+      "title": {
+        "en": "Wire Rotate (X) → binop.a",
+        "ja": "Rotate (X) → binop.a を配線"
+      },
+      "body": {
+        "en": "Drag from the outside Rotate (X)'s `image` output to arith.binop's `a` input.",
+        "ja": "外側の Rotate (X) の `image` 出力から arith.binop の `a` 入力までドラッグします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "a" }
     },
     {
       "id": "wire-binop-b",
-      "title": "Wire Rotate (Y) → binop.b",
-      "body": "Drag from the DO-internal Rotate (Y)'s `image` output to arith.binop's `b` input. Wires can cross the DO boundary — the value from the final iteration is read.",
+      "title": {
+        "en": "Wire Rotate (Y) → binop.b",
+        "ja": "Rotate (Y) → binop.b を配線"
+      },
+      "body": {
+        "en": "Drag from the DO-internal Rotate (Y)'s `image` output to arith.binop's `b` input. Wires can cross the DO boundary — the value from the final iteration is read.",
+        "ja": "DO 内部の Rotate (Y) の `image` 出力から arith.binop の `b` 入力までドラッグします。ワイヤーは DO の境界をまたいでも大丈夫です — 最終反復の値が読み取られます。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "geom.rotate", "srcPort": "image", "dstNodeType": "arith.binop", "dstPort": "b" }
     },
     {
       "id": "_run_after_wire_4",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph. `arith.binop`'s default behaviour becomes a baseline before we flip the op to sub.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. `arith.binop`'s default behaviour becomes a baseline before we flip the op to sub.",
+        "ja": "▶ Run graph を押します。op を sub に切り替える前に、`arith.binop` のデフォルト動作を基準として確認します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "select-binop",
-      "title": "Click binop",
-      "body": "Click arith.binop.",
+      "title": {
+        "en": "Click binop",
+        "ja": "binop をクリック"
+      },
+      "body": {
+        "en": "Click arith.binop.",
+        "ja": "arith.binop をクリックします。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "arith.binop" }
     },
     {
       "id": "set-op",
-      "title": "Set op to sub",
-      "body": "Change `op` to **`sub`** — output is `X − Y`.",
+      "title": {
+        "en": "Set op to sub",
+        "ja": "op を sub に設定"
+      },
+      "body": {
+        "en": "Change `op` to **`sub`** — output is `X − Y`.",
+        "ja": "`op` を **`sub`** に変更します。出力は `X − Y` となります。"
+      },
       "target": { "tutorId": "param:op", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "op", "value": "sub" }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Mask → fork → X and DO (Y) → diff all execute. What to notice:\n\n  1. **Compare X and Y previews** — both are the masked disk rotated by a total of 30°. Outside the circle stays 0 (black). Y should look **slightly more blurred** (softer edges).\n  2. **Diff X − Y on binop** — thin bright/dark bands follow the checker edges inside the disk. Outside the disk is nearly perfectly 0 — no information was pushed into the corners, so the diff shows **pure interpolation loss**.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Mask → fork → X and DO (Y) → diff all execute. What to notice:\n\n  1. **Compare X and Y previews** — both are the masked disk rotated by a total of 30°. Outside the circle stays 0 (black). Y should look **slightly more blurred** (softer edges).\n  2. **Diff X − Y on binop** — thin bright/dark bands follow the checker edges inside the disk. Outside the disk is nearly perfectly 0 — no information was pushed into the corners, so the diff shows **pure interpolation loss**.",
+        "ja": "▶ Run graph を押します。Mask → 分岐 → X と DO (Y) → 差分 のすべてが実行されます。注目すべき点:\n\n  1. **X と Y のプレビューを比較** — 両方ともマスク済み円板を合計 30° 回転したものです。円の外側は 0 (黒) のままです。Y は **わずかにボケて** 見えるはずです (エッジが柔らかい)。\n  2. **binop の差分 X − Y** — 円板内のチェッカーエッジに沿って細い明暗の帯が現れます。円の外側はほぼ完全に 0 — 隅に情報が押し出されていないため、差分は **純粋な補間損失** を示します。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "arith.binop" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "**Takeaway:** every interpolation is a tiny low-pass filter, so more passes with the same total transform means **more high-frequency loss**. In real cryo-EM iterative alignment the standard tactic is **always re-applying the current best (φ, θ, ψ, dx, dy) to the original particle in one pass** — never 'rotate, then rotate again'.\n\nMasking the particle inside a sensible radius before applying rotations/translations is a standard precaution: it avoids the side effect of corner clipping shrinking the effective support each iteration.\n\n**Play with it — watch the error grow with iteration count:**\n  • Set DO `end` to **1** → N=1 the diff is 0 (self comparison).\n  • `end=6` with Y's `angle_deg=5` → 5° × 6 = 30° total, more cumulative loss.\n  • Set Mask's `outer_radius` to **200** so the disk exceeds the box → corner information is now clipped, mixing interpolation loss with mask effects.\n  • Set Mask's `edge` to `cosine` → softer rim, less Fourier-ringing (cleaner high-frequency comparison).\n  • Drop Rotate (Y)'s `interpolation` from `linear` to `nearest` → more loss per pass → accumulation becomes very obvious.\n\n**Quantify:** wire `stats.moments` to arith.binop's output to read the diff's sigma numerically. Sweep DO `end` 1 → 2 → 3 → … and watch sigma rise monotonically.\n\n**DO + flow.state pattern:** the canonical way to express 'feed this iteration's output into the next'. Alignment iteration, SGD, Newton iteration — any 'apply the same transform until convergence' workflow uses this shape.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "**Takeaway:** every interpolation is a tiny low-pass filter, so more passes with the same total transform means **more high-frequency loss**. In real cryo-EM iterative alignment the standard tactic is **always re-applying the current best (φ, θ, ψ, dx, dy) to the original particle in one pass** — never 'rotate, then rotate again'.\n\nMasking the particle inside a sensible radius before applying rotations/translations is a standard precaution: it avoids the side effect of corner clipping shrinking the effective support each iteration.\n\n**Play with it — watch the error grow with iteration count:**\n  • Set DO `end` to **1** → N=1 the diff is 0 (self comparison).\n  • `end=6` with Y's `angle_deg=5` → 5° × 6 = 30° total, more cumulative loss.\n  • Set Mask's `outer_radius` to **200** so the disk exceeds the box → corner information is now clipped, mixing interpolation loss with mask effects.\n  • Set Mask's `edge` to `cosine` → softer rim, less Fourier-ringing (cleaner high-frequency comparison).\n  • Drop Rotate (Y)'s `interpolation` from `linear` to `nearest` → more loss per pass → accumulation becomes very obvious.\n\n**Quantify:** wire `stats.moments` to arith.binop's output to read the diff's sigma numerically. Sweep DO `end` 1 → 2 → 3 → … and watch sigma rise monotonically.\n\n**DO + flow.state pattern:** the canonical way to express 'feed this iteration's output into the next'. Alignment iteration, SGD, Newton iteration — any 'apply the same transform until convergence' workflow uses this shape.",
+        "ja": "**要点:** どの補間も小さなローパスフィルタのように働くため、合計の変換が同じでも回数が多いほど **高周波の損失が大きく** なります。実際の cryo-EM の反復アラインメントでは、**毎回、現時点でのベスト (φ, θ, ψ, dx, dy) を元の粒子に 1 回で適用し直す** のが定石で、「回転、さらに回転」とは決してしません。\n\n回転/平行移動を適用する前に粒子を適切な半径でマスクしておくのも標準的な注意事項です。反復のたびに隅のクリッピングにより実効的な支持が縮むという副作用を防げます。\n\n**試してみよう — 反復回数とともに誤差が増えることを観察:**\n  • DO `end` を **1** に設定 → N=1 なら差分は 0 (自己比較)。\n  • `end=6` で Y の `angle_deg=5` → 5° × 6 = 30° 合計、累積損失はさらに増加。\n  • Mask の `outer_radius` を **200** に設定し円板が枠を超えるようにする → 隅の情報がクリップされ、補間損失とマスクの影響が混在します。\n  • Mask の `edge` を `cosine` に設定 → 縁が柔らかくなり、Fourier リンギングが減少 (高周波の比較がクリーンに)。\n  • Rotate (Y) の `interpolation` を `linear` から `nearest` に下げる → 1 回あたりの損失が増加 → 積み重ねが非常に顕著に。\n\n**定量化:** `stats.moments` を arith.binop の出力に配線すると、差分の sigma を数値で読めます。DO `end` を 1 → 2 → 3 → … とスイープし、sigma が単調に増加することを観察してください。\n\n**DO + flow.state のパターン:** 「今回の反復の出力を次回に送り込む」を表現する定番の方法です。アラインメントの反復、SGD、Newton 反復など、「同じ変換を収束するまで適用する」ワークフローは全てこの形を使います。"
+      },
       "target": { "tutorId": "node:arith.binop", "cardSide": "auto" },
       "action": { "kind": "info" }
     }
