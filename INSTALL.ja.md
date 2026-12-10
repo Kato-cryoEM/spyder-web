@@ -15,12 +15,12 @@
 
 ### A-1. ビルド済みリリースから起動
 
-既に `pyspider_web_dist/frontend/dist/` 一式がある前提 (ダウンロード or `npm run build` 済み)。あとは任意の静的 HTTP サーバーで公開するだけ。
+既に `spyder_web_dist/frontend/dist/` 一式がある前提 (ダウンロード or `npm run build` 済み)。あとは任意の静的 HTTP サーバーで公開するだけ。
 
 #### macOS
 
 ```sh
-cd パス/to/pyspider_web_dist/frontend/dist
+cd パス/to/spyder_web_dist/frontend/dist
 python3 -m http.server 8080
 ```
 
@@ -31,7 +31,7 @@ Safari / Chrome / Firefox で http://127.0.0.1:8080/ を開く。
 #### Windows
 
 ```powershell
-cd パス\to\pyspider_web_dist\frontend\dist
+cd パス\to\spyder_web_dist\frontend\dist
 python -m http.server 8080
 ```
 
@@ -62,7 +62,7 @@ Windows ではこのシェルスクリプトを Git Bash か WSL で実行する
 
 ```powershell
 Remove-Item -Force frontend\dist\bundle.zip -ErrorAction SilentlyContinue
-powershell -Command "Compress-Archive -Path backend,pyspider -DestinationPath frontend\dist\bundle.zip -Force"
+powershell -Command "Compress-Archive -Path backend,spyder -DestinationPath frontend\dist\bundle.zip -Force"
 ```
 
 ---
@@ -94,7 +94,7 @@ npm --version
 ### B-2. Python 依存をインストール
 
 ```sh
-cd パス/to/pyspider_web_dist
+cd パス/to/spyder_web_dist
 python -m venv .venv
 
 # venv 有効化:
@@ -119,7 +119,7 @@ uvicorn backend.main:app --reload --port 8000
 別ターミナルで:
 
 ```sh
-cd パス/to/pyspider_web_dist/frontend
+cd パス/to/spyder_web_dist/frontend
 npm install        # 初回のみ
 npm run dev
 ```
@@ -174,7 +174,7 @@ UI 右上のドロップダウンで実行時に CPU ↔ CUDA 切替可能。
 
 | | macOS | Windows |
 |---|---|---|
-| アプリ本体 | `/Applications/pyspider_web_dist/` 等任意 | 任意 (長パス回避のため浅めがおすすめ) |
+| アプリ本体 | `/Applications/spyder_web_dist/` 等任意 | 任意 (長パス回避のため浅めがおすすめ) |
 | Python venv | アプリ下 `.venv/` | アプリ下 `.venv\` |
 | フロントエンドビルド | `frontend/dist/` | `frontend\dist\` |
 | バックエンド静的マウント | `backend/_static/` (FastAPI が `/` で配信) | 同じ |

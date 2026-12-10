@@ -1,4 +1,4 @@
-"""Stable public API for pyspider-web plugins.
+"""Stable public API for spyder-web plugins.
 
 Plugins should import ONLY from this module. Everything re-exported here is
 part of a maintained contract; internal helpers (backend.nodes internals,

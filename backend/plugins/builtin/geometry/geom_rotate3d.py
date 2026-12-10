@@ -18,7 +18,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as _Rotation
 
 from backend.plugin_api import register, N, Param, d
-from pyspider.reconstruct import _trilinear
+from spyder.reconstruct import _trilinear
 
 
 # Full 12 intrinsic Euler-angle sequences supported by scipy. Proper Euler
@@ -106,7 +106,7 @@ register(N(
     "axis, matching scipy's lowercase `Rotation.from_euler`).\n\n"
     "- **zyz (SPIDER / RELION / cryoSPARC)**: cryo-EM standard. Also used "
     "by XMIPP, FREALIGN, EMAN2, Scipion — match this if you're round-"
-    "tripping angles between pyspider and a published reconstruction.\n"
+    "tripping angles between spyder and a published reconstruction.\n"
     "- **zxz (classical, Goldstein)**: textbook rigid-body mechanics.\n"
     "- **xyz (3D graphics)**: pitch-yaw-roll in many graphics pipelines.\n"
     "- **zyx (aerospace yaw-pitch-roll)**: flight dynamics convention.\n"

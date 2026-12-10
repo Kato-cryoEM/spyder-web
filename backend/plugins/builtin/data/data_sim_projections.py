@@ -23,7 +23,7 @@ import numpy as np
 
 from backend.plugin_api import register, N, Param, Port, h, d
 from backend.nodes import _sim_random_projections_2d, _project_batch_fourier
-from pyspider import simulate
+from spyder import simulate
 import scipy.ndimage as _ndi
 
 

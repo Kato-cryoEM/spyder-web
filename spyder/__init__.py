@@ -1,10 +1,10 @@
-"""pyspider — modern Python access to SPIDER single-particle analysis data.
+"""spyder — modern Python access to SPIDER single-particle analysis data.
 
 The original SPIDER package (Frank et al., 1996, J. Struct. Biol. 116:190)
 is preserved in /Applications/spider as the canonical Fortran reference.
 This package provides:
 
-  - SPIDER image / volume / stack file I/O                  (pyspider.format)
+  - SPIDER image / volume / stack file I/O                  (spyder.format)
   - SPIDER document file I/O                                (TODO)
   - thin wrappers around the modernized arm64 binary        (TODO)
   - educational notebooks pairing SPIDER algorithms with    (../notebooks)

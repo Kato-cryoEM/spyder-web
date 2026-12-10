@@ -30,8 +30,8 @@ pyodide_poc/bundle.zip
 frontend/public/bundle.zip
 
 # Runtime / user data
-~/.pyspider/
-/tmp/pyspider-backend.log
+~/.spyder/
+/tmp/spyder-backend.log
 *.mrcs.tmp
 
 # Huge datasets — not for git. Users pull the RELION tutorial themselves.
@@ -41,7 +41,7 @@ tutorial_data/
 
 # Local runtime / scratch state
 .claude/
-pyspider_web.egg-info/
+spyder_web.egg-info/
 
 # Local user tutorials (Tutorial Maker writes here at runtime)
 !backend/tutorials/*.json

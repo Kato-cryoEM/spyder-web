@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyspider-web"
+name = "spyder-web"
 version = "0.1.0"
 description = "Visual node editor for cryo-EM image processing — Python + React Flow, ships with a full built-in image-analysis library."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "pyspider-web contributors" }]
+authors = [{ name = "spyder-web contributors" }]
 keywords = ["cryo-em", "image-processing", "node-editor", "spider"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -38,21 +38,21 @@ dependencies = [
 
 [project.optional-dependencies]
 # Optional CUDA acceleration — pick the wheel that matches your CUDA runtime:
-#   pip install pyspider-web[cuda12]
-#   pip install pyspider-web[cuda11]
+#   pip install spyder-web[cuda12]
+#   pip install spyder-web[cuda11]
 cuda12 = ["cupy-cuda12x>=13.0"]
 cuda11 = ["cupy-cuda11x>=13.0"]
 dev = ["pytest>=7", "ruff>=0.4"]
 
 [project.scripts]
-# Installed as an executable — `pyspider-web` starts the local server + UI.
-pyspider-web = "backend.launcher:main"
+# Installed as an executable — `spyder-web` starts the local server + UI.
+spyder-web = "backend.launcher:main"
 
 [project.urls]
-Homepage = "https://github.com/pyspider-web/pyspider-web"
-Documentation = "https://github.com/pyspider-web/pyspider-web#readme"
-Repository = "https://github.com/pyspider-web/pyspider-web"
-Issues = "https://github.com/pyspider-web/pyspider-web/issues"
+Homepage = "https://github.com/spyder-web/spyder-web"
+Documentation = "https://github.com/spyder-web/spyder-web#readme"
+Repository = "https://github.com/spyder-web/spyder-web"
+Issues = "https://github.com/spyder-web/spyder-web/issues"
 
 [tool.setuptools]
 # Explicit list so the pre-built frontend, bundled data, and manual HTML
@@ -61,7 +61,7 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["backend*", "pyspider*"]
+include = ["backend*", "spyder*"]
 exclude = ["backend.__pycache__*", "tests*"]
 
 [tool.setuptools.package-data]

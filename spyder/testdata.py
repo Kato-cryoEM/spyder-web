@@ -234,7 +234,7 @@ def camera(size: int = 256) -> np.ndarray:
         from skimage import data
     except ImportError as e:
         raise ImportError(
-            "scikit-image is required for pyspider.testdata.camera(); "
+            "scikit-image is required for spyder.testdata.camera(); "
             "install with 'pip install scikit-image'"
         ) from e
     raw = data.camera()
@@ -247,7 +247,7 @@ def astronaut(size: int = 256, gray: bool = True) -> np.ndarray:
         from skimage import data
     except ImportError as e:
         raise ImportError(
-            "scikit-image is required for pyspider.testdata.astronaut()"
+            "scikit-image is required for spyder.testdata.astronaut()"
         ) from e
     raw = data.astronaut()
     if gray:

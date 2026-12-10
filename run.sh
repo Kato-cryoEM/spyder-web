@@ -22,7 +22,7 @@ EOF
   exit 1
 fi
 
-echo "==> starting pyspider-web on http://127.0.0.1:$PORT"
+echo "==> starting spyder-web on http://127.0.0.1:$PORT"
 echo "==> open http://localhost:$PORT/  (Ctrl-C to stop)"
 PYTHONPATH="$HERE" exec python3 -m uvicorn backend.main:app \
   --host 127.0.0.1 --port "$PORT"

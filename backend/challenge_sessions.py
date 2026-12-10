@@ -45,7 +45,7 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
             hour = int(recipe.get("hour", 10))
             minute = int(recipe.get("minute", 10))
             return _clock_image(size, hour, minute).astype(np.float32)
-        from pyspider import testdata as td
+        from spyder import testdata as td
         fn = getattr(td, name, None)
         if fn is None:
             raise ValueError(f"unknown testdata function: {name!r}")
@@ -75,8 +75,8 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         return ndi.rotate(built[src], angle_deg, reshape=False, order=order,
                           mode="constant", cval=0.0).astype(np.float32)
     if "sim_volume" in recipe:
-        # Random blob 3D volume (pyspider.simulate.random_volume).
-        from pyspider import simulate
+        # Random blob 3D volume (spyder.simulate.random_volume).
+        from spyder import simulate
         size = int(recipe.get("size", 64))
         seed = int(recipe.get("seed", 0))
         n_blobs = int(recipe.get("n_blobs", 10))
@@ -112,7 +112,7 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         kind = "micrograph" if "betagal_micrograph" in recipe else "truth_mask"
         from pathlib import Path
         from . import formats
-        from pyspider.reconstruct import project as _project
+        from spyder.reconstruct import project as _project
 
         size = int(recipe.get("size", 1024))
         n_particles = int(recipe.get("n_particles", 30))
@@ -216,7 +216,7 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         return mask.astype(np.float32)
     if "project_of" in recipe:
         # Project an existing volume fixture along given ZYZ Eulers (degrees).
-        from pyspider import reconstruct
+        from spyder import reconstruct
         src = recipe["project_of"]
         if src not in built:
             raise ValueError(
@@ -250,7 +250,7 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
     if "sim_project" in recipe:
         # Build a random volume, project along given ZYZ Eulers, return 2D image.
         # Convenience shorthand for sim_volume + project_of in one shot.
-        from pyspider import simulate, reconstruct
+        from spyder import simulate, reconstruct
         size = int(recipe.get("size", 64))
         seed = int(recipe.get("seed", 0))
         n_blobs = int(recipe.get("n_blobs", 10))
@@ -264,7 +264,7 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         # agree on the base particle; distinct sub-recipes decide which
         # fixture is emitted (clean reference vs. rotated noisy stack).
         kind = "clean" if "ica_clean" in recipe else "stack"
-        from pyspider import simulate as _sim
+        from spyder import simulate as _sim
         size = int(recipe.get("size", 128))
         seed = int(recipe.get("seed", 42))
         n = int(recipe.get("n_frames", 30))
@@ -323,8 +323,8 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
             kind = "labels"
         else:
             kind = "stack"
-        from pyspider import simulate as _sim
-        from pyspider import reconstruct as _rec
+        from spyder import simulate as _sim
+        from spyder import reconstruct as _rec
         size = int(recipe.get("size", 128))
         seed = int(recipe.get("seed", 42))
         k_classes = int(recipe.get("k_classes", 4))
@@ -675,7 +675,7 @@ def judge(spec: dict, session_id: str, answer_image: np.ndarray) -> dict:
 # Loader (parallels tutorials loader in main.py).
 
 _BUILTIN_CHALLENGE_DIR = Path(__file__).resolve().parent / "challenges"
-_USER_CHALLENGE_DIR = Path.home() / ".pyspider" / "challenges"
+_USER_CHALLENGE_DIR = Path.home() / ".spyder" / "challenges"
 
 
 def load_challenges() -> tuple[list[dict], list[dict]]:

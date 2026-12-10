@@ -1,4 +1,4 @@
-"""User-scope configuration persisted in ``~/.pyspider_config.json``.
+"""User-scope configuration persisted in ``~/.spyder_config.json``.
 
 Currently just the default directory for auto-saved node outputs — kept
 generic so more knobs (e.g. GPU device index) can slot in later without
@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-_CONFIG_PATH = Path.home() / ".pyspider_config.json"
+_CONFIG_PATH = Path.home() / ".spyder_config.json"
 _DEFAULTS: dict[str, Any] = {
-    "default_save_dir": str(Path.home() / "pyspider_saved"),
+    "default_save_dir": str(Path.home() / "spyder_saved"),
 }
 _ALLOWED_KEYS = set(_DEFAULTS.keys())
 

@@ -1,13 +1,13 @@
 """Built-in node — data.sim.volume (Sim · Random Volume) — category: Data.
 
-Wraps :func:`pyspider.simulate.random_volume` — a reproducible, soft-enveloped
+Wraps :func:`spyder.simulate.random_volume` — a reproducible, soft-enveloped
 blob particle that drops straight into reconstruction / projection demos.
 """
 
 from __future__ import annotations
 
 from backend.plugin_api import register, N, d
-from pyspider import simulate
+from spyder import simulate
 
 
 def _fn_sim_volume(size: int = 64, n_blobs: int = 10, seed: int = 0,

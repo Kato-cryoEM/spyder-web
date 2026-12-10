@@ -1,4 +1,4 @@
-"""CLI entrypoint — `pyspider-web` on your PATH after `pip install`.
+"""CLI entrypoint — `spyder-web` on your PATH after `pip install`.
 
 Starts uvicorn serving `backend.main:app` on 127.0.0.1:8000 by default,
 opens the browser, prints the URL. No extra dependencies at runtime
@@ -15,7 +15,7 @@ from pathlib import Path
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
-        prog="pyspider-web",
+        prog="spyder-web",
         description="Visual node editor for cryo-EM image processing.",
     )
     p.add_argument("--host", default="127.0.0.1",
@@ -32,13 +32,13 @@ def main(argv: list[str] | None = None) -> int:
     # (installed wheel) or frontend/dist/ (source checkout).
     from backend.main import _FRONTEND_DIST
     if not _FRONTEND_DIST.is_dir():
-        print(f"[pyspider-web] warning: UI directory {_FRONTEND_DIST} not "
+        print(f"[spyder-web] warning: UI directory {_FRONTEND_DIST} not "
               f"found — API will start but the / page will 404.\n"
               f"  Build with:   cd frontend && npm install && npm run build",
               file=sys.stderr)
 
     url = f"http://{args.host}:{args.port}/"
-    print(f"[pyspider-web] starting on {url}")
+    print(f"[spyder-web] starting on {url}")
     if not args.no_browser:
         try:
             webbrowser.open(url)

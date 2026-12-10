@@ -43,7 +43,7 @@ export interface ChallengeState {
 }
 
 
-const CLEARED_KEY = "pyspider_cleared_challenges";
+const CLEARED_KEY = "spyder_cleared_challenges";
 
 function _loadCleared(): Set<string> {
   try {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>pyspider Pyodide PoC</title>
+<title>spyder Pyodide PoC</title>
 <style>
   :root { color-scheme: dark; }
   body {
@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<h1>pyspider · Pyodide PoC</h1>
+<h1>spyder · Pyodide PoC</h1>
 <p class="status" id="status">Booting Pyodide…</p>
 
 <div class="row">
@@ -104,7 +104,7 @@ async function boot() {
   log(`numpy + scipy loaded (${((performance.now() - t1)/1000).toFixed(1)}s)`);
 
   // Inline the two kernel functions we need. Lifted directly from
-  // pyspider.testdata.siemens_star and a scipy.ndimage.rotate wrapper.
+  // spyder.testdata.siemens_star and a scipy.ndimage.rotate wrapper.
   await pyodide.runPythonAsync(`
 import numpy as np
 from scipy import ndimage as ndi

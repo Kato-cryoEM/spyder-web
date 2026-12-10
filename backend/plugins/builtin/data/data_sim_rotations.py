@@ -1,6 +1,6 @@
 """Built-in node — data.sim.rotations (Sim · Random Rotations) — category: Data.
 
-Wraps :func:`pyspider.simulate.random_rotations` — a 2D image is replicated
+Wraps :func:`spyder.simulate.random_rotations` — a 2D image is replicated
 ``n`` times with random in-plane angles (and optional shifts / Gaussian noise).
 ``angles_csv`` reports the ground truth so alignment demos can score recovery.
 """
@@ -8,7 +8,7 @@ Wraps :func:`pyspider.simulate.random_rotations` — a 2D image is replicated
 from __future__ import annotations
 
 from backend.plugin_api import register, N, h, d
-from pyspider import simulate
+from spyder import simulate
 
 
 def _fn_sim_rotations(image, n: int = 8, seed: int = 0,

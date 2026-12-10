@@ -2,8 +2,8 @@
 
 Discovers Python files in:
   1. ``backend/plugins/`` (bundled with the app)
-  2. every path in the ``PYSPIDER_PLUGIN_DIR`` env var (os.pathsep-separated)
-  3. ``~/.pyspider/plugins/`` (user-scope, survives upgrades)
+  2. every path in the ``SPYDER_PLUGIN_DIR`` env var (os.pathsep-separated)
+  3. ``~/.spyder/plugins/`` (user-scope, survives upgrades)
 
 Each ``*.py`` file is imported once. During import, plugin code calls
 ``plugin_api.register(...)`` and/or ``plugin_api.register_reader/writer(...)``
@@ -28,12 +28,12 @@ _LOAD_LOG: list[dict] = []
 
 def _extra_dirs() -> list[Path]:
     dirs: list[Path] = []
-    env = os.environ.get("PYSPIDER_PLUGIN_DIR", "").strip()
+    env = os.environ.get("SPYDER_PLUGIN_DIR", "").strip()
     if env:
         for p in env.split(os.pathsep):
             if p.strip():
                 dirs.append(Path(p.strip()).expanduser())
-    dirs.append(Path.home() / ".pyspider" / "plugins")
+    dirs.append(Path.home() / ".spyder" / "plugins")
     return dirs
 
 
@@ -67,7 +67,7 @@ def load_plugins() -> list[dict]:
 
 
 def _load_one(path: Path) -> None:
-    mod_name = f"_pyspider_plugin_{path.stem}_{abs(hash(str(path))) & 0xFFFF}"
+    mod_name = f"_spyder_plugin_{path.stem}_{abs(hash(str(path))) & 0xFFFF}"
     entry: dict = {"path": str(path), "ok": False, "error": None, "nodes_before": 0, "nodes_added": 0}
     try:
         from . import plugin_api

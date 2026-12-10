@@ -1,7 +1,7 @@
 """Example plugin — Sobel edge magnitude, wired into a `Custom` category.
 
 Drop this file (or copy it as a template) into ``backend/plugins/`` or
-``~/.pyspider/plugins/``. On next restart the node appears in the palette.
+``~/.spyder/plugins/``. On next restart the node appears in the palette.
 
 Anything in this file that isn't a ``register(...)`` / ``register_reader(...)``
 call is just Python — you can use scipy, cupy, or any other library you have

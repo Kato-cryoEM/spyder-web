@@ -1,4 +1,4 @@
-# pyspider · ノードベース cryo-EM 学習環境
+# spyder · ノードベース cryo-EM 学習環境
 
 SPIDER のオペレータ群をベースにした、ブラウザで動く cryo-EM 画像処理学習環境です。React Flow のキャンバス上でノードを組み合わせ、パラメータを調整して Run すると、本物の numpy / scipy のコードが動いて中間結果のプレビューが全ノードに表示されます。
 
@@ -31,7 +31,7 @@ open http://127.0.0.1:8080/
 cd frontend
 npm install
 npm run build
-bash ../pyodide_poc/build_bundle.sh   # backend + pyspider を dist/bundle.zip に同梱
+bash ../pyodide_poc/build_bundle.sh   # backend + spyder を dist/bundle.zip に同梱
 cd dist && python3 -m http.server 8080
 ```
 
@@ -73,9 +73,9 @@ frontend/
   public/
     pyodideWorker.js  Pyodide Web Worker 本体 (numpy/scipy ロード + エンジン実行)
   dist/               静的サイト (npm run build 後)
-pyspider/             純 numpy の SPIDER カーネル群 (両モードで共有)
+spyder/             純 numpy の SPIDER カーネル群 (両モードで共有)
 pyodide_poc/
-  build_bundle.sh     backend + pyspider を bundle.zip に固める
+  build_bundle.sh     backend + spyder を bundle.zip に固める
 ```
 
 ## チャレンジ

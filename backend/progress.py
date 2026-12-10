@@ -26,7 +26,7 @@ def _noop(_progress: Optional[float] = None, _log: Optional[str] = None) -> None
 
 
 _progress_ctx: contextvars.ContextVar[Emitter] = contextvars.ContextVar(
-    "pyspider_progress_emitter", default=_noop,
+    "spyder_progress_emitter", default=_noop,
 )
 
 

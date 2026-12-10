@@ -1,5 +1,5 @@
 /**
- * pyspider Pyodide worker.
+ * spyder Pyodide worker.
  *
  * Runs Pyodide (WASM CPython + numpy/scipy/etc.) off the main thread so
  * the browser UI stays responsive while graphs execute. Communicates

@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for the pyspider node editor.
+"""FastAPI entrypoint for the spyder node editor.
 
 Endpoints:
   GET  /api/health          runtime status (backend + cuda availability)
@@ -46,7 +46,7 @@ _FRONTEND_DIST = next((p for p in _STATIC_CANDIDATES if p.is_dir()),
                      _STATIC_CANDIDATES[0])
 
 
-app = FastAPI(title="pyspider node editor", version="0.1.0")
+app = FastAPI(title="spyder node editor", version="0.1.0")
 
 # Vite dev server runs on 5173; allow it plus 127.0.0.1 variants.
 app.add_middleware(
@@ -94,9 +94,9 @@ def plugins() -> dict:
 # Lessons live as JSON files so anyone (not just TypeScript authors) can add
 # one. Two discovery locations, mirroring the plugin loader convention:
 #   1. `backend/tutorials/` (bundled with the app — reference / official)
-#   2. `~/.pyspider/tutorials/`  (user-scoped — survives upgrades)
+#   2. `~/.spyder/tutorials/`  (user-scoped — survives upgrades)
 _BUILTIN_TUTORIAL_DIR = _PROJECT_ROOT / "backend" / "tutorials"
-_USER_TUTORIAL_DIR = Path.home() / ".pyspider" / "tutorials"
+_USER_TUTORIAL_DIR = Path.home() / ".spyder" / "tutorials"
 
 
 def _load_tutorials() -> tuple[list[dict], list[dict]]:

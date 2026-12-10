@@ -33,7 +33,7 @@ def _write_star_loop(path: Path, rows: list[list[float]],
         col_names = [f"rlnCol{i + 1}" for i in range(n_cols)]
 
     with path.open("w") as f:
-        f.write("# pyspider-web STAR output\n")
+        f.write("# spyder-web STAR output\n")
         if header_comment:
             for line in header_comment.splitlines():
                 f.write(f"# {line}\n")
@@ -47,7 +47,7 @@ def _write_star_loop(path: Path, rows: list[list[float]],
 
 def _write_star_scalar(path: Path, name: str, value: Any) -> None:
     with path.open("w") as f:
-        f.write("# pyspider-web STAR output\n\n")
+        f.write("# spyder-web STAR output\n\n")
         f.write("data_\n\n")
         if isinstance(value, (int, float, bool)):
             f.write(f"_rln{name.capitalize()} {value!s}\n")

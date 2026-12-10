@@ -1,6 +1,6 @@
 # Installation guide (English)
 
-Two install paths. Pick based on how you want to use pyspider.
+Two install paths. Pick based on how you want to use spyder.
 
 | Path | Who it's for | Needs |
 |---|---|---|
@@ -16,14 +16,14 @@ Japanese version: [INSTALL.ja.md](INSTALL.ja.md).
 
 ### A-1. Serve from a built release
 
-Assuming you already have a `pyspider_web_dist/frontend/dist/` directory
+Assuming you already have a `spyder_web_dist/frontend/dist/` directory
 (either downloaded or produced by `npm run build`), you just need to
 serve the directory with any static HTTP server.
 
 #### macOS
 
 ```sh
-cd path/to/pyspider_web_dist/frontend/dist
+cd path/to/spyder_web_dist/frontend/dist
 python3 -m http.server 8080
 ```
 
@@ -35,7 +35,7 @@ https://www.python.org/downloads/mac-osx/.
 #### Windows
 
 ```powershell
-cd path\to\pyspider_web_dist\frontend\dist
+cd path\to\spyder_web_dist\frontend\dist
 python -m http.server 8080
 ```
 
@@ -70,8 +70,8 @@ On Windows, run the shell script from Git Bash or WSL — or do it manually:
 
 ```powershell
 Remove-Item -Force frontend\dist\bundle.zip -ErrorAction SilentlyContinue
-# zip backend + pyspider into frontend\dist\bundle.zip
-powershell -Command "Compress-Archive -Path backend,pyspider -DestinationPath frontend\dist\bundle.zip -Force"
+# zip backend + spyder into frontend\dist\bundle.zip
+powershell -Command "Compress-Archive -Path backend,spyder -DestinationPath frontend\dist\bundle.zip -Force"
 ```
 
 ---
@@ -103,7 +103,7 @@ npm --version
 ### B-2. Install Python dependencies
 
 ```sh
-cd path/to/pyspider_web_dist
+cd path/to/spyder_web_dist
 python -m venv .venv
 
 # Activate venv:
@@ -128,7 +128,7 @@ Keep this terminal open.
 Open a second terminal:
 
 ```sh
-cd path/to/pyspider_web_dist/frontend
+cd path/to/spyder_web_dist/frontend
 npm install        # first time only
 npm run dev
 ```
@@ -190,7 +190,7 @@ edit `frontend/vite.config.ts`.
 
 | | macOS | Windows |
 |---|---|---|
-| App directory | `/Applications/pyspider_web_dist/` or anywhere you like | anywhere; keep the path short to avoid long-path issues |
+| App directory | `/Applications/spyder_web_dist/` or anywhere you like | anywhere; keep the path short to avoid long-path issues |
 | Python venv | `.venv/` inside the app directory | `.venv\` inside the app directory |
 | Frontend build | `frontend/dist/` | `frontend\dist\` |
 | Backend static mount | `backend/_static/` (FastAPI serves it as `/`) | same |

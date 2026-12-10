@@ -7,7 +7,7 @@ plugged in — plugins call ``register_reader(".tif", my_tiff_reader)`` and
 `io.load`, `io.save`, `save.py` all pick it up transparently.
 
 Built-in support:
-  * SPIDER  — .spi, .dat  (via pyspider.format.{read,write}_image)
+  * SPIDER  — .spi, .dat  (via spyder.format.{read,write}_image)
   * MRC     — .mrc, .map, .ccp4 (self-contained reader/writer below)
 """
 
@@ -163,16 +163,16 @@ def _write_mrc(path: Path, data: np.ndarray) -> None:
         f.write(data.tobytes())
 
 
-# ---- SPIDER via pyspider.format --------------------------------------------
+# ---- SPIDER via spyder.format --------------------------------------------
 
 def _read_spider(path: Path) -> np.ndarray:
-    from pyspider import read_image
+    from spyder import read_image
     _, arr = read_image(str(path))
     return np.asarray(arr, dtype=np.float32)
 
 
 def _write_spider(path: Path, data: np.ndarray) -> None:
-    from pyspider import write_image
+    from spyder import write_image
     write_image(str(path), np.ascontiguousarray(data, dtype=np.float32))
 
 

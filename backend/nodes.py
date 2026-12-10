@@ -1,9 +1,9 @@
 """Node catalog.
 
-Each entry wraps a pyspider function or a compact numpy/scipy/skimage
+Each entry wraps a spyder function or a compact numpy/scipy/skimage
 snippet, exposing it as a typed node the frontend can drag and wire.
 
-The heavy lifting comes from pyspider where possible (SPIDER-accurate,
+The heavy lifting comes from spyder where possible (SPIDER-accurate,
 binary-validated); everything else stays a one-liner leveraging the
 scientific-Python stack — that's how we keep the source small while
 covering most of SPIDER's operator vocabulary.
@@ -24,17 +24,17 @@ import numpy as np
 from scipy import ndimage as ndi
 from skimage.transform import resize as sk_resize
 
-import pyspider
-from pyspider import (
+import spyder
+from spyder import (
     read_image, write_image, read_stack,
     filter_image,
     cross_correlate, translational_shift, rotational_angle,
     find_peaks,
 )
-from pyspider import ctf as _ctf
-from pyspider import reconstruct as _recon
-from pyspider import classify as _classify
-from pyspider import testdata as _td
+from spyder import ctf as _ctf
+from spyder import reconstruct as _recon
+from spyder import classify as _classify
+from spyder import testdata as _td
 
 from . import formats, xp
 from .man import MANUAL
@@ -220,7 +220,7 @@ def _fn_load_stack(path: str, n_max: int = 32):
     """Load a stack of 2D frames.
 
     * SPIDER (.spi / .dat / .spider) with the ISTACK header is read via
-      pyspider.read_stack up to `n_max` frames.
+      spyder.read_stack up to `n_max` frames.
     * Any other extension is routed through the format registry — a
       3D array becomes an N-frame stack (N = shape[0]), and a plain
       2D image becomes a stack of length 1.
@@ -490,7 +490,7 @@ def _fn_fetch_emdb(emdb_id: str = "1010", box_size: int = 0,
     if not raw_id.isdigit():
         raise ValueError(f"emdb_id must be a number (or EMD-XXXX), got {emdb_id!r}")
 
-    cache_root = _os.path.expanduser(cache_dir or "~/.pyspider_emdb_cache")
+    cache_root = _os.path.expanduser(cache_dir or "~/.spyder_emdb_cache")
     _os.makedirs(cache_root, exist_ok=True)
     cache_file = _os.path.join(cache_root, f"emd_{raw_id}.map")
 
@@ -499,7 +499,7 @@ def _fn_fetch_emdb(emdb_id: str = "1010", box_size: int = 0,
         for template in _EMDB_MIRRORS:
             url = template.format(id=raw_id)
             try:
-                req = _urlreq.Request(url, headers={"User-Agent": "pyspider-web/0.1"})
+                req = _urlreq.Request(url, headers={"User-Agent": "spyder-web/0.1"})
                 tmp = cache_file + ".partial"
                 with _urlreq.urlopen(req, timeout=60) as resp, \
                      _gzip.GzipFile(fileobj=resp) as gz, \
@@ -1342,7 +1342,7 @@ def _fn_ccc(a, b, mask=None):
 # Doc-file I/O and simple utilities (SPIDER CP / FI / UD / SD).
 # =========================================================================
 
-from pyspider import read_header as _read_header
+from spyder import read_header as _read_header
 
 
 def _fn_cp(image):
@@ -2941,7 +2941,7 @@ def _multi_ref_align(stack, references,
     shrinks from N_img · N_ref full pair-alignments to
     N_img · K pair-alignments (~20× fewer when N_ref is in the hundreds).
     """
-    from pyspider.align import polar_sample
+    from spyder.align import polar_sample
     s = h(stack).astype(np.float32)
     r = h(references).astype(np.float32)
     if s.ndim == 2:
@@ -4644,7 +4644,7 @@ def _fn_stack_index(stack, index: int = 0):
 
 
 # =========================================================================
-# Alignment (existing pyspider).
+# Alignment (existing spyder).
 # =========================================================================
 
 def _fn_math_expr(formula: str = "P1", n_inputs: int = 1, **kwargs):
@@ -4883,7 +4883,7 @@ def _fn_rot_ang(a, b, n_rings: int = 32, n_angles: int = 360,
 
 
 # =========================================================================
-# Test-data (pyspider.testdata).
+# Test-data (spyder.testdata).
 # =========================================================================
 
 def _mk_td(id_, label, fn_call, extra_params=None):
@@ -5127,8 +5127,8 @@ CATALOG: dict[str, NodeSpec] = build_catalog()
 def _load_plugins_into_catalog() -> None:
     """Discover drop-in plugins and merge their nodes into CATALOG.
 
-    Plugins live in backend/plugins/, $PYSPIDER_PLUGIN_DIR entries, or
-    ~/.pyspider/plugins/. If a plugin registers an id that collides with
+    Plugins live in backend/plugins/, $SPYDER_PLUGIN_DIR entries, or
+    ~/.spyder/plugins/. If a plugin registers an id that collides with
     a built-in, the built-in wins (silently — we log the collision).
     """
     try:

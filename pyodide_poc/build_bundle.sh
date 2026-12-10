@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 OUT="pyodide_poc/bundle.zip"
 rm -f "$OUT"
 
-# Copy pyspider core alongside backend/ in a temp stage
+# Copy spyder core alongside backend/ in a temp stage
 STAGE=$(mktemp -d)
 trap "rm -rf $STAGE" EXIT
 
@@ -16,19 +16,19 @@ rsync -a --exclude '__pycache__' --exclude '*.pyc' \
   --exclude '_static' \
   backend "$STAGE/"
 
-# pyspider core — prefer the sibling copy inside the repo (so CI /
+# spyder core — prefer the sibling copy inside the repo (so CI /
 # GitHub Actions work), fall back to the dev-machine absolute path.
-if [ -d pyspider ]; then
-  PYSPIDER_SRC="pyspider"
-elif [ -d /Applications/spider/pyspider/pyspider ]; then
-  PYSPIDER_SRC="/Applications/spider/pyspider/pyspider"
+if [ -d spyder ]; then
+  SPYDER_SRC="spyder"
+elif [ -d /Applications/spider/spyder/spyder ]; then
+  SPYDER_SRC="/Applications/spider/spyder/spyder"
 else
-  echo "ERROR: cannot find pyspider/ core package." >&2
+  echo "ERROR: cannot find spyder/ core package." >&2
   exit 1
 fi
 rsync -a --exclude '__pycache__' --exclude '*.pyc' \
-  "$PYSPIDER_SRC" "$STAGE/"
+  "$SPYDER_SRC" "$STAGE/"
 
-(cd "$STAGE" && zip -qr "$OLDPWD/$OUT" backend pyspider)
+(cd "$STAGE" && zip -qr "$OLDPWD/$OUT" backend spyder)
 echo "Built $OUT"
 ls -lh "$OUT"

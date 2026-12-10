@@ -3,7 +3,7 @@
 Pattern: modules that want to be GPU-capable import ``xp`` and use
 ``xp.get_array_module(a)`` to dispatch — the same idiom cupy documents.
 When cupy is not installed, ``get_array_module`` always returns numpy
-and ``to_device`` is a no-op.  This lets the same pyspider function
+and ``to_device`` is a no-op.  This lets the same spyder function
 run on CPU or GPU without code duplication.
 
 The active *default* device is set by ``set_backend("cpu" | "cuda")``

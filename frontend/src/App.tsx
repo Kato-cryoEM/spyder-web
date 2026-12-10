@@ -800,7 +800,7 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
   return (
     <div className="app">
       <div className="topbar">
-        <strong style={{ marginRight: 12 }}>pyspider</strong>
+        <strong style={{ marginRight: 12 }}>spyder</strong>
         <button
           className={running ? "run-btn running" : "run-btn"}
           data-tutor-id="run-button"
@@ -1176,7 +1176,7 @@ export default function App() {
     };
     return (
       <div style={{ padding: 20, fontFamily: "sans-serif" }}>
-        <h3 style={{ margin: 0 }}>pyspider</h3>
+        <h3 style={{ margin: 0 }}>spyder</h3>
         <p style={{ color: "#888", fontSize: 13 }}>
           {labels[bootStage] ?? bootStage}
         </p>

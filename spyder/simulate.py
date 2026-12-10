@@ -4,8 +4,8 @@ The functions here produce the kind of input a textbook alignment or
 reconstruction demo needs: a 3D blob volume, a stack of random projections
 from random viewing directions, or a stack of random in-plane rotations
 of a 2D template.  Everything is pure NumPy and returns ``float32``
-arrays so the output drops straight into ``pyspider.align`` /
-``pyspider.reconstruct`` / ``pyspider.classify``.
+arrays so the output drops straight into ``spyder.align`` /
+``spyder.reconstruct`` / ``spyder.classify``.
 
 All random streams are seeded via ``np.random.default_rng(seed)`` so
 results are reproducible by default.
@@ -36,7 +36,7 @@ def random_volume(
     Built from one central Gaussian "body" plus ``n_blobs`` smaller
     off-centre Gaussian sub-domains.  Values are normalised to ``[0, 1]``.
     Shape: ``(N, N, N)`` with axis order ``(Z, Y, X)`` matching
-    :func:`pyspider.reconstruct.project`.
+    :func:`spyder.reconstruct.project`.
 
     Parameters
     ----------
@@ -100,7 +100,7 @@ def random_euler_angles(
     """Return ``(n, 3)`` array of SPIDER ZYZ Euler angles in degrees.
 
     Columns are ``[phi, theta, psi]`` and match the convention of
-    :func:`pyspider.reconstruct.project` (``R = Rz(psi) Ry(theta) Rz(phi)``).
+    :func:`spyder.reconstruct.project` (``R = Rz(psi) Ry(theta) Rz(phi)``).
 
     Parameters
     ----------
@@ -198,13 +198,13 @@ def random_rotations(
 ) -> RotationStack:
     """Random in-plane rotations (and optional shifts/noise) of a 2D image.
 
-    Useful for building ``pyspider.align.rotational_angle`` /
+    Useful for building ``spyder.align.rotational_angle`` /
     ``translational_shift`` demos and quick classification tests.
 
     Parameters
     ----------
     image
-        Source 2D image (e.g. anything from :mod:`pyspider.testdata`).
+        Source 2D image (e.g. anything from :mod:`spyder.testdata`).
     n
         Number of output copies.
     seed
@@ -261,10 +261,10 @@ def random_projections(
     """Stack of random 2D projections of a 3D volume.
 
     Draws ``n`` random SPIDER ZYZ Euler triplets, calls
-    :func:`pyspider.reconstruct.project` for each, and optionally adds
+    :func:`spyder.reconstruct.project` for each, and optionally adds
     random in-plane shifts and Gaussian noise.  The returned ``eulers``
     and ``shifts`` are the ground-truth parameters you'd feed back to
-    :func:`pyspider.reconstruct.bp3f` (after inverting the shifts) in a
+    :func:`spyder.reconstruct.bp3f` (after inverting the shifts) in a
     reconstruction self-consistency test.
 
     Parameters

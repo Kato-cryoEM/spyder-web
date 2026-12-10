@@ -5,7 +5,7 @@
  * change the current step is waiting on, and auto-advances when it sees it.
  * Info-only steps and "wire two nodes" steps require the user to press Next.
  *
- * `pyspider_tutorial_v1` in localStorage remembers which lesson + step the
+ * `spyder_tutorial_v1` in localStorage remembers which lesson + step the
  * user was on across page reloads (so a mid-lesson refresh doesn't lose
  * progress).
  */
@@ -16,7 +16,7 @@ import type { SpiderNodeData } from "../SpiderNode";
 import { getLessons, loadLessons } from "./lessons";
 import type { Lesson, Step } from "./types";
 
-const STORAGE_KEY = "pyspider_tutorial_v1";
+const STORAGE_KEY = "spyder_tutorial_v1";
 
 interface Persisted {
   lessonId: string;
@@ -61,7 +61,7 @@ export interface TutorialState {
 }
 
 /**
- * @param nodes React Flow nodes with pyspider `data` payloads — the runner
+ * @param nodes React Flow nodes with spyder `data` payloads — the runner
  *   needs them to detect add_node / set_param / run_node conditions.
  * @param edges React Flow edges — needed for `wire_check` steps.
  * @param selectedId Currently-selected node id (to check the right node's

@@ -1,4 +1,4 @@
-# pyspider · Node-based cryo-EM playground
+# spyder · Node-based cryo-EM playground
 
 Hands-on, browser-based cryo-EM image-processing environment built on top
 of the SPIDER operator set. Compose nodes on a canvas (React Flow), edit
@@ -47,7 +47,7 @@ open http://127.0.0.1:8080/
 cd frontend
 npm install
 npm run build
-bash ../pyodide_poc/build_bundle.sh   # bundles backend + pyspider into dist/bundle.zip
+bash ../pyodide_poc/build_bundle.sh   # bundles backend + spyder into dist/bundle.zip
 cd dist && python3 -m http.server 8080
 ```
 
@@ -90,9 +90,9 @@ frontend/
   public/
     pyodideWorker.js  Pyodide Web Worker (loads numpy/scipy, runs engine)
   dist/               Static site (after `npm run build`)
-pyspider/             Pure-numpy SPIDER kernels (shared by both modes)
+spyder/             Pure-numpy SPIDER kernels (shared by both modes)
 pyodide_poc/
-  build_bundle.sh     Packages backend + pyspider into bundle.zip
+  build_bundle.sh     Packages backend + spyder into bundle.zip
 ```
 
 ## Challenges

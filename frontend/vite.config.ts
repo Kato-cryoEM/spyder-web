@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   // Relative base — index.html references assets as `./assets/...`, which
   // works both at the site root (local `python -m http.server`) and under
-  // a GitHub Pages subpath like `/pyspider-web/`.
+  // a GitHub Pages subpath like `/spyder-web/`.
   base: "./",
   build: {
     outDir: "dist",

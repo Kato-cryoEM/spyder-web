@@ -7,7 +7,7 @@
     {
       "id": "intro",
       "title": "Try rotation",
-      "body": "This first tutorial walks through the core pyspider_web cycle — **drop a data node → drop an operation node → wire them → set a param → Run** — with the **Rotate** operation on a clock-face test image.",
+      "body": "This first tutorial walks through the core spyder_web cycle — **drop a data node → drop an operation node → wire them → set a param → Run** — with the **Rotate** operation on a clock-face test image.",
       "action": { "kind": "info" }
     },
     {

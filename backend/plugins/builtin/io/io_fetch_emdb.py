@@ -16,12 +16,12 @@ register(N(
               placeholder='6840  or  EMD-6840'),
         Param('box_size', 'int', 128, None, 0, 4096),
         Param('cache_dir', 'string', '',
-              placeholder='~/.pyspider_emdb_cache (default)'),
+              placeholder='~/.spyder_emdb_cache (default)'),
     ],
     'Download an EMDB density map (MRC-format .map.gz) from the wwPDB / EBI / '
     'PDBj mirrors and return the volume. Accepts either a bare number '
     '(`1010`, `1884`) or the full accession (`EMD-1010`). The map is cached '
-    'under `~/.pyspider_emdb_cache/` (or `cache_dir` if set), so re-runs are '
+    'under `~/.spyder_emdb_cache/` (or `cache_dir` if set), so re-runs are '
     'instant. '
     '**`box_size`**: target cubic dimension in pixels (0 = keep original). '
     'When the requested size is **smaller** than the source, the resize is '

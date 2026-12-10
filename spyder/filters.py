@@ -4,7 +4,7 @@ These functions reproduce the radial-frequency filters that SPIDER's
 ``FQ`` operation applies inside the Fourier transform (see
 ``src/fq_q.f`` and ``src/ffilts.f`` in the source tree).  The intent is
 that you never need to invoke SPIDER's binary just to filter an image:
-``pyspider.filters.filter_image`` is a self-contained NumPy
+``spyder.filters.filter_image`` is a self-contained NumPy
 implementation.
 
 The SPIDER binary remains useful as a *numerical oracle* — the tests

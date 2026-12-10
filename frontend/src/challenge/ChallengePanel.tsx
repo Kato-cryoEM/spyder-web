@@ -57,7 +57,7 @@ export default function ChallengePanel({
               <div style={{ color: "var(--muted)", fontSize: 12 }}>
                 No challenges found. Add JSON files under
                 <code>&nbsp;backend/challenges/</code> or
-                <code>&nbsp;~/.pyspider/challenges/</code>.
+                <code>&nbsp;~/.spyder/challenges/</code>.
               </div>
             )}
             {state.available.map((c) => {

@@ -13,7 +13,7 @@ interface Props {
   allowList?: string[] | null;
 }
 
-const STORAGE_KEY = "pyspider.palette.collapsed";
+const STORAGE_KEY = "spyder.palette.collapsed";
 
 // The visual order for categories. Anything not listed drops to the end.
 const CAT_ORDER = [

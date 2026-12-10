@@ -12,7 +12,7 @@ Two discovery locations, scanned every request:
 | Location | Purpose |
 |---|---|
 | `backend/tutorials/*.json` | Bundled with the app — reference / official lessons. |
-| `~/.pyspider/tutorials/*.json` | User-local — your custom lessons, survive upgrades. |
+| `~/.spyder/tutorials/*.json` | User-local — your custom lessons, survive upgrades. |
 
 The lesson `id` field must be unique across both directories. A duplicate is
 skipped and reported under `errors` in the `/api/tutorials` response.
@@ -142,7 +142,7 @@ lesson never breaks the working ones.
   in the Inspector.
 - **Palette items are hidden inside collapsed categories.** Always set
   `expandPaletteCategory` on palette targets.
-- **User-local tutorials** in `~/.pyspider/tutorials/` never get overwritten
+- **User-local tutorials** in `~/.spyder/tutorials/` never get overwritten
   when you update the app. Publish drafts there, promote to
   `backend/tutorials/` for wider distribution.
 
@@ -150,7 +150,7 @@ lesson never breaks the working ones.
 
 To share your tutorial:
 
-1. Test it locally under `~/.pyspider/tutorials/`.
+1. Test it locally under `~/.spyder/tutorials/`.
 2. When happy, move (or copy) the JSON file into
    `backend/tutorials/` and commit it. No code changes needed — the loader
    scans the directory at each `/api/tutorials` request.
