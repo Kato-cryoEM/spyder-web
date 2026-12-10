@@ -1,5 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import type { NodeSpec } from "./types";
+import { useLang } from "./i18n/LangContext";
+import { pick } from "./i18n/pick";
 
 interface Props {
   specs: NodeSpec[];
@@ -33,6 +35,7 @@ const HIDDEN_NODE_IDS = new Set<string>([
 ]);
 
 export default function Palette({ specs, onDragStart, forceExpandCategory, allowList }: Props) {
+  const { lang } = useLang();
   // Apply the allow-list (if any) before the user's search query so the
   // visible count in the category headers reflects what the user can drag.
   // When no allow-list is active, drop plumbing-only nodes from the base
@@ -73,34 +76,41 @@ export default function Palette({ specs, onDragStart, forceExpandCategory, allow
     return q
       ? allowed.filter(
           (s) =>
-            s.label.toLowerCase().includes(q) ||
+            pick(s.label, lang).toLowerCase().includes(q) ||
             s.id.toLowerCase().includes(q) ||
-            s.doc.toLowerCase().includes(q),
+            pick(s.doc, lang).toLowerCase().includes(q),
         )
       : allowed;
-  }, [allowed, query]);
+  }, [allowed, query, lang]);
 
+  // Group by the English category (stable key) so switching UI language
+  // never reshuffles the palette. We render the localized label from a
+  // side map.
   const byCategory = useMemo(() => {
     const m = new Map<string, NodeSpec[]>();
+    const label = new Map<string, string>();
     for (const s of filtered) {
-      const arr = m.get(s.category) ?? [];
+      const key = pick(s.category, "en") || "Uncategorised";
+      const arr = m.get(key) ?? [];
       arr.push(s);
-      m.set(s.category, arr);
+      m.set(key, arr);
+      label.set(key, pick(s.category, lang) || key);
     }
-    return [...m.entries()].sort((a, b) => {
+    const ordered = [...m.entries()].sort((a, b) => {
       const ai = CAT_ORDER.indexOf(a[0]);
       const bi = CAT_ORDER.indexOf(b[0]);
       return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
     });
-  }, [filtered]);
+    return ordered.map(([key, items]) => ({ key, items, label: label.get(key) ?? key }));
+  }, [filtered, lang]);
 
   const toggle = (cat: string) =>
     setCollapsed((s) => ({ ...s, [cat]: !s[cat] }));
 
-  const allCollapsed = byCategory.every(([c]) => collapsed[c]);
+  const allCollapsed = byCategory.every((g) => collapsed[g.key]);
   const expandAll = () => setCollapsed({});
   const collapseAll = () =>
-    setCollapsed(Object.fromEntries(byCategory.map(([c]) => [c, true])));
+    setCollapsed(Object.fromEntries(byCategory.map((g) => [g.key, true])));
 
   return (
     <div className="palette">
@@ -119,13 +129,13 @@ export default function Palette({ specs, onDragStart, forceExpandCategory, allow
           {allCollapsed ? "＋" : "−"}
         </button>
       </div>
-      {byCategory.map(([cat, items]) => {
+      {byCategory.map(({ key: cat, items, label: catLabel }) => {
         const isCollapsed = !!collapsed[cat] && !query;
         return (
           <div key={cat} className="pal-cat">
             <div className="pal-header" onClick={() => toggle(cat)}>
               <span className="pal-caret">{isCollapsed ? "▸" : "▾"}</span>
-              <span className="pal-catname">{cat}</span>
+              <span className="pal-catname">{catLabel}</span>
               <span className="pal-count">{items.length}</span>
             </div>
             {!isCollapsed &&
@@ -136,16 +146,16 @@ export default function Palette({ specs, onDragStart, forceExpandCategory, allow
                   data-tutor-id={`palette:${s.id}`}
                   draggable
                   onDragStart={(e) => onDragStart(e, s.id)}
-                  title={s.doc}
+                  title={pick(s.doc, lang)}
                 >
-                  {s.label}
+                  {pick(s.label, lang)}
                 </div>
               ))}
           </div>
         );
       })}
       {byCategory.length === 0 && (
-        <div className="pal-empty">No matches</div>
+        <div className="pal-empty">{lang === "ja" ? "一致なし" : "No matches"}</div>
       )}
     </div>
   );

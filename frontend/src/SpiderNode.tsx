@@ -1,6 +1,8 @@
 import { Fragment, useCallback, useEffect } from "react";
 import { Handle, Position, NodeProps, useUpdateNodeInternals } from "reactflow";
 import type { NodeSpec, NodeResult, Param, SaveConfig } from "./types";
+import { useLang } from "./i18n/LangContext";
+import { pick } from "./i18n/pick";
 
 export type NodeRunStatus = "idle" | "running" | "success" | "error";
 
@@ -40,6 +42,7 @@ const BOTTOM_PAD = 6;
 export default function SpiderNode({ id, data, selected }: NodeProps<SpiderNodeData>) {
   const { spec, params, result, wiredParams } = data;
   const wired = wiredParams ?? new Set<string>();
+  const { lang } = useLang();
 
   // React Flow caches node dimensions until it sees a resize. When a preview
   // image loads AFTER first render, the node's DOM grows but React Flow's
@@ -138,9 +141,9 @@ export default function SpiderNode({ id, data, selected }: NodeProps<SpiderNodeD
     <div className={cls.join(" ")} data-tutor-id={`node:${spec.id}`}
          style={{ minWidth: `${dynamicMinWidth}px` }}>
       <div className="header">
-        <div className="category">{spec.category}</div>
+        <div className="category">{pick(spec.category, lang)}</div>
         <div className="title">
-          {spec.label}
+          {pick(spec.label, lang)}
           {(spec.id === "data.challenge_input"
             || spec.id === "data.challenge_input_volume")
             && typeof params?.name === "string" && params.name && (

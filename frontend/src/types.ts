@@ -36,12 +36,12 @@ export interface Param {
 
 export interface NodeSpec {
   id: string;
-  label: string;
-  category: string;
+  label: import("./i18n/types").LocalizedString;
+  category: import("./i18n/types").LocalizedString;
   inputs: Port[];
   outputs: Port[];
   params: Param[];
-  doc: string;
+  doc: import("./i18n/types").LocalizedString;
 }
 
 export interface StackFrame {

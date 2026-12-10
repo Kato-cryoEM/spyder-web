@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { Edge, Node } from "reactflow";
 import type { SpiderNodeData } from "./SpiderNode";
 import type { OutputPreview, EdgeInfo } from "./types";
+import { useLang } from "./i18n/LangContext";
+import { pick } from "./i18n/pick";
 import Volume3D from "./Volume3D";
 import LinePlot from "./LinePlot";
 import FilterRing from "./FilterRing";
@@ -117,6 +119,7 @@ function ParamInput({ param: p, value, isWired, onChange }: ParamInputProps) {
 export default function Inspector({
   node, edge, onParamChange, onDeleteEdge, wiredParams,
 }: Props) {
+  const { lang } = useLang();
   const [docOpen, setDocOpen] = useState(true);
 
   if (edge) {
@@ -193,8 +196,8 @@ export default function Inspector({
   return (
     <div className="inspector">
       <div className="ins-header">
-        <div className="ins-cat">{spec.category}</div>
-        <div className="ins-title">{spec.label}</div>
+        <div className="ins-cat">{pick(spec.category, lang)}</div>
+        <div className="ins-title">{pick(spec.label, lang)}</div>
         <div className="ins-ports">{portsSummary}</div>
       </div>
 
@@ -213,17 +216,19 @@ export default function Inspector({
           <div
             className="doc-heading"
             onClick={() => setDocOpen((s) => !s)}
-            title="Click to toggle"
+            title={lang === "ja" ? "クリックで開閉" : "Click to toggle"}
           >
             <span className="doc-caret">{docOpen ? "▾" : "▸"}</span>
-            <span>About this node</span>
+            <span>{lang === "ja" ? "このノードについて" : "About this node"}</span>
           </div>
-          {docOpen && <div className="doc">{spec.doc}</div>}
+          {docOpen && <div className="doc">{pick(spec.doc, lang)}</div>}
         </div>
       )}
 
       {spec.params.length > 0 && (
-        <div className="ins-section-title">Parameters</div>
+        <div className="ins-section-title">
+          {lang === "ja" ? "パラメータ" : "Parameters"}
+        </div>
       )}
 
       {spec.params.map((p) => {

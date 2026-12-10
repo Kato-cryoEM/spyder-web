@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 import type { ChallengeState } from "./useChallenge";
+import { useLang } from "../i18n/LangContext";
+import { pick } from "../i18n/pick";
 import "./challenge.css";
 
 interface Props {
@@ -26,6 +28,7 @@ export default function ChallengePanel({
   state, pickerOpen, onClosePicker, onPickChallenge,
   onSubmit, onEnd, selectedNodeId, selectedNodeLabel,
 }: Props) {
+  const { lang } = useLang();
   const [showHint, setShowHint] = useState(false);
 
   // Fixture generation can take a few seconds (3D volume projection,
@@ -39,9 +42,12 @@ export default function ChallengePanel({
         <div className="challenge-loading-backdrop">
           <div className="challenge-loading-card">
             <div className="challenge-loading-spinner" />
-            <div className="challenge-loading-text">Preparing the puzzle…</div>
+            <div className="challenge-loading-text">
+              {lang === "ja" ? "問題を準備中…" : "Preparing the puzzle…"}
+            </div>
             <div className="challenge-loading-sub">
-              Building fixtures (stack + ground truth)
+              {lang === "ja" ? "フィクスチャを生成中 (スタック + 正解)"
+                             : "Building fixtures (stack + ground truth)"}
             </div>
           </div>
         </div>
@@ -49,19 +55,26 @@ export default function ChallengePanel({
       {pickerOpen && (
         <div className="challenge-picker-backdrop" onClick={onClosePicker}>
           <div className="challenge-picker" onClick={(e) => e.stopPropagation()}>
-            <div className="challenge-picker-title">🎯 Choose a challenge</div>
+            <div className="challenge-picker-title">
+              🎯 {lang === "ja" ? "チャレンジを選択" : "Choose a challenge"}
+            </div>
             {!state.loaded && (
-              <div style={{ color: "var(--muted)", fontSize: 12 }}>Loading…</div>
+              <div style={{ color: "var(--muted)", fontSize: 12 }}>
+                {lang === "ja" ? "読み込み中…" : "Loading…"}
+              </div>
             )}
             {state.loaded && state.available.length === 0 && (
               <div style={{ color: "var(--muted)", fontSize: 12 }}>
-                No challenges found. Add JSON files under
-                <code>&nbsp;backend/challenges/</code> or
-                <code>&nbsp;~/.spyder/challenges/</code>.
+                {lang === "ja" ? "チャレンジが見つかりません。"
+                               : "No challenges found. Add JSON files under"}
+                <code>&nbsp;backend/challenges/</code>{lang === "ja" ? " または" : " or"}
+                <code>&nbsp;~/.spyder/challenges/</code>{lang === "ja" ? " に JSON を配置してください。" : "."}
               </div>
             )}
             {state.available.map((c) => {
               const isCleared = state.cleared.has(c.id);
+              const summaryTxt = pick(c.summary, lang);
+              const promptTxt = pick(c.prompt, lang);
               return (
                 <button key={c.id}
                         className={"challenge-picker-item"
@@ -70,19 +83,19 @@ export default function ChallengePanel({
                   <div className="challenge-picker-item-title">
                     {isCleared && (
                       <span className="challenge-cleared-badge">
-                        ✅ Cleared
+                        ✅ {lang === "ja" ? "クリア済" : "Cleared"}
                       </span>
                     )}
-                    {c.title}
+                    {pick(c.title, lang)}
                   </div>
                   <div className="challenge-picker-item-summary">
-                    {c.summary ?? c.prompt.split("\n")[0]}
+                    {summaryTxt || promptTxt.split("\n")[0]}
                   </div>
                 </button>
               );
             })}
             <button className="challenge-picker-close" onClick={onClosePicker}>
-              Cancel
+              {lang === "ja" ? "キャンセル" : "Cancel"}
             </button>
           </div>
         </div>
@@ -90,9 +103,9 @@ export default function ChallengePanel({
 
       {state.session && (
         <div className="challenge-panel">
-          <h2>🎯 {state.session.title}</h2>
+          <h2>🎯 {pick(state.session.title, lang)}</h2>
 
-          <div className="challenge-prompt">{state.session.prompt}</div>
+          <div className="challenge-prompt">{pick(state.session.prompt, lang)}</div>
 
           <div className="challenge-fixtures">
             {state.session.fixtures.map((f) => (
@@ -117,7 +130,7 @@ export default function ChallengePanel({
           </div>
 
           <div className="challenge-allowed-nodes">
-            Available nodes:{" "}
+            {lang === "ja" ? "利用可能ノード:" : "Available nodes:"}{" "}
             {state.session.allowed_nodes.map((id) => (
               <code key={id}>{id}</code>
             ))}
@@ -129,35 +142,47 @@ export default function ChallengePanel({
               disabled={state.busy || !selectedNodeId}
               onClick={onSubmit}
               title={selectedNodeId
-                ? `Judge "${selectedNodeLabel ?? selectedNodeId}"`
-                : "Select the node whose output should be judged"}
+                ? (lang === "ja"
+                    ? `"${selectedNodeLabel ?? selectedNodeId}" を判定`
+                    : `Judge "${selectedNodeLabel ?? selectedNodeId}"`)
+                : (lang === "ja"
+                    ? "判定するノードを選択してください"
+                    : "Select the node whose output should be judged")}
             >
-              {state.busy ? "Judging…" : "Submit"}
+              {state.busy
+                ? (lang === "ja" ? "判定中…" : "Judging…")
+                : (lang === "ja" ? "送信" : "Submit")}
             </button>
             <button onClick={() => setShowHint((v) => !v)}>
-              {showHint ? "Hint ▴" : "Hint ▾"}
+              {showHint
+                ? (lang === "ja" ? "ヒント ▴" : "Hint ▴")
+                : (lang === "ja" ? "ヒント ▾" : "Hint ▾")}
             </button>
-            <button onClick={onEnd}>End</button>
+            <button onClick={onEnd}>{lang === "ja" ? "終了" : "End"}</button>
           </div>
 
           {!selectedNodeId && (
             <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 6 }}>
-              Select the node to be judged, then press Submit.
+              {lang === "ja"
+                ? "判定するノードを選択してから送信してください。"
+                : "Select the node to be judged, then press Submit."}
             </div>
           )}
 
           {showHint && state.session.hint && (
-            <div className="challenge-hint">{state.session.hint}</div>
+            <div className="challenge-hint">{pick(state.session.hint, lang)}</div>
           )}
 
           {state.result && (
             <div className={`challenge-result ${state.result.pass ? "pass" : "fail"}`}>
-              {state.result.pass ? "✓ Passed" : "✗ Not yet"}
+              {state.result.pass
+                ? (lang === "ja" ? "✓ クリア" : "✓ Passed")
+                : (lang === "ja" ? "✗ まだです" : "✗ Not yet")}
               {state.result.score != null && (
                 <div className="challenge-result-score">
-                  {state.result.metric ?? "score"} = {state.result.score.toFixed(4)}
+                  {state.result.metric ?? (lang === "ja" ? "スコア" : "score")} = {state.result.score.toFixed(4)}
                   {state.result.threshold != null && (
-                    <> &nbsp;(pass threshold: {state.result.threshold.toFixed(2)})</>
+                    <> &nbsp;({lang === "ja" ? "合格閾値" : "pass threshold"}: {state.result.threshold.toFixed(2)})</>
                   )}
                 </div>
               )}
@@ -170,7 +195,7 @@ export default function ChallengePanel({
           )}
 
           {state.error && (
-            <div className="challenge-error">Error: {state.error}</div>
+            <div className="challenge-error">{lang === "ja" ? "エラー:" : "Error:"} {state.error}</div>
           )}
         </div>
       )}

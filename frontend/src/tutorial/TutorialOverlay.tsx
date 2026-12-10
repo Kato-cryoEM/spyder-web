@@ -16,6 +16,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Edge, Node } from "reactflow";
 import type { SpiderNodeData } from "../SpiderNode";
 import type { TutorialState } from "./useTutorial";
+import { useLang } from "../i18n/LangContext";
+import { pick } from "../i18n/pick";
 
 interface Props {
   state: TutorialState;
@@ -53,6 +55,7 @@ function measure(tutorId: string | undefined,
 }
 
 export default function TutorialOverlay({ state, nodes, edges }: Props) {
+  const { lang } = useLang();
   const [rect, setRect] = useState<TargetRect | null>(null);
   // Actual rendered card height — measured after mount so the positioning
   // logic below never assumes a wrong CARD_H (previously hard-coded to 200,
@@ -323,38 +326,38 @@ export default function TutorialOverlay({ state, nodes, edges }: Props) {
            className={"tutor-card" + (isFinal ? " tutor-card-final" : "")}
            style={{ left: cardX, top: cardY }}>
         <div className="tutor-progress">
-          {lesson?.title} · step {stepIndex + 1} / {total}
+          {pick(lesson?.title, lang)} · {lang === "ja" ? "ステップ" : "step"} {stepIndex + 1} / {total}
         </div>
-        <div className="tutor-title">{step.title}</div>
+        <div className="tutor-title">{pick(step.title, lang)}</div>
         <div className="tutor-body">
-          {step.body.split("\n\n").map((p, i) => <p key={i}>{p}</p>)}
+          {pick(step.body, lang).split("\n\n").map((p, i) => <p key={i}>{p}</p>)}
         </div>
         <div className="tutor-buttons">
           {isFinal ? (
             // Final celebratory step: single centered "Got it!" button, no
             // End / Skip clutter — the lesson is complete.
             <button className="tutor-btn got-it" onClick={state.close}>
-              🎉  Got it!
+              {lang === "ja" ? "🎉  完了!" : "🎉  Got it!"}
             </button>
           ) : (
             <>
               <button className="tutor-btn skip" onClick={state.close}>
-                End tutorial
+                {lang === "ja" ? "終了" : "End tutorial"}
               </button>
               {isInfo && (
                 <button className="tutor-btn next" onClick={state.next}>
-                  Next →
+                  {lang === "ja" ? "次へ →" : "Next →"}
                 </button>
               )}
               {!isInfo && !isWire && (
                 <button className="tutor-btn skip-step" onClick={state.skip}
-                        title="Skip this step">
-                  Skip step
+                        title={lang === "ja" ? "このステップをスキップ" : "Skip this step"}>
+                  {lang === "ja" ? "スキップ" : "Skip step"}
                 </button>
               )}
               {isWire && (
                 <span className="tutor-wait">
-                  waiting for the wire…
+                  {lang === "ja" ? "ワイヤー接続待ち…" : "waiting for the wire…"}
                 </span>
               )}
             </>

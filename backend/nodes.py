@@ -5146,5 +5146,40 @@ def _load_plugins_into_catalog() -> None:
 _load_plugins_into_catalog()
 
 
+# Node translations keyed by language → node id → {label, category, doc}.
+# Loaded once at import time; a malformed or missing file silently yields
+# an empty mapping, so the English catalog always works even when ja is
+# broken.
+from .i18n import load_translations as _load_i18n, localize as _localize
+
+_NODE_TRANSLATIONS = _load_i18n("nodes")
+
+
+def _localize_catalog_entry(pub: dict) -> dict:
+    """Merge per-node translations into a catalog entry.
+
+    Translatable fields (``label``, ``category``, ``doc``) become
+    ``{"en": ..., "ja": ...}`` dicts when any non-English translation
+    exists; otherwise they stay as plain strings. ``param.name`` and
+    ``param.choices`` are intentionally left untouched — a cryo-EM user
+    referring to our docs would get lost if ``last_ring`` got translated.
+    """
+    node_id = pub.get("id")
+    if not node_id:
+        return pub
+    overrides_by_field: dict[str, dict[str, str]] = {}
+    for lang, by_id in _NODE_TRANSLATIONS.items():
+        entry = by_id.get(node_id)
+        if not isinstance(entry, dict):
+            continue
+        for field in ("label", "category", "doc"):
+            val = entry.get(field)
+            if isinstance(val, str) and val:
+                overrides_by_field.setdefault(field, {})[lang] = val
+    for field, overrides in overrides_by_field.items():
+        pub[field] = _localize(pub[field], overrides)
+    return pub
+
+
 def public_catalog() -> list[dict]:
-    return [s.to_public() for s in CATALOG.values()]
+    return [_localize_catalog_entry(s.to_public()) for s in CATALOG.values()]

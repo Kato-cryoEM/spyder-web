@@ -1,0 +1,117 @@
+{
+  "_comment": "Japanese translations for node catalog entries. Keys are node IDs (NodeSpec.id). Each value may provide any subset of {label, category, doc}. Missing entries fall back to the English original — safe to add partial translations. See backend/nodes.py::_localize_catalog_entry for merge logic.",
+
+  "geom.rotate": {
+    "label": "回転",
+    "category": "幾何",
+    "doc": "画像を中心まわりに `angle_deg` 度 (正=反時計回り) 回転します。`interpolation` でスプライン種別を選択します (既定は cubic)。境界外の画素は `cval` で埋めます。"
+  },
+  "geom.shift": {
+    "label": "平行移動",
+    "category": "幾何",
+    "doc": "画像を (dx, dy) 画素だけ平行移動します。サブピクセル精度のスプライン補間で実装されており、繰り返しシフトしても `shift(shift(x, a), -a) ≈ x` が成立します。"
+  },
+  "geom.rotate3d": {
+    "label": "ボリュームを回転 (オイラー)",
+    "category": "幾何",
+    "doc": "3次元ボリュームを3つのオイラー角 (phi, theta, psi, 度) で幾何中心まわりに回転します。`convention` ドロップダウンで回転順序を選択します — 既定は **zyz (intrinsic)** で、SPIDER/RELION/cryoSPARC/XMIPP/FREALIGN/EMAN2/Scipion などモダンな cryo-EM ソフトウェアで使用される規約です。"
+  },
+  "geom.po": {
+    "label": "極座標変換",
+    "category": "幾何",
+    "doc": "直交座標画像を極座標 (ρ, θ) 画像に変換します。回転は θ 方向の平行移動になるため、相互相関による角度アラインメントの前処理として使います。"
+  },
+  "geom.flip": {
+    "label": "反転",
+    "category": "幾何",
+    "doc": "指定軸で画像/ボリュームを反転します (ミラー)。手性の反転確認や、投影対称性チェックに。"
+  },
+
+  "data.clock": {
+    "label": "テスト · 時計盤",
+    "category": "データ",
+    "doc": "合成テスト用の時計盤画像を生成します。12 本の時刻目盛りと中心点を含み、回転や平行移動の確認に最適です。`size` でピクセル数を指定します。"
+  },
+  "data.mo": {
+    "label": "テスト · MO 対象物",
+    "category": "データ",
+    "doc": "SPIDER の MO (make object) 対応の合成オブジェクトを生成します。デモ・テスト用途。"
+  },
+
+  "align.ap": {
+    "label": "アラインメント (AP)",
+    "category": "アラインメント",
+    "doc": "SPIDER の AP SH / AP SR 相当の総合的な粒子アラインメントです。参照画像との最適回転角・シフトを探索し、ベストマッチ情報 (`best_angle_deg`, `best_shift`) を返します。多参照/単参照/回転のみ/クラス割り当てなど複数モードをサポート。"
+  },
+  "align.cc": {
+    "label": "相互相関",
+    "category": "アラインメント",
+    "doc": "2 画像の相互相関マップ (CC) を計算します。FFT ベースで、`align.peaks` でピーク位置を読むとシフト量が得られます。"
+  },
+  "align.peaks": {
+    "label": "ピーク検出",
+    "category": "アラインメント",
+    "doc": "相互相関マップから最大ピーク座標 (dx, dy) とその値を抽出します。サブピクセル精度は放物線補間で算出。"
+  },
+  "align.polar_angle": {
+    "label": "極座標角度推定",
+    "category": "アラインメント",
+    "doc": "極座標 CC マップのピーク位置から回転角を復元します。`geom.po` → `align.cc` → `align.peaks` のパイプラインの最後に使います。"
+  },
+
+  "filter.lp": {
+    "label": "ローパスフィルタ",
+    "category": "フィルタ",
+    "doc": "周波数空間で `fc` 以下を通すローパスフィルタ。SPIDER の FQ / FQ NP IOPT 1–6 に対応し、`mode` で tophat / gauss / butterworth / cosine 等を切り替えます。"
+  },
+  "filter.hp": {
+    "label": "ハイパスフィルタ",
+    "category": "フィルタ",
+    "doc": "`fc` 以上を通すハイパスフィルタ。低周波の背景変動を取り除くのに有効です。"
+  },
+
+  "recon.bp3f": {
+    "label": "3D 逆投影 (フーリエ)",
+    "category": "再構成",
+    "doc": "フーリエ空間での 3 次元逆投影 (BP 3F) で、投影スタックとオイラー角から密度マップを再構成します。ランプフィルタ (`ramp_filter=True`) 付きが既定です。"
+  },
+
+  "ctf.tf": {
+    "label": "CTF 評価",
+    "category": "CTF",
+    "doc": "指定のデフォーカス・球面収差・加速電圧・振幅寄与率から Contrast Transfer Function (CTF) を計算します。数式は `src/tfd.f` / `src/trafc.f` の仕様に準拠しています (コードは独自 numpy 実装)。"
+  },
+
+  "io.load": {
+    "label": "ファイル読み込み",
+    "category": "I/O",
+    "doc": "MRC / SPIDER / TIFF 等のファイルを読み込みます。拡張子でフォーマットを自動判別します。プラグイン API `register_reader` で新しい形式を追加できます。"
+  },
+  "io.save": {
+    "label": "ファイル保存",
+    "category": "I/O",
+    "doc": "配列をファイルに保存します。`format` でデフォルト以外の形式を指定可能。"
+  },
+
+  "stack.extract": {
+    "label": "スタック抽出",
+    "category": "スタック",
+    "doc": "スタックから指定インデックスの画像を取り出します。"
+  },
+  "stack.average": {
+    "label": "スタック平均",
+    "category": "スタック",
+    "doc": "スタック内の画像を平均化して1枚の画像にします。クラス平均の最終ステップとして。"
+  },
+
+  "flow.do": {
+    "label": "DO ループ",
+    "category": "制御",
+    "doc": "SPIDER の DO に相当する反復構造。コンテナ内のサブグラフを `i = start, start+step, ..., ≤ end` で繰り返し実行します。`flow.state` と組み合わせて反復間の状態を保持できます。"
+  },
+  "flow.state": {
+    "label": "状態保持",
+    "category": "制御",
+    "doc": "DO ループ内で前回のイテレーション結果を次イテレーションに引き渡すためのフィードバックノード。反復アラインメント・SGD 的再構成の実装に使用。"
+  }
+}

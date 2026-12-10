@@ -1,5 +1,7 @@
 import { Handle, NodeProps, NodeResizer, Position } from "reactflow";
 import type { SpiderNodeData } from "./SpiderNode";
+import { useLang } from "./i18n/LangContext";
+import { pick } from "./i18n/pick";
 
 /**
  * Container node for the `flow.do` control-flow primitive.
@@ -15,6 +17,7 @@ import type { SpiderNodeData } from "./SpiderNode";
  */
 export default function DoNode({ data, selected }: NodeProps<SpiderNodeData>) {
   const { spec, params } = data;
+  const { lang } = useLang();
   const start = Number(params.start ?? 1);
   const end = Number(params.end ?? 10);
   const step = Number(params.step ?? 1);
@@ -44,7 +47,7 @@ export default function DoNode({ data, selected }: NodeProps<SpiderNodeData>) {
 
       <div className="do-header">
         <div className="do-title">
-          {spec.label}
+          {pick(spec.label, lang)}
           {liveIter && status === "running" && (
             <span className="do-iter-badge">
               iter {liveIter.now} / {liveIter.total}

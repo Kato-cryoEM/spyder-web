@@ -1,75 +1,144 @@
 {
   "id": "basic_rotate",
-  "title": "Basic 1 · Rotate an image",
-  "summary": "Wire a Rotate node after the Clock test image, set angle_deg, and run. The basic drag → wire → param → Run cycle in one lesson.",
-  "category": "Basic",
+  "title": {
+    "en": "Basic 1 · Rotate an image",
+    "ja": "基礎1 · 画像を回転する"
+  },
+  "summary": {
+    "en": "Wire a Rotate node after the Clock test image, set angle_deg, and run. The basic drag → wire → param → Run cycle in one lesson.",
+    "ja": "Clock のテスト画像に Rotate ノードをつなぎ、angle_deg を設定して実行する。ドラッグ → 配線 → パラメータ → Run の基本サイクルを1レッスンで学ぶ。"
+  },
+  "category": {
+    "en": "Basic",
+    "ja": "基礎"
+  },
   "steps": [
     {
       "id": "intro",
-      "title": "Try rotation",
-      "body": "This first tutorial walks through the core spyder_web cycle — **drop a data node → drop an operation node → wire them → set a param → Run** — with the **Rotate** operation on a clock-face test image.",
+      "title": {
+        "en": "Try rotation",
+        "ja": "回転を試す"
+      },
+      "body": {
+        "en": "This first tutorial walks through the core spyder_web cycle — **drop a data node → drop an operation node → wire them → set a param → Run** — with the **Rotate** operation on a clock-face test image.",
+        "ja": "最初のチュートリアルでは spyder_web の基本サイクル — **データノードを配置 → 操作ノードを配置 → 配線 → パラメータ設定 → Run** — を、時計盤テスト画像に対する **Rotate (回転)** 操作で体験します。"
+      },
       "action": { "kind": "info" }
     },
     {
       "id": "drop-image",
-      "title": "Drop the data node",
-      "body": "From Palette (Data), drag **Test · Clock face** onto the canvas. A clock-face image is easy to visually track under rotation — you can see at a glance where each hour tick moved.",
+      "title": {
+        "en": "Drop the data node",
+        "ja": "データノードを配置"
+      },
+      "body": {
+        "en": "From Palette (Data), drag **Test · Clock face** onto the canvas. A clock-face image is easy to visually track under rotation — you can see at a glance where each hour tick moved.",
+        "ja": "パレットの Data から **Test · Clock face** をキャンバスへドラッグしてください。時計盤画像は回転後の変化を目で追いやすく、各時刻目盛りの移動が一目で分かります。"
+      },
       "target": { "tutorId": "palette:data.clock", "cardSide": "right", "expandPaletteCategory": "Data" },
       "action": { "kind": "add_node", "nodeType": "data.clock" }
     },
     {
       "id": "_run_after_add_1",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph to execute the pipeline so far. You can inspect the image the `data.clock` node emits before moving on.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph to execute the pipeline so far. You can inspect the image the `data.clock` node emits before moving on.",
+        "ja": "▶ Run graph を押して現時点までのパイプラインを実行します。次に進む前に、`data.clock` ノードが出力する画像を確認できます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "data.clock" }
     },
     {
       "id": "drop-rotate",
-      "title": "Drop the Rotate node",
-      "body": "From Geometry, drag **Rotate** onto the canvas. Placing it next to the Clock keeps the wire tidy.",
+      "title": {
+        "en": "Drop the Rotate node",
+        "ja": "Rotate ノードを配置"
+      },
+      "body": {
+        "en": "From Geometry, drag **Rotate** onto the canvas. Placing it next to the Clock keeps the wire tidy.",
+        "ja": "Geometry から **Rotate** をキャンバスへドラッグします。Clock の隣に置くと配線が整います。"
+      },
       "target": { "tutorId": "palette:geom.rotate", "cardSide": "right", "expandPaletteCategory": "Geometry" },
       "action": { "kind": "add_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "wire",
-      "title": "Wire Clock → Rotate",
-      "body": "Drag from Clock's `image` output (right edge) to Rotate's `image` input (left edge). The wire lights up once the connection is valid.",
+      "title": {
+        "en": "Wire Clock → Rotate",
+        "ja": "Clock → Rotate を配線"
+      },
+      "body": {
+        "en": "Drag from Clock's `image` output (right edge) to Rotate's `image` input (left edge). The wire lights up once the connection is valid.",
+        "ja": "Clock の `image` 出力 (右端) から Rotate の `image` 入力 (左端) までドラッグします。接続が有効になるとワイヤーが点灯します。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "wire_check", "srcNodeType": "data.clock", "srcPort": "image", "dstNodeType": "geom.rotate", "dstPort": "image" }
     },
     {
       "id": "_run_after_wire_2",
-      "title": "Run the graph to check",
-      "body": "Press ▶ Run graph again. With `angle_deg` still at its default 0, Rotate is an identity pass-through, so the output matches the Clock input — a baseline to compare against after you set an angle.",
+      "title": {
+        "en": "Run the graph to check",
+        "ja": "グラフを実行して確認"
+      },
+      "body": {
+        "en": "Press ▶ Run graph again. With `angle_deg` still at its default 0, Rotate is an identity pass-through, so the output matches the Clock input — a baseline to compare against after you set an angle.",
+        "ja": "もう一度 ▶ Run graph を押します。`angle_deg` がデフォルトの 0 のままだと、Rotate は恒等変換となり出力は Clock の入力と同じです。角度を設定した後と比較する基準になります。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "select",
-      "title": "Click Rotate",
-      "body": "Click the Rotate node. The right Inspector reveals `angle_deg`, `cval`, and `interpolation`. `angle_deg` is the rotation in degrees (positive = counter-clockwise); `interpolation` picks the spline kind (default cubic).",
+      "title": {
+        "en": "Click Rotate",
+        "ja": "Rotate をクリック"
+      },
+      "body": {
+        "en": "Click the Rotate node. The right Inspector reveals `angle_deg`, `cval`, and `interpolation`. `angle_deg` is the rotation in degrees (positive = counter-clockwise); `interpolation` picks the spline kind (default cubic).",
+        "ja": "Rotate ノードをクリックします。右の Inspector に `angle_deg`、`cval`、`interpolation` が表示されます。`angle_deg` は回転角度 (度、正=反時計回り)、`interpolation` はスプライン種別の選択 (既定は cubic)。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "select_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "set-angle",
-      "title": "Set angle_deg to 45",
-      "body": "Enter **45** in `angle_deg`. The clock face will rotate 45° counter-clockwise.",
+      "title": {
+        "en": "Set angle_deg to 45",
+        "ja": "angle_deg を 45 に設定"
+      },
+      "body": {
+        "en": "Enter **45** in `angle_deg`. The clock face will rotate 45° counter-clockwise.",
+        "ja": "`angle_deg` に **45** を入力してください。時計盤が反時計回りに 45° 回転します。"
+      },
       "target": { "tutorId": "param:angle_deg", "cardSide": "left" },
       "action": { "kind": "set_param", "nodeName": "angle_deg", "value": 45 }
     },
     {
       "id": "run",
-      "title": "Run the graph",
-      "body": "Press ▶ Run graph. Clock → Rotate flows and the rotated clock appears on the Rotate node's preview.",
+      "title": {
+        "en": "Run the graph",
+        "ja": "グラフを実行"
+      },
+      "body": {
+        "en": "Press ▶ Run graph. Clock → Rotate flows and the rotated clock appears on the Rotate node's preview.",
+        "ja": "▶ Run graph を押します。Clock → Rotate が流れ、Rotate ノードのプレビューに回転後の時計盤が表示されます。"
+      },
       "target": { "tutorId": "run-button", "cardSide": "bottom" },
       "action": { "kind": "run_node", "nodeType": "geom.rotate" }
     },
     {
       "id": "done",
-      "title": "🎉 Done",
-      "body": "You now have the core workflow: drag from Palette → wire → set a param → Run. Changing `angle_deg` re-runs immediately. The next tutorial, **Basic 2 · Shift an image**, applies the same cycle to translation with the Shift node.",
+      "title": {
+        "en": "🎉 Done",
+        "ja": "🎉 完了"
+      },
+      "body": {
+        "en": "You now have the core workflow: drag from Palette → wire → set a param → Run. Changing `angle_deg` re-runs immediately. The next tutorial, **Basic 2 · Shift an image**, applies the same cycle to translation with the Shift node.",
+        "ja": "これで基本ワークフローが身につきました: パレットからドラッグ → 配線 → パラメータ設定 → Run。`angle_deg` を変えるとすぐ再実行されます。次のチュートリアル **基礎2 · 画像を平行移動** では、同じサイクルを Shift ノードで平行移動に適用します。"
+      },
       "target": { "tutorId": "node:geom.rotate", "cardSide": "auto" },
       "action": { "kind": "info" }
     }

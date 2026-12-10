@@ -1,8 +1,17 @@
 {
   "id": "undo_rotation",
-  "title": "Undo the rotation",
-  "summary": "Basics of rotational alignment: estimate the angle via polar-coordinate cross-correlation or direct alignment, then counter-rotate.",
-  "prompt": "On the canvas: `reference` (original image) and `rotated` (the original turned by +23°). Rotate `rotated` back so it matches `reference`.\n\n**Goal:** select the node whose output matches `reference` with NCC ≥ 0.9 and submit.",
+  "title": {
+    "en": "Undo the rotation",
+    "ja": "回転を元に戻す"
+  },
+  "summary": {
+    "en": "Basics of rotational alignment: estimate the angle via polar-coordinate cross-correlation or direct alignment, then counter-rotate.",
+    "ja": "回転アラインメントの基礎: 極座標の相互相関または直接アラインメントで角度を推定し、逆方向に回転させる。"
+  },
+  "prompt": {
+    "en": "On the canvas: `reference` (original image) and `rotated` (the original turned by +23°). Rotate `rotated` back so it matches `reference`.\n\n**Goal:** select the node whose output matches `reference` with NCC ≥ 0.9 and submit.",
+    "ja": "キャンバス上: `reference` (元画像) と `rotated` (+23° 回転したもの) があります。`rotated` を回転して `reference` に一致させてください。\n\n**目的:** `reference` との NCC ≥ 0.9 となるノードを選択して送信してください。"
+  },
   "fixtures": [
     {
       "name": "reference",
@@ -31,6 +40,9 @@
   "compare_to": "reference",
   "metric": "ncc",
   "pass_score": 0.9,
-  "hint": "Shortest route: `align.ap(stack=rotated, references=reference)` reports `best_angle_deg`; drop a `geom.rotate` on `rotated` and set `angle_deg = -(best_angle_deg)`.\n\nTextbook route (polar coordinates): run `geom.po` on both `rotated` and `reference` → cross-correlate with `align.cc` → read (dx, dy) via `align.peaks` → feed the CC map and dx into `align.polar_angle` to recover the angle → `geom.rotate` with that angle negated.",
+  "hint": {
+    "en": "Shortest route: `align.ap(stack=rotated, references=reference)` reports `best_angle_deg`; drop a `geom.rotate` on `rotated` and set `angle_deg = -(best_angle_deg)`.\n\nTextbook route (polar coordinates): run `geom.po` on both `rotated` and `reference` → cross-correlate with `align.cc` → read (dx, dy) via `align.peaks` → feed the CC map and dx into `align.polar_angle` to recover the angle → `geom.rotate` with that angle negated.",
+    "ja": "最短経路: `align.ap(stack=rotated, references=reference)` が `best_angle_deg` を返します。`rotated` に `geom.rotate` を接続し、`angle_deg = -(best_angle_deg)` を設定してください。\n\n教科書的な経路 (極座標): `rotated` と `reference` の両方に `geom.po` を実行 → `align.cc` で相互相関 → `align.peaks` で (dx, dy) を取得 → CC マップと dx を `align.polar_angle` に渡して角度を復元 → その角度を符号反転して `geom.rotate` に渡します。"
+  },
   "order": 2
 }

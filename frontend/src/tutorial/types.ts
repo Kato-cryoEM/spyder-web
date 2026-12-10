@@ -1,3 +1,5 @@
+import type { LocalizedString } from "../i18n/types";
+
 /**
  * Tutorial data model.
  *
@@ -52,10 +54,10 @@ export interface Step {
   /** Stable id within a lesson (used for jump-to-step). */
   id: string;
   /** Bold title — one short line. */
-  title: string;
+  title: LocalizedString;
   /** Description body — a couple of sentences. Rendered as plain text with
    *  paragraph breaks on `\n\n`. */
-  body: string;
+  body: LocalizedString;
   /** Element to highlight; omit for global info steps. */
   target?: StepTarget;
   /** How the user advances this step. */
@@ -65,10 +67,10 @@ export interface Step {
 export interface Lesson {
   id: string;
   /** Palette-order title, e.g. "1 · Masking with a Gaussian". */
-  title: string;
+  title: LocalizedString;
   /** One-line summary shown in the lesson picker. */
-  summary: string;
+  summary: LocalizedString;
   /** Grouping in the picker — "Basic" / "Application" / ... — free-form. */
-  category?: string;
+  category?: LocalizedString;
   steps: Step[];
 }

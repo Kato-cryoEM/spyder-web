@@ -1,15 +1,17 @@
+import type { LocalizedString } from "../i18n/types";
+
 /** Public shape of a challenge spec as returned by GET /api/challenges.
  *  Server-side judging fields (compare_to / metric / pass_score) are stripped
  *  from this listing — they live only on the server. */
 export interface ChallengeSummary {
   id: string;
-  title: string;
-  summary?: string;
-  prompt: string;
+  title: LocalizedString;
+  summary?: LocalizedString;
+  prompt: LocalizedString;
   fixtures: { name: string; recipe: Record<string, unknown> }[];
   allowed_nodes: string[];
   answer_port?: string;
-  hint?: string;
+  hint?: LocalizedString;
   /** Sequence index (1-based). Challenges with lower order unlock first.
    *  Items without an order are placed at the end. */
   order?: number;
@@ -34,13 +36,13 @@ export interface FixtureMeta {
 export interface ChallengeSession {
   session_id: string;
   challenge_id: string;
-  title: string;
-  prompt: string;
+  title: LocalizedString;
+  prompt: LocalizedString;
   fixtures: FixtureMeta[];
   /** Deprecated — kept for one release while the UI migrates to `fixtures`. */
   fixture_names: string[];
   allowed_nodes: string[];
-  hint: string;
+  hint: LocalizedString;
 }
 
 /** Payload returned by POST /api/challenges/judge. */

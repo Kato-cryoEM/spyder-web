@@ -22,6 +22,8 @@ import { fetchNodes, fetchHealth, switchBackend, runGraphStream,
          fetchSettings, updateSettings } from "./api";
 import * as py from "./pyodideEngine";
 import type { NodeSpec, NodeResult, AppSettings, EdgeInfo, EdgeStatus } from "./types";
+import { useLang } from "./i18n/LangContext";
+import { pick } from "./i18n/pick";
 
 
 /**
@@ -197,6 +199,10 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
   // `challenge.session` to toggle challenge-only UI (e.g. hiding dangling
   // output handles on answer nodes).
   const challenge = useChallenge();
+
+  // Current UI language + setter. Threaded into components that render
+  // localized strings (tutorial / challenge / palette / inspector).
+  const { lang, setLang } = useLang();
 
   useEffect(() => { fetchHealth().then(setHealth); }, []);
   useEffect(() => { fetchSettings().then(setSettings).catch(() => {}); }, []);
@@ -800,7 +806,7 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
   return (
     <div className="app">
       <div className="topbar">
-        <strong style={{ marginRight: 12 }}>spyder</strong>
+        <strong style={{ marginRight: 12 }}>spyder-web</strong>
         <button
           className={running ? "run-btn running" : "run-btn"}
           data-tutor-id="run-button"
@@ -830,6 +836,13 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
         <button onClick={() => setShowChallenges(true)}
                 title="Start a palette-limited puzzle challenge">
           🎯 Challenge
+        </button>
+        <button
+          onClick={() => setLang(lang === "en" ? "ja" : "en")}
+          title={lang === "en" ? "日本語に切り替え" : "Switch to English"}
+          style={{ marginLeft: 8 }}
+        >
+          {lang === "en" ? "🌐 日本語" : "🌐 English"}
         </button>
         <span style={{ marginLeft: "auto", color: "var(--muted)", fontSize: 11 }}>
           {nodes.length} nodes · {edges.length} edges
@@ -934,19 +947,28 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
           <div className="tutor-picker" onClick={(e) => e.stopPropagation()}>
             {/* Group lessons by category in first-seen order. */}
             {(() => {
+              // Keep an id (language-stable) → display-label map so the
+              // same English category groups regardless of UI language.
               const groups = new Map<string, typeof tutorial.availableLessons>();
+              const catLabel = new Map<string, string>();
               for (const l of tutorial.availableLessons) {
-                const cat = l.category ?? "Uncategorised";
-                const g = groups.get(cat) ?? [];
+                const catId = pick(l.category, "en") || "Uncategorised";
+                const label = pick(l.category, lang) || catId;
+                const g = groups.get(catId) ?? [];
                 g.push(l);
-                groups.set(cat, g);
+                groups.set(catId, g);
+                catLabel.set(catId, label);
               }
               if (tutorial.availableLessons.length === 0) {
                 return (
                   <>
-                    <div className="tutor-picker-title">Choose a tutorial</div>
+                    <div className="tutor-picker-title">
+                      {lang === "ja" ? "チュートリアルを選択" : "Choose a tutorial"}
+                    </div>
                     <div style={{ color: "var(--muted)", fontSize: 12,
-                                    padding: "8px 0" }}>Loading tutorials…</div>
+                                    padding: "8px 0" }}>
+                      {lang === "ja" ? "読み込み中…" : "Loading tutorials…"}
+                    </div>
                   </>
                 );
               }
@@ -954,7 +976,7 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
                 ? groups.get(pickedCategory) ?? null
                 : null;
 
-              if (current) {
+              if (current && pickedCategory !== null) {
                 // Step 2 — lessons inside the chosen category.
                 return (
                   <>
@@ -962,7 +984,7 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
                       <button type="button" className="tutor-picker-back"
                               onClick={() => setPickedCategory(null)}
                               aria-label="back to categories">◀</button>
-                      {pickedCategory}
+                      {catLabel.get(pickedCategory) ?? pickedCategory}
                     </div>
                     <div className="tutor-picker-list">
                       {current.map((l) => (
@@ -972,8 +994,8 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
                                   setShowLessons(false);
                                   setPickedCategory(null);
                                 }}>
-                          <div className="tutor-picker-item-title">{l.title}</div>
-                          <div className="tutor-picker-item-summary">{l.summary}</div>
+                          <div className="tutor-picker-item-title">{pick(l.title, lang)}</div>
+                          <div className="tutor-picker-item-summary">{pick(l.summary, lang)}</div>
                         </button>
                       ))}
                     </div>
@@ -984,14 +1006,18 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
               // Step 1 — category buttons.
               return (
                 <>
-                  <div className="tutor-picker-title">Choose a tutorial</div>
+                  <div className="tutor-picker-title">
+                    {lang === "ja" ? "チュートリアルを選択" : "Choose a tutorial"}
+                  </div>
                   <div className="tutor-picker-cats">
-                    {[...groups.entries()].map(([cat, lessons]) => (
-                      <button key={cat} className="tutor-picker-cat"
-                              onClick={() => setPickedCategory(cat)}>
-                        <span className="tutor-picker-cat-name">{cat}</span>
+                    {[...groups.entries()].map(([catId, lessons]) => (
+                      <button key={catId} className="tutor-picker-cat"
+                              onClick={() => setPickedCategory(catId)}>
+                        <span className="tutor-picker-cat-name">
+                          {catLabel.get(catId) ?? catId}
+                        </span>
                         <span className="tutor-picker-cat-count">
-                          {lessons.length} lessons
+                          {lessons.length}{lang === "ja" ? " 件" : " lessons"}
                         </span>
                       </button>
                     ))}
@@ -1038,7 +1064,7 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
       <TutorialOverlay state={tutorial} nodes={nodesWithWireInfo} edges={edges} />
       {tutorial.completed && (
         <TutorialComplete
-          title={tutorial.completed.title}
+          title={pick(tutorial.completed.title, lang)}
           onClose={tutorial.clearCompleted}
         />
       )}
@@ -1051,7 +1077,7 @@ function Canvas({ specs }: { specs: NodeSpec[] }) {
         onSubmit={submitChallenge}
         onEnd={endChallenge}
         selectedNodeId={selectedId}
-        selectedNodeLabel={selected?.data.spec.label ?? null}
+        selectedNodeLabel={selected ? pick(selected.data.spec.label, lang) : null}
       />
 
     </div>

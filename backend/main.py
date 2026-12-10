@@ -116,9 +116,19 @@ def _load_tutorials() -> tuple[list[dict], list[dict]]:
                 continue
             # Minimum-schema sanity check so a typo in a user lesson doesn't
             # break the whole tutorial menu.
+            # `title` may now be a plain string (English only) OR an
+            # ``{en, ja, ...}`` dict (multi-language). The frontend's
+            # ``pick()`` helper handles both — the backend only guards
+            # against a completely missing / empty title here.
+            title_val = obj.get("title") if isinstance(obj, dict) else None
+            title_ok = (
+                (isinstance(title_val, str) and title_val)
+                or (isinstance(title_val, dict)
+                    and any(isinstance(v, str) and v for v in title_val.values()))
+            )
             if not (isinstance(obj, dict)
                     and isinstance(obj.get("id"), str)
-                    and isinstance(obj.get("title"), str)
+                    and title_ok
                     and isinstance(obj.get("steps"), list)):
                 errors.append({"file": str(f),
                                "error": "missing id / title / steps"})

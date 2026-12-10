@@ -52,7 +52,7 @@ export interface TutorialState {
   /** Set to the just-completed lesson's title for one render-cycle burst so
    *  the UI can show a "Congratulations!" popup. Cleared when the user
    *  dismisses it via `clearCompleted()`. */
-  completed: { title: string } | null;
+  completed: { title: import("../i18n/types").LocalizedString } | null;
   clearCompleted: () => void;
   start: (lessonId: string) => void;
   next: () => void;
@@ -78,7 +78,7 @@ export function useTutorial(
   const [lessonsVersion, setLessonsVersion] = useState(0);
   // One-shot celebration state: set the moment a lesson advances past its
   // last step, cleared by the UI once the Congratulations popup is closed.
-  const [completed, setCompleted] = useState<{ title: string } | null>(null);
+  const [completed, setCompleted] = useState<{ title: import("../i18n/types").LocalizedString } | null>(null);
 
   // Fetch the lesson catalogue on mount and mark ourselves ready.
   useEffect(() => {
