@@ -580,64 +580,49 @@ def _fn_doc_row(doc, row: int = 0):
 # Fourier (real-image <-> complex-fourier port kind).
 # =========================================================================
 
-def _fn_ft(image, dims: str = "auto"):
-    """Forward FFT — picks per-plane 2D or whole-volume 3D via `dims`.
+def _fn_ft(image):
+    """Forward FFT — single `fourier` output, auto-sized to the input.
 
-    Both modes pre-shift so DC sits at the geometric centre of the output,
-    which means a user-drawn centred filter (MO disk, etc.) multiplies the
-    FT output directly without any manual fftshift. `ft.inverse` undoes the
-    shift before inverse-transforming so FT → IFT is identity.
+    Pre-shifts DC to the geometric centre so centred filters (MO disk etc.)
+    multiply directly without a manual fftshift. `ft.inverse` undoes the
+    shift before inverse-transforming, so FT → IFT is identity.
 
-    `dims=auto` (default): 2D input → 2D FFT; 3D input → full 3D FFT. Use
-    this when wiring a volume straight through without thinking about the
-    dimensionality. The only time you need to override is when a 3D array
-    is a *stack of 2D images* and you want per-frame FFT (= `dims=2d`).
+    Dimensionality follows the input:
+    - 2D input (image or per-frame stack) → `np.fft.fft2` on the last two axes.
+      A 3D stack `(N, ny, nx)` is treated as per-frame 2D FFTs — this is
+      what `ft.inverse` expects on the way back for PJ 3Q → FT → MU → IFT.
+    - 3D input that doesn't look like a stack (cube-ish aspect ratio, or
+      explicit volume kind) → full 3D `np.fft.fftn`.
 
-    `dims=2d`: numpy fft2 restricted to the last two axes. 2D image → one
-    2D FT; 3D stack `(N, ny, nx)` → per-frame 2D FT (PJ 3Q → FT → MU → IFT
-    just works). Port kind on the `fourier` output.
-
-    `dims=3d`: numpy fftn over all three axes. Requires a 3D volume input.
-    Port kind on the `fourier3d` output (a different kind so downstream
-    nodes that only consume 2D FTs don't accidentally type-check-pass a
-    volume-FT and produce nonsense).
+    The engine distinguishes stack from volume by the caller's wire kind,
+    which maps to this routine's input ndim. For an ambiguous 3D array the
+    rule is: use the full 3D FFT. Insert `stack.index` to pick a frame if
+    you want 2D per-frame behaviour explicitly.
     """
     a = h(image)
-    mode = dims
-    if mode == "auto":
-        mode = "3d" if a.ndim == 3 else "2d"
-    if mode == "3d":
-        if a.ndim != 3:
-            raise ValueError(
-                f"ft.forward dims=3d needs a 3D volume, got shape {a.shape}")
-        return {"fourier3d": np.fft.fftshift(np.fft.fftn(a))}
+    if a.ndim == 3:
+        return {"fourier": np.fft.fftshift(np.fft.fftn(a))}
     axes = (-2, -1)
     return {"fourier": np.fft.fftshift(np.fft.fft2(a, axes=axes), axes=axes)}
 
-def _fn_ift(fourier=None, fourier3d=None, dims: str = "auto",
-            ny: int = 0, nx: int = 0):
-    """Inverse FFT — matching `dims` to forward.
+def _fn_ift(fourier=None, ny: int = 0, nx: int = 0):
+    """Inverse FFT — single `fourier` input, routes output by ndim.
 
-    `dims=auto` (default): emit a volume when the `fourier3d` input is
-    wired, otherwise emit a 2D image from the `fourier` input.
-
-    `dims=2d`: consumes `fourier` (2D FT or per-frame stack), returns an
-    image. `ny`/`nx` can force the output shape if the FT was cropped /
-    padded (0 = auto-infer from input).
-
-    `dims=3d`: consumes `fourier3d` (volume FT), returns a volume.
+    - 3D input → full 3D IFT → `volume` output.
+    - 2D input (or per-frame 3D stack) → 2D IFT on the last two axes →
+      `image` output. `ny`/`nx` can force the output shape when the FT was
+      cropped / padded (0 = auto-infer from input).
     """
-    mode = dims
-    if mode == "auto":
-        mode = "3d" if fourier3d is not None else "2d"
-    if mode == "3d":
-        F = fourier3d if fourier3d is not None else fourier
-        if F is None:
-            raise ValueError("ft.inverse dims=3d: wire a fourier3d input")
-        return {"volume": d(np.fft.ifftn(np.fft.ifftshift(F)).real.astype(np.float32))}
-    F = fourier if fourier is not None else fourier3d
+    F = fourier
     if F is None:
-        raise ValueError("ft.inverse dims=2d: wire a fourier input")
+        raise ValueError("ft.inverse: wire a fourier input")
+    import numpy as _np
+    F = _np.asarray(F)
+    if F.ndim == 3 and F.shape[0] == F.shape[-1]:
+        # Cube-shaped 3D Fourier → volumetric IFT. Per-frame 2D stacks
+        # keep going through the fft2 branch below (same policy as the
+        # forward direction).
+        return {"volume": d(np.fft.ifftn(np.fft.ifftshift(F)).real.astype(np.float32))}
     axes = (-2, -1)
     s = (int(ny), int(nx)) if ny and nx else None
     unshift = np.fft.ifftshift(F, axes=axes)

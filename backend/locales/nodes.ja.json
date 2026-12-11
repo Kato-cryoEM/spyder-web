@@ -1,6 +1,5 @@
 {
   "_comment": "Japanese translations for node catalog entries. Keys are node IDs (NodeSpec.id). Only `category` and `doc` are translated — node `label` is intentionally kept in English because users search for operators by their SPIDER-style English names (e.g. 'Rotate', 'AP', 'BP 3F'). Missing entries fall back to English. See backend/nodes.py::_localize_catalog_entry for merge logic.",
-
   "geom.rotate": {
     "category": "幾何",
     "doc": "画像を中心まわりに `angle_deg` 度 (正=反時計回り) 回転します。`interpolation` でスプライン種別を選択します (既定は cubic)。境界外の画素は `cval` で埋めます。"
@@ -21,7 +20,6 @@
     "category": "幾何",
     "doc": "指定軸で画像/ボリュームを反転します (ミラー)。手性の反転確認や、投影対称性チェックに。"
   },
-
   "data.clock": {
     "category": "データ",
     "doc": "合成テスト用の時計盤画像を生成します。12 本の時刻目盛りと中心点を含み、回転や平行移動の確認に最適です。`size` でピクセル数を指定します。"
@@ -30,7 +28,6 @@
     "category": "データ",
     "doc": "SPIDER の MO (make object) 対応の合成オブジェクトを生成します。デモ・テスト用途。"
   },
-
   "align.ap": {
     "category": "アラインメント",
     "doc": "SPIDER の AP SH / AP SR 相当の総合的な粒子アラインメントです。参照画像との最適回転角・シフトを探索し、ベストマッチ情報 (`best_angle_deg`, `best_shift`) を返します。多参照/単参照/回転のみ/クラス割り当てなど複数モードをサポート。"
@@ -47,7 +44,6 @@
     "category": "アラインメント",
     "doc": "極座標 CC マップのピーク位置から回転角を復元します。`geom.po` → `align.cc` → `align.peaks` のパイプラインの最後に使います。"
   },
-
   "filter.lp": {
     "category": "フィルタ",
     "doc": "周波数空間で `fc` 以下を通すローパスフィルタ。SPIDER の FQ / FQ NP IOPT 1–6 に対応し、`mode` で tophat / gauss / butterworth / cosine 等を切り替えます。"
@@ -56,17 +52,6 @@
     "category": "フィルタ",
     "doc": "`fc` 以上を通すハイパスフィルタ。低周波の背景変動を取り除くのに有効です。"
   },
-
-  "recon.bp3f": {
-    "category": "再構成",
-    "doc": "フーリエ空間での 3 次元逆投影 (BP 3F) で、投影スタックとオイラー角から密度マップを再構成します。ランプフィルタ (`ramp_filter=True`) 付きが既定です。"
-  },
-
-  "ctf.tf": {
-    "category": "CTF",
-    "doc": "指定のデフォーカス・球面収差・加速電圧・振幅寄与率から Contrast Transfer Function (CTF) を計算します。数式は `src/tfd.f` / `src/trafc.f` の仕様に準拠しています (コードは独自 numpy 実装)。"
-  },
-
   "io.load": {
     "category": "I/O",
     "doc": "MRC / SPIDER / TIFF 等のファイルを読み込みます。拡張子でフォーマットを自動判別します。プラグイン API `register_reader` で新しい形式を追加できます。"
@@ -75,16 +60,6 @@
     "category": "I/O",
     "doc": "配列をファイルに保存します。`format` でデフォルト以外の形式を指定可能。"
   },
-
-  "stack.extract": {
-    "category": "スタック",
-    "doc": "スタックから指定インデックスの画像を取り出します。"
-  },
-  "stack.average": {
-    "category": "スタック",
-    "doc": "スタック内の画像を平均化して1枚の画像にします。クラス平均の最終ステップとして。"
-  },
-
   "flow.do": {
     "category": "制御",
     "doc": "SPIDER の DO に相当する反復構造。コンテナ内のサブグラフを `i = start, start+step, ..., ≤ end` で繰り返し実行します。`flow.state` と組み合わせて反復間の状態を保持できます。"
@@ -92,5 +67,461 @@
   "flow.state": {
     "category": "制御",
     "doc": "DO ループ内で前回のイテレーション結果を次イテレーションに引き渡すためのフィードバックノード。反復アラインメント・SGD 的再構成の実装に使用。"
+  },
+  "align.ap_free": {
+    "category": "アラインメント",
+    "doc": "参照画像なしの反復アラインメント。外部テンプレートは不要で、各反復において現在のスタック平均を参照画像として用い、全フレームをそれに合わせ、再平均化して繰り返します。収束した参照画像は、粒子が共通して持つ構造を集団的に平均化した結果となります。\n\n**モードは2つの bool フラグで制御します:**\n  • `do_rotation`, `do_shift` どちらも ON → 完全アラインメント (= SPIDER AP SR)。\n  • `do_rotation=yes`, `do_shift=no` → 回転のみ (= AP RA)。\n  • `do_rotation=no`, `do_shift=yes` → 平行移動のみ (= AP SA)。\n\n代替対象: AP RA, AP SA, AP SR。\n\nSPIDER 相当: AP SR  ·  関連: VO EA, VO MD, AP C, AP RA, AP SA, AP SH"
+  },
+  "align.ap_iter": {
+    "category": "アラインメント",
+    "doc": "**反復**多参照アラインメント、参照画像のクラス別更新付き。反復ごとに: 各粒子を最もマッチする参照画像にアラインし (極座標 CC のショートリスト + NCC シフト精密化)、各参照画像を割り当てられた粒子の平均で置き換えます。アラインメントが改善するにつれ参照画像は反復ごとに鮮明になります。\n\n**K = 1** (単一参照、例えば粗いクラス平均1枚): ノードは SPIDER AP SHC と等価 — 単一参照画像が鮮明な 2D クラス平均に収束します。\n\n**K > 1** (参照画像のスタック): K-means 風の反復分類。各参照画像は、それを選び続ける粒子の平均へドリフトします。`stack.random_group_mean` (~N/K 個のランダム粒子のグループ別平均) のスタックから開始するのが ~4 クラスに対して堅牢なシードとなります。\n\n空のクラス (今回の反復で粒子が割り当てられなかったもの) は古い内容を保持するため、次の反復でも候補として残ります。\n\n`reference_eulers_csv` (オプション): 参照画像ごとに `phi,theta,psi` を1行 (VO EA から配線)。設定すると、`eulers_csv` 出力に粒子ごとの3カラムのオイラー三つ組が入り、`recon.bp` にそのまま使えます — 標準的な 3D 投影マッチングのワークフローを1ノードで実現します。\n\n代替対象: **AP SHC** (K=1 の場合)、手作りの **AP MR + SELECT + AS R + DO** パターン (K>1 の場合)。\n\nSPIDER 相当: AP SHC  ·  関連: AP SH, VO EA, VO MD, AP REF, OR SH, PJ 3Q, RT SF"
+  },
+  "align.autocc": {
+    "category": "相関",
+    "doc": "画像の自己相関 (自身との CC)。ピークは周期構造を示し、中央ピークは全信号パワーを測ります。\n\nSPIDER 相当: AC  ·  関連: AC N, AC MS, CC, CC N, CN, CN N, FT"
+  },
+  "align.ccc": {
+    "category": "相関",
+    "doc": "ピアソン相関係数と、画像ごとの平均/標準偏差、および画像間のユークリッド距離を計算します。マスク入力 (オプション) は mask > 0 の画素に計算を制限します。\n\nSPIDER 相当: CCC  ·  関連: AC, CC, PT"
+  },
+  "align.cn": {
+    "category": "相関",
+    "doc": "a と b の実空間 2D 畳み込みを FFT により計算します。出力サイズは入力と同じ (mode='same')。CC と異なり符号反転はされません。カーネル画像による線形フィルタリングには CN を使用します。\n\nSPIDER 相当: CN  ·  関連: CN N, CC, CC N, AC, AC N, CC C, rc, FT"
+  },
+  "align.cnn": {
+    "category": "相関",
+    "doc": "正規化畳み込み: 分子は a と b の FFT 畳み込み、分母は sqrt(b のサポートにおける a の局所エネルギー) × ||b||₂。正規化相互相関に類似し、テンプレートマッチングで使用されます。\n\nSPIDER 相当: CN N  ·  関連: CN, CC, CC N, CC C, RC, FT"
+  },
+  "align.ml_angle": {
+    "category": "アラインメント",
+    "doc": "最尤角度推定。各実験画像と各候補オイラー三つ組 (`Even Euler angles` から配線) について、ガウス対数尤度 `−||y − shift(P_θ V)||² / (2σ²)` を計算し、候補間で softmax をとって事後分布とし、画像ごとに次を報告します: MAP 角度インデックス + 三つ組、最適面内シフト、MAP における対数尤度、事後エントロピー H(p) (0 = 確信、log(K) = 不定)。σ はノイズ仮定をスケールし、σ が小さいと事後分布は argmax に潰れ (SSD による投影マッチングと等価)、大きいと平坦になります。`mask_radius > 0` は残差を中央円盤に制限します。**比較レシピ:** 同じボリューム + 候補角度を `Project volume` (batch, method=fourier) → `Multi-reference align` (AP MR) に通して CCC ベースの投影マッチングを行い、その `ref_index` カラムをここの `map_idx` と差分比較します。同じ MAP → 両手法は一致、行が異なる箇所は CCC と ML が不一致な場所です (典型的には CTF ゼロ付近や高対称性領域)。"
+  },
+  "arith.abs": {
+    "category": "算術",
+    "doc": "|image|。符号付きデータを大きさに変換します。"
+  },
+  "arith.add2": {
+    "category": "算術",
+    "doc": "2枚の画像 / ボリューム / フーリエ配列の要素ごとの和: `P3 = P1 + P2`。`AR · Expression` の `P1 + P2` や `AD · Add` と等価 — SPIDER の正準名で独立ノードとして提供します。\n\nSPIDER 相当: ADD 2  ·  関連: ADD, MUL 2"
+  },
+  "arith.add_stack": {
+    "category": "算術",
+    "doc": "スタックの全フレームを1枚の画像に加算します。2〜4枚の個別画像を合成するには、まず `Stack · Stack build` に通してください。2項演算だけなら `AD · Add` または `ADD 2 · Sum two` を使用します。\n\nSPIDER 相当: ADD  ·  関連: AD S, AS R, ADD 2, PA, ADD R, ADD F"
+  },
+  "arith.addf": {
+    "category": "算術",
+    "doc": "重み付き要素ごとの和: `P3 = P1 * factor_a + P2 * factor_b`。両方の係数は配線可能なので他のノードから駆動できます (例: 分散加重平均のための FS · sigma の逆数)。\n\nSPIDER 相当: ADD F  ·  関連: ADD, ADD R, AR"
+  },
+  "arith.addr": {
+    "category": "算術",
+    "doc": "比率重み付き要素ごとの和: `P3 = P1 * factor_a + (P1 / P2) * factor_b`。`eps` は `P2` 上のゼロ除算を置き換える小さな下限値で、出力を有限に保ちます (SPIDER はそこで無音のうちに inf を生成します)。\n\nSPIDER 相当: ADD R  ·  関連: ADD, ADD F, AR"
+  },
+  "arith.ar_if": {
+    "category": "算術",
+    "doc": "ピクセル単位の条件分岐。`image[pixel] <comparison> threshold` が成り立てば `then_value` を、そうでなければ `else_value` を書き込みます。よくある用途: スカラー閾値からの素早いバイナリマスク生成。任意の条件式が必要なら `AR · Expression` で `where(cond, a, b)` を使います。\n\nSPIDER 相当: AR IF"
+  },
+  "arith.ar_sca": {
+    "category": "算術",
+    "doc": "画像の最小値を `new_min` に、最大値を `new_max` に線形変換します。定数画像の場合、出力は `new_min` で埋められます。プレビュー正規化や、Save Image 用のデータ準備 (0..255 または 0..65535) に便利です。\n\nSPIDER 相当: AR SCA  ·  関連: AR, NEG"
+  },
+  "arith.binop": {
+    "category": "算術",
+    "doc": "同じ形状の2画像に対する要素ごとの2項演算:\n\n  • `add`  — ピクセル単位の和 (a + b)。典型的な用途: 2画像の平均化。\n  • `sub`  — ピクセル単位の差 (a − b)。2つの処理結果が一致しない場所を強調するのに有用 (差分画像)。\n  • `mul`  — ピクセル単位の積 (a × b)。マスク適用の標準的な方法: 画像を `a` に、マスクを `b` に配線します。\n  • `div`  — ピクセル単位の商 (a ÷ b)。0/0 は 0 に置き換えられ、NaN の伝播を回避します。\n\n混合 int / float / complex 入力は演算前に共通 dtype に昇格されます (NumPy と同じ規約)。"
+  },
+  "arith.calc": {
+    "category": "算術",
+    "doc": "電卓 — 配線された入力 `P1`..`Pn` 上で NumPy 式を評価します。\n\n`n_inputs` を増やすと入力ハンドル (P2, P3, …) が増えます。式では名前で参照します。例: `P1 * 4`, `P1 - P2`, `sqrt(P1**2 + P2**2)`, `log(1 + abs(P1))`。先頭の `P=` は許容されます (`P= P1 * 4`)。\n\n入力と出力は自動ブロードキャストされます — スカラーは画像やスタックと要素ごとに結合します。`image` と `scalar` の両出力が公開されており、下流のポート種別に合うほうを配線します。\n\n利用可能な名前: sqr, sqrt, log, log2, log10, exp, abs, sin, cos, tan, asin, acos, atan, atan2, floor, ceil, round, min, max (すべて要素ごと), sum, mean, std, pi, e, np (完全な numpy)。"
+  },
+  "arith.exp": {
+    "category": "算術",
+    "doc": "Exp(image)。正の大きな値に注意 — 出力がオーバーフローする可能性があります。"
+  },
+  "arith.expr": {
+    "category": "算術",
+    "doc": "ピクセルごとの算術式を評価します。変数: **P1** = 必須の第1入力; **P2, P3, P4** = オプションの追加画像; **[x], [y]** = ピクセル座標。サポートされる関数 (大文字小文字を区別しない): SIN, COS, TAN, ASIN, ACOS, ATAN, ATAN2, SINH, COSH, TANH, EXP, LOG, LOG10, LOG2, SQRT, ABS, SIGN, FLOOR, CEIL, ROUND, MIN, MAX, CLIP, WHERE。定数: PI, E。演算子: `+ - * / % **` および `^` (`**` の別名)、比較 `< > == != <= >=`、ブール `and or not`、三項 `a if cond else b`。SPIDER マニュアルからの例: `(P1 - 2.0) / 2.0 + SIN(P1 + 2)`, `(P1 / 512.) + 0.`, `EXP(LOG(P1 / 512.) + [x] + [y])`。式は AST で検証され (属性アクセス、import、任意呼び出しは不可)、安全でないコードは評価前に拒否されます。\n\nSPIDER 相当: AR  ·  関連: NEG, AR SCA"
+  },
+  "arith.log": {
+    "category": "算術",
+    "doc": "Log(1 + |image|)。ゼロや負の値に対して数値的に安定しています。"
+  },
+  "arith.neg": {
+    "category": "算術",
+    "doc": "−image。コントラストを反転します。\n\nSPIDER 相当: NEG  ·  関連: AR, NEG A"
+  },
+  "arith.scalar_const": {
+    "category": "算術",
+    "doc": "定数の数値をスカラーとして出力します。算術なしで明示的な 0 / 1 / … が必要な任意のスカラーパラメータ (例: stack.index.index, stack.collect.index) に出力を配線します。"
+  },
+  "arith.scalar_offset": {
+    "category": "算術",
+    "doc": "入力スカラーに定数 `offset` を加算し、結果を出力します。「前の反復」には `offset = -1`、「次の反復」には `offset = +1` を使用します。flow.do.i と自然に組み合わさり、stack.collect / stack.index のインデックスとして使えます。"
+  },
+  "arith.sq": {
+    "category": "算術",
+    "doc": "要素ごとの二乗 (image²)。\n\nSPIDER 相当: SQ"
+  },
+  "arith.sqrt": {
+    "category": "算術",
+    "doc": "Sqrt(|image|)。明暗のダイナミックレンジを圧縮します。\n\nSPIDER 相当: SQRT"
+  },
+  "cls.averages": {
+    "category": "分類",
+    "doc": "クラスごとの平均画像を計算します。生の画像スタックと CL KM からのラベル出力を入力してください。結果は n_classes 枚の平均のスタック (クラスターごとに1枚) です。2D 分類後の標準的な次ステップ。\n\nSPIDER 相当: AS R  ·  関連: AS S"
+  },
+  "cls.ca_si": {
+    "category": "分類",
+    "doc": "画像スタックに対する完全な因子 / PCA 解析。method: **pca** (平均中心化 SVD) または **coran** (χ² 距離を用いた対応分析 — 非負の画像データに正準的)。上位 `n_factors` 個の固有画像 (スタック)、それらの固有値、スタック平均画像、フレームごとのスコアを CSV docファイルとして (CA SR に配線して個々のフレームを再構成可)、および累積寄与率を返します。短縮版の CA S については `cls.pca` も参照。\n\nSPIDER 相当: CA SI  ·  関連: CA SM, CA SR, CA SRD, CA SRI, CA SRP, CA VIS, SD C"
+  },
+  "cls.ca_sme": {
+    "category": "分類",
+    "doc": "CA S / CA SI の上位 N 個の固有値を doc ファイルとして列挙します。行ごとに `index, value, fraction` を出力 — `Plot · Line` (y_column=1 または 2) に配線してスクリープロットを可視化します。\n\nSPIDER 相当: CA SME  ·  関連: CA S, CA SM, CA SR, CA SRD, CA SRI, CA VIS"
+  },
+  "cls.ca_sr": {
+    "category": "分類",
+    "doc": "選択した因子のサブセットを使用し、`frame_index` の原画像の近似を再構成します。式: `out = mean + Σ_k score[frame, k] * eigenimage_k` で、k は `factors_used` 内の因子にわたって合計します (空なら全体)。`scores_csv` と `eigenimages` は CA SI から配線します。\n\nSPIDER 相当: CA SR  ·  関連: CA S, CA SM, CA SRD, CA SRI, CA SRA"
+  },
+  "cls.ca_srd": {
+    "category": "分類",
+    "doc": "単一因子の差分 (固有) 画像。`eigenimage[factor_index] * sqrt(eigenvalue)` を返すので、因子間で振幅を比較できます。第 k 主成分に関連する変動方向を観察するのに有用です。\n\nSPIDER 相当: CA SRD  ·  関連: CA S, CA SM, CA SRI, CA SRA"
+  },
+  "cls.kmeans": {
+    "category": "分類",
+    "doc": "PCA スコアベクトルに対する Lloyd の k-means。n_init 回のランダム再スタート (最良のイナーシャを保持)、max_iter は再スタートごとの反復上限、seed は再現可能なクラスター割り当てのため RNG を固定します。\n\nSPIDER 相当: CL KM  ·  関連: CL CLA, CL HC"
+  },
+  "cls.pca": {
+    "category": "分類",
+    "doc": "SPIDER CA S メソッド: pca (P) は SVD による単純 PCA; coran (C) は χ² 距離を用いた対応分析 (非負データが必要 — スタックに負値があれば additive_constant を加えます); iterative (I) と skip (S) は現在単純 PCA の別名です。(N, n_components) のスコア行列と、プレビュー用に (ny, nx) 形状へ戻した第1固有画像を返します。\n\nSPIDER 相当: CA S  ·  関連: CA NOISE, CA SM, CA SR, CA SRA, CA SRD, CA SRE, CA SRI, CA VIS, SD C"
+  },
+  "ctf.apply": {
+    "category": "CTF",
+    "doc": "これらのパラメータから構築した CTF を入力に乗算します — 順方向の画像形成モデルです。クリーンなシミュレーション画像に CTF 効果を加えるのに使用します。"
+  },
+  "ctf.ctffind": {
+    "category": "CTF",
+    "doc": "理論 CTF² を観測パワースペクトルにマッチさせて CTF デフォーカスを推定します。顕微鏡画像 (Thon リングが見える画像なら何でも可) を入力すると、ノードは **画像を小さな重なり合うウィンドウにタイル化し (既定 512² @ 50% オーバーラップ)、各ウィンドウに Hann 窓をかけ、全タイルの |FFT|² を平均化** (CTFFIND4 スタイルの前処理) してショットノイズを抑制してから動径平均を取ります。次に [defocus_min_A, defocus_max_A] のデフォーカス値を defocus_step_A 解像度で探索します。フィッティングは空間周波数リング [ring_min_frac, ring_max_frac] × Nyquist を使用します。fit_astigmatism='yes' に設定すると粗い (Δf_u, Δf_v, azimuth) グリッド精密化 (遅い) を行います。tile_size=0 でタイル化を無効化し、画像全体の単一 FFT を使用します (例: 小さな合成データでのテスト)。出力: defocus_u_A / defocus_v_A (Å、等方モードは defocus_u=defocus_v を返す)、azimuth_deg、score (正規化相互相関、0..1)、theoretical_ctf2 (2D 画像、タイルと同サイズ、観測パワースペクトルとの視覚的比較用)。標準顕微鏡: 300 kV / Cs 2.7 mm / amp_contrast 0.07–0.10 / pixel_A 1.0–2.0。"
+  },
+  "ctf.model": {
+    "category": "CTF",
+    "doc": "2D コントラスト伝達関数を **完全な (ny, nx) 平面上に、DC を (ny // 2, nx // 2) に事前シフトした形で** 構築します — FT 出力と同じ形状・中心化なので、CTF は FT された画像と並べて MU に直接配線できます (積 → IFT で CTF 重み付きフィルタリング)。voltage_kV / cs_mm / pixel_A は顕微鏡を記述; defocus_A はアンダーフォーカス (正=アンダーフォーカス); amp_contrast は振幅と位相のコントラスト比; astigmatism_A / azimuth_deg は楕円非点収差を追加; b_factor は > 0 のときガウスエンベロープ exp(-B k² / 4) を適用します。\n\nSPIDER 相当: TF C  ·  関連: TF, TF C3, TF CT, TF CT3, TF CTS, TF D, TF DDF, TF DEV, TF DNS"
+  },
+  "ctf.phase_flip": {
+    "category": "CTF",
+    "doc": "各フーリエ係数に sign(CTF(k)) を乗算し、振幅エンベロープを変えずに位相誤差を修正します。高速で堅牢ですが、失われた振幅を回復しません。\n\nSPIDER 相当: TF CT  ·  関連: TF, TF C, TF C3, TF CT3, TF CTS, TF D, TF DDF, TF DEV, TF DNS"
+  },
+  "ctf.wiener": {
+    "category": "CTF",
+    "doc": "Wiener フィルタ逆 CTF: H / (|H|² + 1/SNR)。位相と振幅の両方を復元し、信号対雑音比の低いところでは減衰します。snr を大きくすると素朴な除算に近づきます (ノイジー)。"
+  },
+  "data.astronaut": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Astronaut"
+  },
+  "data.betagal": {
+    "category": "データ",
+    "doc": "バンドルされた β-ガラクトシダーゼの画像 / スタック / ボリュームをロードします。**variant**: `average` (2D クラス平均1枚、`class_index` で選択); `raw_particle` (平均化前の抽出粒子1枚 — 実際の cryo-EM SNR); `stack_100` (生粒子 100 枚の 3D スタック、AS S / AP MR / cls.pca デモ用); **`map3d`** (RELION 3.0 チュートリアル参照のREAL β-ガラクトシダーゼ 3D 再構成、ネイティブ 128³ @ 1 Å/px、ソフトコサインで 5 Å にローパスしてから三次スプラインで `size × size × size` にリサンプリング — 3D ビューアー、BP · Back-project、PJ 3Q などに入力)。\n\n右側の出力ポートは variant に応じて自動的に切り替わります: ▸ image (2D) は `average`/`raw_particle` 用、▸ stack (3D) は `stack_100` 用、▸ volume (3D) は `map3d` 用。実行時にはアクティブなポートのみが埋められ — その他は非表示なので誤って配線することはありません。\n\n**class_index** (average のみ、既定 **38**): 50 枚の RELION Class2D 平均のうちどれをロードするか。`-1` に設定すると自動循環 — Run するたびにクラスを進めます (0 → … → 49 → 0)。0–49 の値はその特定クラスに固定します。\n\n**size** は各フレーム / ボリュームをリサイズします: 2D とスタックはフーリエクロップ (ネイティブより小さい場合) または三次 B スプラインズーム (大きい場合) を使用; `map3d` は密度を直接 `size × size × size` で生成 — チュートリアル既定は **256** に設定します。ネイティブ 2D: 64 (average)、256 (raw_particle、stack_100)。"
+  },
+  "data.camera": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Camera"
+  },
+  "data.cell": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Cell"
+  },
+  "data.challenge_input": {
+    "category": "データ",
+    "doc": "現在のチャレンジセッションから供給される読み取り専用の入力画像です。チャレンジ開始のハンドシェイクで `session_id` が設定されます。`name` によってどのフィクスチャ（例: 参照画像 / シフト画像）を選ぶかが決まります。通常はフロントエンドが自動的にこのノードを配置するため、パレットから手動で配置する必要はありません。"
+  },
+  "data.challenge_input_volume": {
+    "category": "データ",
+    "doc": "現在のチャレンジセッションから供給される読み取り専用の3Dボリュームです。data.challenge_input のボリューム版であり、フロントエンドがフィクスチャの `kind` フィールドに応じて適切な方を選択します。"
+  },
+  "data.checker": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Checkerboard"
+  },
+  "data.coins": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Coins"
+  },
+  "data.doc_row": {
+    "category": "データ",
+    "doc": "docファイルの `row` 番目の行の1〜4列目をスカラーとして返します。行番号は0始まりです。DOコンテナの `i` を `row` に接続すると、1回の反復ごとに1行を取り出せます。欠損セルはデフォルトで 0.0 となります。"
+  },
+  "data.doc_text": {
+    "category": "データ",
+    "doc": "複数行のテキスト表です。1行につき1レコード、列はカンマまたは空白で区切ります。空行および `#` で始まる行は無視されます。`doc` をDOループ内の Doc Row に接続して使用します。0始まりの行反復（start=0, step=1）を行うには、`last_row` を DO の `end` に接続してください。これによりループはちょうど `n_rows` 回実行され、i = 0 .. n_rows-1 となります。"
+  },
+  "data.face": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Face"
+  },
+  "data.mo3d": {
+    "category": "データ",
+    "doc": "MO の3D版 — 再構成 / 投影デモ用の合成ボリュームです。sphere / gaussian は (center_z, y, x) を中心として `radius` の形状を描画します。cube は `radius` を半辺長として使用します。blank は `density` で塗りつぶします。中心座標を -1 にするとボリュームの中心が自動的に使用されます。"
+  },
+  "data.pt": {
+    "category": "データ",
+    "doc": "`background` フィールドに基本図形を描画して2Dのパターン / マスク画像を構築します。パターンコードはSPIDERに準拠します: point (P), line (L), filled_circle (C), outlined_circle (CL), circle_3pts (CJ = 3点を通る一意の円), filled_triangle (T), outlined_triangle (TL), filled_box (B), outlined_box (BL)。subtract は SPIDER の \"S\" サフィックスに相当します: `intensity` の代わりに `background` を書き込むため、既存のマスクから形状を消去します。SPIDER以外の追加機能: cross (全画像クロスヘア), rect_outline (outlined_box のエイリアス)。座標 / 半径フィールドは選択されたパターンに応じてリアルタイムで表示 / 非表示が切り替わります。\n\nSPIDER equivalent: PT  ·  See also: PP L, PP LL, MO, BL, MO 3"
+  },
+  "data.res": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Resolution"
+  },
+  "data.siemens": {
+    "category": "データ",
+    "doc": "テスト画像: Test · Siemens Star"
+  },
+  "data.sim.projections": {
+    "category": "データ",
+    "doc": "ランダム投影です。**次元は自動検出されます** — `volume` (3D) または `image` (2D) のいずれかを接続し、もう一方の入力は空のままにすると、ノードが適切にルーティングします。\n\n**volume 入力 (3D)** → `n` 枚のランダムな SPIDER ZYZ 2D投影のスタック。`uniform_sphere=yes` の場合、cos(theta) を一様に抽出するため方向が S^2 上で均一に分布します。`eulers_csv` は1行につき `phi,theta,psi` (度) を持ちます。\n\n**image 入力 (2D)** → 2Dラドン変換: ランダムな面内角度における `n` 本の1Dライン投影。スタック形状は `(n, 1, W)` となるため `stack` ワイヤを通って流れ続けます。`eulers_csv` は投影角を `phi,0,0` (+x軸からの度, 反時計回り) としてエンコードします。`uniform_sphere` は無視されます。\n\n`preview` ポートは適応的です: 2D投影の場合は最初のフレームを画像として表示し、1D投影の場合は最大10本をラインプロットのオーバーレイとして表示するため、SpiderNode の自動プレビューは1ピクセル高のスライバではなくグラフをレンダリングします。`shift_sigma` は各出力にランダムな平行移動を加えます（ピクセル単位。2Dの場合は垂直軸方向のみシフトします）。`noise_sigma` はシフト後にピクセルごとのガウスノイズを加えます。"
+  },
+  "data.sim.rotations": {
+    "category": "データ",
+    "doc": "2D画像のランダムな面内回転のスタックを構築します。angles_csv はフレームごとに `angle_deg,dy,dx` を記述します（適用されたグラウンドトゥルース変換）。shift_sigma / noise_sigma を 0 より大きくすると、ガウス平行移動 / ピクセルごとのノイズが加えられます。"
+  },
+  "data.sim.volume": {
+    "category": "データ",
+    "doc": "ランダムな立方体ブロブのボリュームです（中心ボディ + オフセンターのガウス）。seedごとに再現可能で、粒子が箱の壁から離れるようソフトエンベロープが適用されます。Sim · Random Projections と組み合わせることで、自己完結した再構成デモを構築できます。"
+  },
+  "data.td3d.blobs": {
+    "category": "データ",
+    "doc": "テストボリューム: Test · Blobs 3D"
+  },
+  "data.td3d.helix": {
+    "category": "データ",
+    "doc": "テストボリューム: Test · Helix 3D"
+  },
+  "data.td3d.shepp": {
+    "category": "データ",
+    "doc": "テストボリューム: Test · Shepp-Logan 3D"
+  },
+  "data.td3d.torus": {
+    "category": "データ",
+    "doc": "テストボリューム: Test · Torus 3D"
+  },
+  "data.td3d.two": {
+    "category": "データ",
+    "doc": "テストボリューム: Test · Two beads 3D"
+  },
+  "ft.amplitude": {
+    "category": "フーリエ",
+    "doc": "振幅スペクトル |F(k)| です。ky軸に対して fftshift を適用するため、DC成分が垂直方向の中心に配置されます。"
+  },
+  "ft.forward": {
+    "category": "フーリエ",
+    "doc": "DCが幾何学的中心にプレシフトされた順方向 FFT です。ノードは入力形状に応じて出力の次元を合わせます:\n\n- **2D入力** → `fourier` ポート上で 2D FFT を出力します。\n- **3D入力** → `fourier3d` ポート上で 3D FFT を出力します。\n\n入力の次元に合った出力から配線してください — もう一方の出力は空のままになります。`ft.inverse` は対応する規約を適用するため、`ft.forward` → `ft.inverse` は恒等変換となります。\n\nSPIDER equivalent: FT  ·  See also: FF, FP, FQ, PW"
+  },
+  "ft.inverse": {
+    "category": "フーリエ",
+    "doc": "`ft.forward` と対応する逆 FFT です。次元は接続された入力に従います:\n\n- **2D入力** を `fourier` に接続 → `image` 出力に 2D IFT を出力します。FTがクロップ / パディングされている場合は、`ny`/`nx` で出力形状を強制できます（0 = 自動推論）。\n- **3D入力** を `fourier3d` に接続 → `volume` 出力に 3D IFT を出力します。\n\n`ft.forward` と組み合わせることで、無損失のラウンドトリップが可能です。\n\nSPIDER equivalent: FT  ·  See also: FF, FP, FQ, PW"
+  },
+  "ft.log_amplitude": {
+    "category": "フーリエ",
+    "doc": "Log(1 + |F(k)|) です — ダイナミックレンジを圧縮するため、DC項が支配的な場合でも高周波の構造が見えるようになります。"
+  },
+  "ft.phase": {
+    "category": "フーリエ",
+    "doc": "ラジアン単位の Arg(F(k)) です。(-π, π] にラップされます。プレビューはグレースケール（暗 = -π, 明 = +π）です。CTF 位相解析やシフト診断に有用です。位相+振幅のカラープレビューを合わせて見たい場合は、`ft.forward` の生出力を参照してください。"
+  },
+  "ft.power": {
+    "category": "フーリエ",
+    "doc": "ショートカットノード: 画像を FFT し、|F|² を取り、log圧縮と fftshift を適用します。FT → |F|² のlog振幅と等価です。"
+  },
+  "geom.crop": {
+    "category": "幾何",
+    "doc": "サイズ (ny, nx) のサブウィンドウを抽出します。**center = ON (デフォルト)**: クロップは配列の中心に自動的に合わせられ — `y`/`x` は無視され非表示となります。これは **フーリエクロップ** (FT → Window → IFT) に適した動作です。なぜならFT出力は中心にDCを持ち、角を基準とするクロップはDCを中心からずらして位相ランプ / ラップアラウンドを逆変換で生じさせてしまうからです。また、実空間画像に対する「物体を囲む小さな箱」の自然な動作にもなります。**center = OFF**: クロップはピクセル (y, x) から開始します — 伝統的な SPIDER WI の角基準クロップです。実空間画像の特定のオフセンター領域をサンプリングする場合に使用してください。\n\nSPIDER equivalent: WI  ·  See also: WI B"
+  },
+  "geom.pad": {
+    "category": "幾何",
+    "doc": "Padタイプ: average (A) = 入力の平均で埋めます; set (S) = 以下の background 値で埋めます; border (B) = 外周ピクセルの平均で埋めます; min (M) = 入力の最小値で埋めます; circular (C) = 拡張領域を入力の巡回で埋めます。background は pad_type = set の場合にのみ使用されます。\n\nSPIDER equivalent: PD  ·  See also: PA, IN, IN S"
+  },
+  "geom.resize": {
+    "category": "幾何",
+    "doc": "画像をサイズ (ny, nx) にリサンプリングします。`interpolation` でスプラインの種類を選択します: `nearest` (最速、ブロック状)、`linear` (バイリニア)、`cubic` (デフォルト、滑らか)、`quintic` (最高精度)。`anti_alias` はダウンサンプリング前にローパスフィルタを適用してエイリアシングを防止します。`auto` は縮小時のみ有効化されます。\n\nSPIDER equivalent: IP  ·  See also: IP FS, IP FT, IP T, DC"
+  },
+  "geom.rot_shift": {
+    "category": "幾何",
+    "doc": "回転 + 平行移動を1回の補間パスにまとめて適用します（回転してからシフトを別々に行う場合と比較してブレを最小化します）。パラメータは RT + SH と同じです。`interpolation` は両方の操作で使うスプラインの種類を選択します。\n\nSPIDER equivalent: RT SQ  ·  See also: RT SF, ROT, RB 3F, SH, SH F"
+  },
+  "geom.transpose": {
+    "category": "幾何",
+    "doc": "軸を入れ替えます (image.T)。\n\nSPIDER equivalent: TP"
+  },
+  "io.cp": {
+    "category": "I/O",
+    "doc": "パススルーコピーです。ある値を複数の下流ノードに供給する際に、中間アンカーとしてのジャンクションポイントとして有用です。\n\nSPIDER equivalent: CP  ·  See also: CP FROM ASCII, CP FROM EMI, CP FROM MRC, CP FROM NIK, CP FROM PDB, CP FROM RAW, CP FROM TERM, CP FROM VAX, CP FROM XP, CP TO ASCII, CP TO BRIX, CP TO MRC, CP TO OPEND, CP TO POST, CP TO RAW, CP TO TIFF, CP TO XPLOR, SD IC COPY"
+  },
+  "io.fetch_emdb": {
+    "category": "I/O",
+    "doc": "wwPDB / EBI / PDBj のミラーから EMDB 密度マップ (MRC形式 .map.gz) をダウンロードしてボリュームを返します。素の番号 (`1010`, `1884`) または完全なアクセッション (`EMD-1010`) のどちらでも受け付けます。マップは `~/.spyder_emdb_cache/`（または `cache_dir` が設定されていればそちら）にキャッシュされるため、再実行は瞬時に行えます。**`box_size`**: 目的の立方体の次元（ピクセル単位、0 = 元のサイズを保持）。要求サイズが元よりも**小さい**場合、リサイズは**フーリエクロップ**によって行われます — 理想的なローパス + サブサンプリングであり、エイリアシングが発生しません。**大きい**場合、三次 B-スプライン（order = 3, バイキュービックの3D版）補間が使用されます。初回取得時にはインターネット接続が必要です。例: EMD-1010 (GroEL, 約800 KB), EMD-1884 (リボソーム), EMD-5502 (プロテアソーム)。"
+  },
+  "io.fi": {
+    "category": "I/O",
+    "doc": "ファイルのSPIDERヘッダを読み取り、次元と格納されている min / max / mean / sigma 統計量を出力します — 下流のパラメータを駆動するのに有用です（例: av を MA の background に配線する）。\n\nSPIDER equivalent: FI  ·  See also: FI H, FI A, FI N, FS, ST"
+  },
+  "io.load_stack": {
+    "category": "I/O",
+    "doc": "3D MRCファイルから最大 n_max 枚のフレームを読み込みます。結果は3D配列 (N, ny, nx) となり、Stack / Classification / BP 3F で使用できます。2D入力は長さ1のスタックとしてラップされます。"
+  },
+  "io.save_image": {
+    "category": "I/O",
+    "doc": "入力画像を Pillow を使ってビューアで扱いやすい形式 (PNG / JPEG / TIFF / BMP) で保存します。float 配列は正規化され、8 または 16 ビットに量子化されます — 無損失の float32 が必要な場合は `io.save` (Save MRC) を使用してください。normalize=auto はデータの [min, max] をフルレンジに引き伸ばします。normalize=fixed は代わりに [min_value, max_value] をマッピングします。normalize=none はデータが既に [0, 1] にあると仮定して単にクリップします。JPEG / BMP は 8 ビットのみのため、16ビット要求は黙って格下げされます。パス中の {i} は接続されたDOループの反復インデックスに置き換えられます。"
+  },
+  "io.sd": {
+    "category": "I/O",
+    "doc": "テキストdocファイルに 'key ncol v1 v2 … v_{n_cols}' の1行を追記します。`n_cols` は書き込む列数を選択します（1〜8）。スカラー出力（FS, PK, CC C, OR SH, AP SH… から）を v1..vN に配線してください。**マルチスカラーのノード**: 例えば OR SH は angle_deg, dy, dx, peak, mirror を出力します — これらを v1..v5 に配線し n_cols=5 に設定します。SD ノードをDOループ内に配置して `i` を `key` に配線することで、1パスごとに1行を保存できます。ファイルごとに分離したい場合は、`io.save` のパステンプレート `{i}` を代わりに使用してください。\n\nSPIDER equivalent: SD  ·  See also: SD E, SD IC, DOC SORT, DOC CREATE, DOC REN, VM"
+  },
+  "io.ud": {
+    "category": "I/O",
+    "doc": "SPIDERテキストドキュメントファイルから、キー列が `key` と一致する行を読み込み、その最初の3つの値をスカラーとして出力します。一致する行が見つかった場合は found = 1、それ以外は 0 となります。\n\nSPIDER相当: UD  ·  関連項目: UD E, UD N, UD S, UD IC"
+  },
+  "mask.binarize": {
+    "category": "マスク",
+    "doc": "画像を閾値処理し、pixel > threshold のピクセルを high_value、それ以外を low_value で置き換えます。マスクの作成や前景のセグメンテーションに有用です。\n\nSPIDER相当: TH  ·  関連項目: TH F, TH M"
+  },
+  "mask.circle": {
+    "category": "マスク",
+    "doc": "画像に円形マスクを適用します。すべての半径は入力画像のピクセル単位です。**outer_radius**（デフォルト 30）はこの半径の円内のピクセルを保持し、外側のピクセルは `background_mode` で置き換えられます。0 を指定すると画像の短辺の半分に自動フィットします。**inner_radius** > 0 の場合、内側にも穴を開けます（アニュラスマスク）。**edge**: `disk`（急峻なステップ、フーリエでリンギングの危険あり）、`cosine`（`edge_width` ピクセルにわたるコサインロールオフ）、`gauss_edge`（ガウシアンロールオフ）、`true_gauss`（純粋な2Dガウシアン、`outer_radius` = sigma）。**background_mode**: マスクアウトされたピクセルに与える値 — `average`（入力の平均）、`circumference`（周の平均）、`external`（`background` スカラーを使用）。\n\nSPIDER相当: MA  ·  関連項目: MA L, MA X, MA Y, MA Z, MM, MM C, MO, PT"
+  },
+  "mask.gaussian": {
+    "category": "マスク",
+    "doc": "画像の中心を基点としたガウシアン放射状エンベロープです。`sigma` は画像の半幅に対する比率です（0.25 = FWHM が画像の約60%）。`background` はマスクが端で近づく値です。ノード内プレビューはマスクのシルエットと黄色い水平断面を表示し、エッジの滑らかさを目視で確認できます。"
+  },
+  "mask.threshold": {
+    "category": "マスク",
+    "doc": "SPIDER TH の方向指定: above (A) は `upper` を超える値を `upper` にクリップし、below (B) は `lower` を下回る値を `lower` にクリップし、both (C) は両側を [lower, upper] にクリップします。\n\nSPIDER相当: TH  ·  関連項目: TH F, TH M"
+  },
+  "plot.line": {
+    "category": "プロット",
+    "doc": "数値テキストを matplotlib で2Dプロット画像としてレンダリングします。`data` 文字列はカンマ / 空白 / セミコロン / \"=\" で分割され、1行ずつパースされます（CSV, WSV, さらには `k = v` 形式のログまで対応）。空行および \"#\" で始まる行はスキップされます。x_column = -1 は行インデックスを X として使用します（SGD の `loss_history` のような時系列テキストに便利）。それ以外の場合はパース済みテーブルのその列が選択されます。y_column は値の列を選択します。plot_type = line / scatter / bar / stem。出力はグレースケール画像（H × W float32）なので、Save Image (PNG / JPEG / TIFF) や Save MRC に直接接続できます。"
+  },
+  "plugin.sobel": {
+    "category": "プラグイン",
+    "doc": "プラグイン例: ガウシアンで平滑化したソーベル勾配の大きさを計算します。backend/plugins/example_edge.py から提供されています — 自作方法はそのファイルを参照してください。"
+  },
+  "recon.bp": {
+    "category": "再構成",
+    "doc": "投影スタックとフレームごとの角度からの再構成を行います。次元は**スタックの形状から自動検出**されます — `(N, 1, W)` スタックは 2D パス（逆ラドン → `image` 出力）を通り、それ以外は 3D パス（→ `volume` 出力）を通ります。`method` ドロップダウンはいずれの次元においてもアルゴリズムを選択します。\n\n  • `bp3f` — 重み付き逆投影（SPIDER BP 3F）。ランプフィルタを用いた標準的な実空間逆投影です。通常のデフォルト。2Dの場合: フィルタ逆投影法（古典的なFBP）。\n  • `bp3d` — 直接（フィルタなし）逆投影（SPIDER BP 3D）。BP 3F と同じボクセル拡散カーネルを用いますが、ランプフィルタ**なし** — 再構成には古典的なローパスバイアスが生じます。2Dの場合: フィルタなしの生の2D逆投影。\n  • `bp3g` — フーリエグリッディング（SPIDER BP 3G）。各中央スライスのサンプルを 3D（または 2D）FT の小さなトライリニア近傍にスプラットし、重みを除算してから逆FFTでボリューム（または画像）を復元します。角度サンプリングが疎な場合に NN 挿入よりも滑らかです。\n  • `bp3n` — フーリエ最近傍挿入（SPIDER BP 3N）。最速のフーリエ変種。サンプルは最も近い FT ボクセルに挿入されます。角度サンプリングが疎であると縞状のアーティファクトが生じます。\n\n`eulers_csv` は1行につき1つの `phi,theta,psi` のトリプルを持ちます（2Dケースでは最初の列のみ使用 — 面内投影角度）。`data.sim.projections` からのワイヤーを直接受け入れます。`symmetry` は Z 軸周りの Cn 巡回対称性を適用し、各投影の回転コピーを加算します（3Dのみ）。`nz`/`ny`/`nx` は出力サイズを指定します — 0 を指定するとキューブ（3D）または `W × W`（2D で `nx` を使用）がデフォルトになります。\n\n中央スライス定理により、実空間逆投影とフーリエ挿入は数学的に等価です — ここでの各手法は実装（および数値アーティファクトのパターン）が異なるだけで、根底の再構成マッピングは同じです。\n\nSPIDER相当: BP 3F  ·  関連項目: BP 32F, BP CG, BP R2, BP RP, BP S2, RB 3F, BP 3F MERGE"
+  },
+  "recon.bp32f": {
+    "category": "再構成",
+    "doc": "BP 3F と同じ再構成アルゴリズムですが、2つの独立したハーフセット再構成も生成します（入力投影のランダムな 50/50 分割）。`half_a` と `half_b` を FSC 計算にフィードすることで再構成分解能を推定できます。`seed` はランダム分割を制御し、結果を再現可能にします。\n\nSPIDER相当: BP 32F  ·  関連項目: BP 3F, BP CG 3, BP R2, BP RP, BP S2, RB 32F"
+  },
+  "recon.bp3e": {
+    "category": "再構成",
+    "doc": "既存のボリュームに寄与を加算できる重み付き逆投影です。`existing_volume` を接続することで累積できます — 投影がバッチで到着するストリーミング再構成に有用です。事前ボリュームがない場合は BP 3D と同じ動作になります。\n\nSPIDER相当: BP 3E"
+  },
+  "recon.bpcg": {
+    "category": "再構成",
+    "doc": "scipy の共役勾配法を用いて正規方程式 (P^T P + λ I) V = P^T Y を解きます。iterations は CG のステップ数の上限を定めます。regularization は Tikhonov の λ です（大きいほど平滑化が強く、減衰も大きくなります）。radius > 0 は出力をその半径の球内に制限します。正方形の投影のみサポートします（ny = nx）。info は scipy CG のリターンコード（0 = 収束）です。\n\nSPIDER相当: BP CG  ·  関連項目: BP CG 3, BP 3F, BP 3D, BP R2, BP RP, BP S2, BP W2"
+  },
+  "recon.bpmem2": {
+    "category": "再構成",
+    "doc": "SPIDER BP MEM 2 — 単純な乗法的最大エントロピー法（Cornwell–Evans スタイル）による投影からの 2D 再構成です。各入力フレームの中央行を角度 `psi` の 1D 影として使用し、すべての影に一致するよう正の電流推定値を反復的に調整します。`iterations` = 更新ステップ数、`prior_strength` は平坦解へのバイアス（大きいほど平滑、収束は遅い）。教育的・実験的な実装です。本番 3D 作業には BP 3F / BP CG を使用してください。\n\nSPIDER相当: BP MEM 2  ·  関連項目: BP 3D, BP CG, BP R2, BP RP, BP S2, BP W2"
+  },
+  "recon.central_slice": {
+    "category": "再構成",
+    "doc": "選択した軸に垂直な、ボリュームの 3D FFT の中央スライスです。投影スライス定理により、これは同じ軸に沿ったボリュームの実空間投影の 2D FFT に等しくなります — これを ft.inverse にフィードすれば投影が復元されます。"
+  },
+  "recon.pj3q": {
+    "category": "再構成",
+    "doc": "ZYZ オイラー角で定義された視線方向に沿って 3D ボリュームを投影します（phi は Z 周り、theta は Y 周り、psi は Z 周り、単位は度）。**batch = ON（デフォルト）**: `eulers_csv` が 1 行につき 1 つの 'phi,theta,psi' トリプルを供給し（VO EA からのワイヤー）、その数の投影スタックを出力します。**batch = OFF**: 手動 `phi/theta/psi` 入力。出力は長さ 1 のスタックです。単一画像が必要な場合は下流で `stack.index` を使用してください。**method**（バッチのみ）: `fourier`（デフォルト）はボリュームの 3D FFT を 1 回計算し、角度ごとに向きのある中央スライスを抽出します — 箱サイズ ≥ 128 の密なバッチでは `real` より 20〜50 倍高速です。\n\nSPIDER相当: PJ 3Q  ·  関連項目: PJ 3F, PJ 3Q RR, PJ 3, PJ AT, PJ CYL, RT SQ"
+  },
+  "recon.sgd_init": {
+    "category": "再構成",
+    "doc": "**SPIDER コマンドではなく — 確率的勾配降下法による、最新の cryo-SPARC/RELION スタイルの ab-initio 3D 再構成です。** ボリュームをガウス雑音（σ=0.01）で初期化し、反復ごとに `batch_size` 個の粒子からなるランダムなミニバッチを選び、それぞれの角度で現在の V を順投影し、実験画像との L2 残差を計算し、逆投影した残差（勾配）を V から減算します。`eulers_csv` が空の場合、一様ランダムな角度が使用されます — これはストレステストとしてのみ意味があります。意味のある再構成を得るには既知/推定された姿勢を接続してください（合成デモの場合は VO EA から、または投影マッチングから）。反復ごとに `final_loss` が減少することを観察してください。返される `loss_history` はカンマ区切りのリストで、プロットできます。"
+  },
+  "recon.slice3d": {
+    "category": "再構成",
+    "doc": "3D 配列（実空間ボリュームまたは 3D フーリエ）から 2D 平面を抽出します。`axis` は主方向（tilt=0 のときスライスに垂直な方向）を選択します。`index = -1` は中心を選択します（フーリエの場合は DC 平面）。他の値は選択した軸へのインデックスとなります。`tilt_deg` は法線を二次軸周りに回転させることで、スライスを軸整列から傾けます（axis='z' または 'y' の場合は x̂、'x' の場合は ŷ）。Inspector はスライス位置のライブダイアグラムを描画し、実行前にプレビューできます。"
+  },
+  "recon.sum_axis": {
+    "category": "再構成",
+    "doc": "3D ボリュームを選択した軸に沿って合計し、2D 画像とします。`np.sum(volume, axis=…)` と等価です。投影の実空間版: 回転したボリュームを入力すると、任意の方向への投影が得られます。"
+  },
+  "recon.voea": {
+    "category": "再構成",
+    "doc": "球面パッチ上の準均一なオイラー角です。BP 3F の標準的な入力: eulers_csv を BP 3F の eulers_csv パラメータに接続します。`delta_theta` は角度密度を設定します。theta バンドあたりの phi ステップは sin(theta) で調整され、球面上で一様な密度を保ちます。`symmetry` は出力を選択した点群の非対称単位に制限します — 下流の BP 3F / BP CG / BP 32F で**同じ値**を使用すると、再構成時に投影が対称軸周りに複製されます。c1 = 全球、cN = phi ∈ [0, 360/N)、dN = cN + 上半球（theta ∈ [0, 90]）。\n\nSPIDER相当: VO EA  ·  関連項目: VO NEA, VO MD, VO RA, VO IA, AP SH, PJ 3Q"
+  },
+  "recon.vol_slice": {
+    "category": "再構成",
+    "doc": "3D ボリュームから 1 つの 2D 平面を抽出します。`index = -1` は中心スライス（N // 2）を選択します。それ以外の場合、指定された整数が選択した軸のインデックスとなります。`tilt_deg` は法線を二次軸周りに回転させることで、スライス平面を軸整列から傾けます（axis='z'/'y' の場合は x̂、'x' の場合は ŷ）。Tilt=0 は高速な軸整列パスで、それ以外はトライリニア補間を使用します。Inspector はこの説明の下にスライス位置/方向のライブダイアグラムを表示します。"
+  },
+  "stack.apply_align": {
+    "category": "スタック",
+    "doc": "AP SHC / AP SR が生成した CSV 形式を用いて、スタックの各フレームにフレームごとのアラインメント（回転 `phi` + 平行移動 `dy/dx` + `mirror`）を適用します。1 フレームにつき 1 行で、形式は `phi,0,0  # dy=<v> dx=<v> mirror=<0|1>` です。行数はスタックのフレーム数と一致する必要があります。デシメート済み/マスク済みスタックから得たアラインメントを、同じ粒子の高分解能または別の前処理コピーへ転送するのに使用します。"
+  },
+  "stack.as_sum": {
+    "category": "スタック",
+    "doc": "スタックのすべてのフレームを合計し（ピクセルごとの和）、フレーム間のピクセルごとの分散も出力します。`mean_of_variance` は分散画像の平均です（SPIDER AS の `avgoff` レジスタ）。合計ではなく平均が必要な場合は AS R、2 画像の場合は AS S を参照してください。\n\nSPIDER相当: AS  ·  関連項目: AS R"
+  },
+  "stack.asr": {
+    "category": "スタック",
+    "doc": "スタックの平均 + フレーム間のピクセルごとの分散を計算します。`two_subsets` モードではスタックをランダムに半分に分割し、2 つのサブセット平均を返します（FSC スタイルの比較用）。`seed` は分割を制御します（`two_subsets` でのみ使用）。\n\nSPIDER相当: AS R  ·  関連項目: AS S"
+  },
+  "stack.ass": {
+    "category": "スタック",
+    "doc": "スタックを平均し、オプションでピクセルごとの分散を計算します。average、variance、または両方（A / V / A V メニュー）を選択します。\n\nSPIDER相当: AS S  ·  関連項目: AS R"
+  },
+  "stack.build": {
+    "category": "スタック",
+    "doc": "2〜4 枚の画像を新しい先頭軸に沿ってスタックに結合します。得られたスタックを AS S / AP SHC / BP 3F / 分類に供給してください。"
+  },
+  "stack.collect": {
+    "category": "スタック",
+    "doc": "DO ループ用のアキュムレータです。これを DO コンテナ内に配置し、画像を接続すると、各反復でその画像が内部スタックに追加されます。オプションの `index` 入力により特定のスロットに書き込めます: `flow.do.i` を接続すると動作は `output_stack[i] = image` となり、スキップされた反復のギャップはゼロで埋められます。単純な追記順の収集には `index` を未接続のままにしてください。DO コンテナの外では、単一画像を長さ 1 のスタックとしてそのまま通します。"
+  },
+  "stack.filter": {
+    "category": "スタック",
+    "doc": "DO ループの類似物 — スタックの各フレームに FQ フィルタを適用します。fc は sharp / Gaussian 種で、temp は Fermi で、(fp, fs) は Butterworth / raised-cosine で使用されます（種ごとに関連するノブのみが意味を持ちます）。"
+  },
+  "stack.gather": {
+    "category": "スタック",
+    "doc": "i 番目のフレームが `references[indices[i]]` となるようなスタックを構築します。典型的な配線: `align.ap_m.ref_index` → `indices` と `recon.pj3q.stack` → `references` を接続し、粒子ごとの一致参照画像を `align.ap_m.aligned` と並べたスタックとして出力します。`indices_csv` は代替のテキスト入力で、1 行 1 整数を受け入れます（SPIDER スタイルの `assignments_csv` の最初の列は正しくパースされます）。`indices` が未接続のとき使用されます。範囲外のインデックスは明確なエラーを発生させ、誤配線されたパイプラインが無言でゴミを生成しないようにします。"
+  },
+  "stack.index": {
+    "category": "スタック",
+    "doc": "スタックの k 番目のフレームを 2D 画像として取り出します（インデックスはスタックサイズに対して剰余を取ります）。個々のフレームを検査するのに有用です。"
+  },
+  "stack.mean": {
+    "category": "スタック",
+    "doc": "3D 画像スタックをフレーム軸に沿って平均します。アラインメント済み粒子のセットに対する最もシンプルな「参照画像」です。\n\nSPIDER相当: AS R  ·  関連項目: AS S"
+  },
+  "stack.random_group_mean": {
+    "category": "スタック",
+    "doc": "入力スタックから `k × samples_per_group` 個のフレームをランダムに選び、`k` 個のグループごとの平均画像（`samples_per_group` 個のピックで構成される各グループにつき 1 枚）を出力します。反復的なマルチ参照分類の初期参照シードとして有用です。k 個の平均が互いに**異なる**ものとなるように `samples_per_group` は小さく（1〜5）保ってください — 大きなスタックの完全ランダム分割では k 個のほぼ同一な全体平均が得られ、ap_mr が分離するためのシグナルを持たなくなります。再サンプリングするには `seed` を変更してください。"
+  },
+  "stack.random_select": {
+    "category": "スタック",
+    "doc": "入力スタックから `n` 個のフレームをランダムに選び（デフォルトでは非復元抽出）、より小さなスタックとして出力します。`indices` は保持された元のフレームインデックスも報告します。`seed` はノードのドロップ時タイムスタンプで自動設定されるため、新しく配置された各ノードはシードを意識せずに独立したランダムサンプルを生成します。上書きすれば再現可能な抽出にロックできます。"
+  },
+  "stack.rotate": {
+    "category": "スタック",
+    "doc": "スタックのすべてのフレームを同じ `angle_deg` だけ回転します。単一画像の変種については RT を参照してください。`interpolation`: `nearest` / `linear` / `cubic`（デフォルト）/ `quintic`。"
+  },
+  "stack.select_by_class": {
+    "category": "スタック",
+    "doc": "スタックをフィルタリングし、クラス ID が `class_id` に一致するフレームのみに絞り込みます（`assignments_csv` の各行の最初の列 — align.ap_mr / ap_md が出力する形式）。SPIDER の SELECT docfile フィルタを反映します。stack.mean（= AS R）と組み合わせて 1 つのクラス平均を計算できます。このノードの K 個のコピーを stack.mean と stack.build に配線して、ap_mr の次の反復のための K 参照スタックを生成します。"
+  },
+  "stack.shift": {
+    "category": "スタック",
+    "doc": "スタックのすべてのフレームを同じ (dx, dy) だけ平行移動します。単一画像の変種については SH を参照してください。`interpolation`: `nearest` / `linear` / `cubic`（デフォルト）/ `quintic`。"
+  },
+  "stack.va": {
+    "category": "スタック",
+    "doc": "FS の 3D 版 — ボリュームの min / max / mean / sigma / sum および (nz, ny, nx) 次元を計算します。BP 3F / BP CG から得た再構成ボリュームを検査するためにスタックをフィードしてください。"
+  },
+  "stack.var": {
+    "category": "スタック",
+    "doc": "スタックの全フレームにわたるピクセルごとの分散です。明るいピクセルはフレームが一致しない箇所を示し、不均一性や不良フレームの検出に有用です。"
+  },
+  "stats.histogram": {
+    "category": "統計",
+    "doc": "ピクセル値のヒストグラムを計算し、棒グラフ画像としてレンダリングします。lo と hi がともに 0 の場合、範囲は実際の最小値/最大値を自動的にカバーします。それ以外の場合、ヒストグラムは [lo, hi] に制限されます。\n\nSPIDER相当: HI  ·  関連項目: HI R, HI T, HI TR, HI D, HI DR, HI M"
+  },
+  "stats.moments": {
+    "category": "統計",
+    "doc": "画像ごとのサマリー: 最小値、最大値、平均、標準偏差、合計、および画像次元 **nx, ny, nz**（2D 画像では nz=1）。正規化のチェック、不良フレームの検出、または形状スカラーを Calculator に供給するのに有用です — 例えば極座標画像から `nx` を接続して、ピーク位置（列）を度に変換する計算 `-P1 * 360 / P2` を行います。\n\nSPIDER相当: FS  ·  関連項目: FS M, FI, FI H, LI X, ST"
   }
 }
