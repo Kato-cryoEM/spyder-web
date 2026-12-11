@@ -3663,12 +3663,41 @@ def _fn_ctffind(image,
                            - 0.25 * Cs_A * lam ** 3 * R ** 4)
     ctf2_full = (-w1 * np.sin(gamma) - ac * np.cos(gamma)) ** 2
 
+    # CTFFIND-style diagnostic preview: left half = observed power spectrum
+    # (log-stretched, background-flattened); right half = theoretical CTF²
+    # at the best fit. A Thon-ring in the data lines up pixel-for-pixel
+    # against the model ring across the vertical seam when the fit is good.
+    # Both halves are normalised independently to [0, 1] so dynamic-range
+    # differences don't hide the ring structure on either side.
+    def _flatten_bg(im: np.ndarray) -> np.ndarray:
+        # Subtract the radial baseline so the oscillation stands out.
+        prof = np.bincount(r_int.ravel(), weights=im.ravel(),
+                           minlength=max_r) / counts
+        prof_bg = gaussian_filter1d(prof, sigma=max(3.0, max_r / 30.0))
+        return (im - prof_bg[np.clip(r_int, 0, max_r - 1)]).astype(np.float32)
+
+    def _unit(im: np.ndarray) -> np.ndarray:
+        lo, hi = float(im.min()), float(im.max())
+        if hi <= lo:
+            return np.zeros_like(im)
+        return ((im - lo) / (hi - lo)).astype(np.float32)
+
+    obs_disp = _unit(_flatten_bg(P))
+    theo_disp = _unit(_flatten_bg(ctf2_full.astype(np.float32)))
+
+    mid = nx_p // 2
+    diag = np.empty_like(obs_disp)
+    diag[:, :mid] = obs_disp[:, :mid]
+    diag[:, mid:] = theo_disp[:, mid:]
+    # Thin dark seam at the split so the two halves are visually obvious.
+    diag[:, mid:mid + 1] = 0.0
+
     return {
         "defocus_u_A":     float(defocus_u),
         "defocus_v_A":     float(defocus_v),
         "azimuth_deg":     float(azimuth_deg),
         "score":           float(best_score),
-        "theoretical_ctf2": d(ctf2_full.astype(np.float32)),
+        "theoretical_ctf2": d(diag.astype(np.float32)),
     }
 
 

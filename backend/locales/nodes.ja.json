@@ -198,7 +198,7 @@
   },
   "ctf.ctffind": {
     "category": "CTF",
-    "doc": "理論 CTF² を観測パワースペクトルにマッチさせて CTF デフォーカスを推定します。顕微鏡画像 (Thon リングが見える画像なら何でも可) を入力すると、ノードは **画像を小さな重なり合うウィンドウにタイル化し (既定 512² @ 50% オーバーラップ)、各ウィンドウに Hann 窓をかけ、全タイルの |FFT|² を平均化** (CTFFIND4 スタイルの前処理) してショットノイズを抑制してから動径平均を取ります。次に [defocus_min_A, defocus_max_A] のデフォーカス値を defocus_step_A 解像度で探索します。フィッティングは空間周波数リング [ring_min_frac, ring_max_frac] × Nyquist を使用します。fit_astigmatism='yes' に設定すると粗い (Δf_u, Δf_v, azimuth) グリッド精密化 (遅い) を行います。tile_size=0 でタイル化を無効化し、画像全体の単一 FFT を使用します (例: 小さな合成データでのテスト)。出力: defocus_u_A / defocus_v_A (Å、等方モードは defocus_u=defocus_v を返す)、azimuth_deg、score (正規化相互相関、0..1)、theoretical_ctf2 (2D 画像、タイルと同サイズ、観測パワースペクトルとの視覚的比較用)。標準顕微鏡: 300 kV / Cs 2.7 mm / amp_contrast 0.07–0.10 / pixel_A 1.0–2.0。"
+    "doc": "理論 CTF² を観測パワースペクトルにマッチさせて CTF デフォーカスを推定します。顕微鏡画像 (Thon リングが見える画像なら何でも可) を入力すると、ノードは**画像を小さな重なり合うウィンドウにタイル化し (既定 512² @ 50% オーバーラップ)、各ウィンドウに Hann 窓をかけ、全タイルの |FFT|² を平均化** (CTFFIND4 スタイルの前処理) してショットノイズを抑制してから動径平均を取ります。次に [defocus_min_A, defocus_max_A] のデフォーカス値を defocus_step_A 解像度で探索します。フィッティングは空間周波数リング [ring_min_frac, ring_max_frac] × Nyquist を使用します。fit_astigmatism='yes' に設定すると 粗い (Δf_u, Δf_v, azimuth) グリッド精密化 (遅い) を行います。tile_size=0 でタイル化を無効化し、画像全体の単一 FFT を使用します (例: 小さな合成データでのテスト)。\n\n出力: defocus_u_A / defocus_v_A (Å、等方モードは defocus_u=defocus_v を返す)、azimuth_deg、score (正規化相互相関、0..1)、および `theoretical_ctf2` — **CTFFIND 風の左右分割診断画像** で、左半分が観測パワースペクトル、右半分がベストフィットのデフォーカスにおける理論 CTF²、中央には細い暗い継ぎ目があります。フィットが良い顕微鏡画像では、Thon リングが継ぎ目を跨いでピクセル単位で一致します。標準顕微鏡: 300 kV / Cs 2.7 mm / amp_contrast 0.07–0.10 / pixel_A 1.0–2.0。"
   },
   "ctf.model": {
     "category": "CTF",

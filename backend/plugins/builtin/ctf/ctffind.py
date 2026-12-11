@@ -43,9 +43,11 @@ register(
       "disable tiling and use one whole-image FFT (e.g. for tests on small "
       "synthetic data). Outputs: defocus_u_A / defocus_v_A (Å, isotropic "
       "mode returns defocus_u=defocus_v), azimuth_deg, score (normalised "
-      "cross-correlation, 0..1), and theoretical_ctf2 (2D image, same "
-      "size as the tile, for visual comparison with the observed power "
-      "spectrum). Standard microscope: 300 kV / Cs 2.7 mm / amp_contrast "
-      "0.07–0.10 / pixel_A 1.0–2.0.",
+      "cross-correlation, 0..1), and `theoretical_ctf2` — a **CTFFIND-style "
+      "split diagnostic image**: left half is the observed power spectrum, "
+      "right half is the theoretical CTF² at the best-fit defocus, with a "
+      "thin dark seam at the midline. A well-fit micrograph shows Thon "
+      "rings lining up pixel-for-pixel across the seam. Standard microscope: "
+      "300 kV / Cs 2.7 mm / amp_contrast 0.07–0.10 / pixel_A 1.0–2.0.",
       _fn_ctffind),
 )
