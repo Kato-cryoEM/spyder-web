@@ -387,25 +387,32 @@ def encode_output(value: Any, kind: str | None = None,
                 "min": float(real.min()) if arr.size else None,
                 "max": float(real.max()) if arr.size else None,
             }
+        # An (H, W, 3) or (H, W, 4) uint8 array is an RGB(A) annotated
+        # preview (e.g. the CC map overlay produced by `align.peaks`), not
+        # a volume. Classifying it as a volume launches the Three.js viewer
+        # and shows meaningless three-slice stacks. Treat it as a 2D image.
+        is_rgb_image = (arr.ndim == 3
+                        and arr.shape[-1] in (3, 4)
+                        and arr.shape[0] != arr.shape[-1])
         png: str | None = None
-        if arr.ndim == 2:
+        if arr.ndim == 2 or is_rgb_image:
             png = (_phase_to_png_b64(arr)
-                   if kind == "phase" and not np.iscomplexobj(arr)
+                   if kind == "phase" and not np.iscomplexobj(arr) and arr.ndim == 2
                    else _image_to_png_b64(arr))
         elif arr.ndim == 3:
             # Centre-slice thumbnail so a 2D fallback is always available
             # (e.g. inline SpiderNode preview before Three.js initialises).
             png = _image_to_png_b64(arr)
         result: dict = {
-            "kind": "image" if arr.ndim == 2 else (
-                "volume" if arr.ndim == 3 else "array"),
+            "kind": ("image" if (arr.ndim == 2 or is_rgb_image)
+                     else ("volume" if arr.ndim == 3 else "array")),
             "shape": list(arr.shape),
             "dtype": str(arr.dtype),
             "png": png,
             "min": float(real.min()) if arr.size else None,
             "max": float(real.max()) if arr.size else None,
         }
-        if arr.ndim == 3 and arr.size > 0:
+        if arr.ndim == 3 and not is_rgb_image and arr.size > 0:
             raw, vshape, vmin, vmax = _downsample_volume_to_uint8(arr)
             result["volume_u8"] = base64.b64encode(raw).decode("ascii")
             result["volume_shape"] = vshape
