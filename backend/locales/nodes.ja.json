@@ -310,11 +310,11 @@
   },
   "ft.forward": {
     "category": "フーリエ",
-    "doc": "DCが幾何学的中心にプレシフトされた順方向 FFT です。ノードは入力形状に応じて出力の次元を合わせます:\n\n- **2D入力** → `fourier` ポート上で 2D FFT を出力します。\n- **3D入力** → `fourier3d` ポート上で 3D FFT を出力します。\n\n入力の次元に合った出力から配線してください — もう一方の出力は空のままになります。`ft.inverse` は対応する規約を適用するため、`ft.forward` → `ft.inverse` は恒等変換となります。\n\nSPIDER equivalent: FT  ·  See also: FF, FP, FQ, PW"
+    "doc": "DC が幾何学的中心にプレシフトされた順方向 FFT です。\n\n単一の `fourier` 出力が、2D入力の場合は 2D FFT を、3D入力の場合は 3D FFT をそのまま運びます — 次元を選ぶドロップダウンはありません。下流のノード (`ft.amplitude`, `ft.phase`, `ft.inverse` など) は どちらの形状も扱えます。`ft.inverse` は入力の ndim に合わせて `image` (2D) または `volume` (3D) の対応する実空間出力に送出するため、`ft.forward` → `ft.inverse` は恒等変換となります。\n\nSPIDER equivalent: FT  ·  See also: FF, FP, FQ, PW"
   },
   "ft.inverse": {
     "category": "フーリエ",
-    "doc": "`ft.forward` と対応する逆 FFT です。次元は接続された入力に従います:\n\n- **2D入力** を `fourier` に接続 → `image` 出力に 2D IFT を出力します。FTがクロップ / パディングされている場合は、`ny`/`nx` で出力形状を強制できます（0 = 自動推論）。\n- **3D入力** を `fourier3d` に接続 → `volume` 出力に 3D IFT を出力します。\n\n`ft.forward` と組み合わせることで、無損失のラウンドトリップが可能です。\n\nSPIDER equivalent: FT  ·  See also: FF, FP, FQ, PW"
+    "doc": "`ft.forward` と対になる逆 FFT です。単一の `fourier` 入力は 2D FT と 3D FT の双方を受け付け、ノードは入力の ndim によって出力先を選びます:\n\n- **2D入力** → `image` 出力に 2D IFT (最後の2軸に対して)。`ny`/`nx` を 指定すると FT がクロップ/パディングされていた場合でも出力形状を 強制できます (0 = 自動)。\n- **立方体状の 3D入力** → `volume` 出力に完全な 3D IFT。\n\n`ft.forward` と組み合わせるとロスなしの往復ができます。\n\nSPIDER equivalent: FT  ·  See also: FF, FP, FQ, PW"
   },
   "ft.log_amplitude": {
     "category": "フーリエ",
