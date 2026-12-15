@@ -101,6 +101,23 @@ export default function ChallengePanel({
         </div>
       )}
 
+      {/* If startChallenge threw before a session materialised, surface
+          the error standalone — otherwise the user sees "nothing happens"
+          because the challenge-panel block below only renders when a
+          session exists. */}
+      {state.error && !state.session && (
+        <div className="challenge-panel">
+          <h2 style={{ color: "#ff6b6b" }}>
+            {lang === "ja" ? "チャレンジを開始できませんでした" : "Could not start challenge"}
+          </h2>
+          <pre style={{
+            background: "#0b0c10", color: "#eee", fontSize: 11,
+            padding: 12, borderRadius: 4, whiteSpace: "pre-wrap",
+          }}>{state.error}</pre>
+          <button onClick={onEnd}>{lang === "ja" ? "閉じる" : "Close"}</button>
+        </div>
+      )}
+
       {state.session && (
         <div className="challenge-panel">
           <h2>🎯 {pick(state.session.title, lang)}</h2>
