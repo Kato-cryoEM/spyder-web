@@ -1,0 +1,46 @@
+{
+  "id": "motion_correction",
+  "title": "Motion correction — undo beam-induced drift",
+  "summary": "A 20-frame cryo-EM movie with beam-induced drift. Align frames to their running mean by cross-correlation and sum. Reveal the clean Siemens star hiding under the drift blur.",
+  "prompt": "On the canvas:\n  - `movie_stack` (20 frames, 128×128, a Siemens-star 'specimen' shifted by a smooth drift trajectory plus Gaussian noise)\n\nIndividual frames are visibly shifted; the naive mean (= `stack.mean(movie_stack)`) is drift-blurred. Build a graph that estimates each frame's shift, aligns, and sums — recovering the clean star.\n\n**Goal:** NCC ≥ 0.9 against the drift-free Siemens star (🔒 `clean_sum`).",
+  "fixtures": [
+    {
+      "name": "clean_sum",
+      "kind": "image",
+      "hide_output": true,
+      "judge_only": true,
+      "recipe": {
+        "sim_movie_clean": true,
+        "size": 128
+      }
+    },
+    {
+      "name": "movie_stack",
+      "kind": "image",
+      "recipe": {
+        "sim_movie_stack": true,
+        "size": 128,
+        "n_frames": 20,
+        "drift_amplitude": 6.0,
+        "noise_sigma": 0.5,
+        "seed": 42
+      }
+    }
+  ],
+  "allowed_nodes": [
+    "flow.do",
+    "flow.state",
+    "stack.index",
+    "stack.collect",
+    "stack.mean",
+    "align.cc",
+    "align.peaks",
+    "geom.shift"
+  ],
+  "answer_port": "image",
+  "compare_to": "clean_sum",
+  "metric": "ncc",
+  "pass_score": 0.9,
+  "hint": "Suggested pipeline (basic-commands only, one-pass version):\n\n  movie_stack ──> stack.mean  → initial_ref\n\n  ┌──[ flow.do(start=0, end=19, step=1) ]──────────────────────┐\n  │  movie_stack ──┐                                           │\n  │                ├── stack.index(index=i) → frame_i          │\n  │  flow.do.i ───┘                                            │\n  │                                                            │\n  │  frame_i ─┐                                                │\n  │           ├── align.cc(a=frame_i, b=initial_ref) → cc_i   │\n  │  ref ────┘                                                 │\n  │                                                            │\n  │  cc_i → align.peaks → (dy, dx)                             │\n  │                                                            │\n  │  frame_i ─┐                                                │\n  │           ├── geom.shift(dy=-dy, dx=-dx) → aligned_i      │\n  │  dy, dx ─┘                                                 │\n  │                                                            │\n  │  aligned_i → stack.collect → accumulate                   │\n  └────────────────────────────────────────────────────────────┘\n\n  stack.collect output → stack.mean → Submit\n\nTips:\n  - Wire `align.peaks.dy` / `.dx` scalar outputs into `geom.shift.dy` / `.dx` (with a sign flip — the CC peak gives the drift direction, you shift the OPPOSITE way to undo).\n  - Initial reference = raw `stack.mean(movie_stack)` works for one iteration. An iterative version (wrap the whole DO in another loop, updating the ref each pass) converges to higher NCC — try it after the one-pass version passes.\n  - `stack.index` needs its `index` param wired from `flow.do.i`.\n  - `align.cc` default `log_display=False` gives the raw CC (what you want). If it's True, peak positions still work but values are log-compressed.\n  - The `motion.correct` reference node implements exactly this pipeline internally — once you've solved it with basics, inspect its source to compare approaches.",
+  "order": 9
+}

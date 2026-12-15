@@ -87,6 +87,33 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         size = int(recipe.get("size", 64))
         n_turns = float(recipe.get("n_turns", 3.0))
         return _helix_3d(size, n_turns).astype(np.float32)
+    if "sim_movie_stack" in recipe or "sim_movie_clean" in recipe:
+        # Simulated cryo-EM movie fixtures for the motion-correction
+        # challenge. `sim_movie_stack` = noisy drift-blurred frames the
+        # student motion-corrects; `sim_movie_clean` = drift-free Siemens
+        # star (= the ideal sum, used by the judge).
+        from pyspider import testdata as _td
+        size = int(recipe.get("size", 128))
+        if "sim_movie_clean" in recipe:
+            # The ground-truth target IS just the clean specimen — the
+            # simulator anchors drift mean at zero, so a perfect motion
+            # correction returns exactly this image.
+            return _td.siemens_star(size, n_spokes=24).astype(np.float32)
+        # sim_movie_stack: defer to the plugin for consistent drift logic.
+        from pathlib import Path as _Path
+        import importlib.util
+        src = (_Path(__file__).resolve().parent
+               / "plugins" / "builtin" / "data" / "data_sim_movie.py")
+        spec = importlib.util.spec_from_file_location("_sim_movie_dyn", str(src))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod._fn_sim_movie(
+            size=size,
+            n_frames=int(recipe.get("n_frames", 20)),
+            drift_amplitude=float(recipe.get("drift_amplitude", 6.0)),
+            noise_sigma=float(recipe.get("noise_sigma", 0.5)),
+            seed=int(recipe.get("seed", 42)),
+        )["stack"].astype(np.float32)
     if "pdb_volume" in recipe:
         # Load a bundled PDB-derived density map from backend/bundled_data/betagal/.
         # `source` selects which .mrc file (allowlisted to the betagal/ folder
