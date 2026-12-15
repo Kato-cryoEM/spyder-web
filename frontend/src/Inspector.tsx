@@ -372,15 +372,46 @@ function OutputBlock({ name, out, savedPath }: {
   out: OutputPreview;
   savedPath?: string;
 }) {
-  // ndim-based preview: 1D → line plot, 2D → image, 3D → rotatable volume.
-  // No per-frame filmstrip or arrow navigation — use `stack.index` to peek
-  // at a specific slice when you need one.
+  // Dispatch: 1D → line plot, 2D → image, 3D volume → Three.js,
+  // 3D stack → filmstrip + frame arrows, scalar / doc → table.
+  const frames = out.frames ?? [];
+  const hasFrames = frames.length > 0;
+  const [selectedFrame, setSelectedFrame] = useState<number | null>(null);
+  const defaultFramePos = hasFrames ? Math.floor(frames.length / 2) : 0;
+  const framePos = (() => {
+    if (!hasFrames || selectedFrame == null) return defaultFramePos;
+    const i = frames.findIndex((f) => f.index === selectedFrame);
+    return i >= 0 ? i : defaultFramePos;
+  })();
+  const chosenFrame = hasFrames && selectedFrame != null
+    ? frames.find((f) => f.index === selectedFrame) ?? null
+    : null;
+  const bigPng = chosenFrame ? chosenFrame.png : out.png;
+  const stepFrame = (delta: number) => {
+    if (!hasFrames) return;
+    const next = Math.max(0, Math.min(frames.length - 1, framePos + delta));
+    setSelectedFrame(frames[next].index);
+  };
 
   return (
     <div className="preview">
       <div style={{ fontSize: 11, color: "var(--muted)",
                     display: "flex", alignItems: "center", gap: 6 }}>
         <span>{name}</span>
+        {hasFrames && (
+          <>
+            <button type="button" className="frame-nav"
+                    onClick={() => stepFrame(-1)}
+                    disabled={framePos <= 0}
+                    title="Previous frame (←)">◀</button>
+            <span>frame {chosenFrame ? chosenFrame.index : frames[defaultFramePos].index}
+              {" / "}{out.n_frames}</span>
+            <button type="button" className="frame-nav"
+                    onClick={() => stepFrame(+1)}
+                    disabled={framePos >= frames.length - 1}
+                    title="Next frame (→)">▶</button>
+          </>
+        )}
       </div>
 
       {out.volume_u8 && out.volume_shape && out.volume_range ? (
@@ -397,9 +428,25 @@ function OutputBlock({ name, out, savedPath }: {
           yRange={out.min != null && out.max != null
             ? [out.min, out.max] : null}
         />
-      ) : out.png ? (
-        <img alt={name} src={`data:image/png;base64,${out.png}`} />
+      ) : bigPng ? (
+        <img alt={name} src={`data:image/png;base64,${bigPng}`} />
       ) : null}
+
+      {hasFrames && (
+        <div className="filmstrip">
+          {frames.map((f) => (
+            <button key={f.index}
+                    className={"filmstrip-item"
+                      + (selectedFrame === f.index ? " active" : "")}
+                    onClick={() => setSelectedFrame(
+                      f.index === selectedFrame ? null : f.index)}
+                    title={`frame ${f.index}`}>
+              <img src={`data:image/png;base64,${f.png}`} alt={`f${f.index}`} />
+              <div className="filmstrip-idx">{f.index}</div>
+            </button>
+          ))}
+        </div>
+      )}
 
       {out.kind === "scalar" && (
         <div className="scalar">{String(out.value)}</div>

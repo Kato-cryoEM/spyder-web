@@ -357,14 +357,18 @@ def encode_output(value: Any, kind: str | None = None,
                   port_name: str = "") -> dict:
     """Return a JSON-friendly preview of a single port value.
 
-    **Ndim-based dispatch** — the port spec's ``kind`` no longer selects
-    the preview style. Instead:
+    **Dispatch rules** — ndim decides the 1D / 2D / 3D family, and the
+    port spec's ``kind`` refines 3D into 'stack of 2D images' versus
+    'volumetric density':
 
-      - 0-D (scalar array)      → scalar text
-      - 1-D array               → line plot
-      - 2-D array (real/complex)→ PNG image (HSV colour for complex)
-      - 3-D array               → rotatable Three.js volume  (+ centre-slice PNG)
-      - 4+D array               → shape summary only
+      - 0-D (scalar array)       → scalar text
+      - 1-D array                → line plot
+      - 2-D array (real/complex) → PNG image (HSV for complex)
+      - 3-D array
+          · kind=volume / fourier3d → rotatable Three.js (voxel cloud)
+          · otherwise              → filmstrip of per-frame PNG thumbs
+            (centre-slice PNG always attached as fallback)
+      - 4+D array                → shape summary only
 
     ``port_name`` is still used to guess column headers for CSV strings.
     """
@@ -403,20 +407,41 @@ def encode_output(value: Any, kind: str | None = None,
             # Centre-slice thumbnail so a 2D fallback is always available
             # (e.g. inline SpiderNode preview before Three.js initialises).
             png = _image_to_png_b64(arr)
+        # A 3D array is a volume if the source port said so OR if its
+        # shape looks cubic-ish (equal in all three dims within 2x), which
+        # catches the common 128³ EM density case even when the port is
+        # generically "image" kind. Otherwise it's a stack of 2D frames
+        # and the filmstrip view is more useful.
+        is_volumetric = (
+            arr.ndim == 3
+            and not is_rgb_image
+            and (
+                kind in ("volume", "fourier3d")
+                or (max(arr.shape) <= 2 * min(arr.shape))
+            )
+        )
+        is_stack = (arr.ndim == 3 and not is_rgb_image and not is_volumetric)
         result: dict = {
             "kind": ("image" if (arr.ndim == 2 or is_rgb_image)
-                     else ("volume" if arr.ndim == 3 else "array")),
+                     else ("volume" if is_volumetric
+                           else ("stack" if is_stack else "array"))),
             "shape": list(arr.shape),
             "dtype": str(arr.dtype),
             "png": png,
             "min": float(real.min()) if arr.size else None,
             "max": float(real.max()) if arr.size else None,
         }
-        if arr.ndim == 3 and not is_rgb_image and arr.size > 0:
+        if is_volumetric and arr.size > 0:
             raw, vshape, vmin, vmax = _downsample_volume_to_uint8(arr)
             result["volume_u8"] = base64.b64encode(raw).decode("ascii")
             result["volume_shape"] = vshape
             result["volume_range"] = [vmin, vmax]
+        elif is_stack and arr.size > 0:
+            # Per-frame PNG thumbnails (up to 32 samples) so the Inspector
+            # can render a filmstrip + arrow navigation. Centre-slice PNG
+            # is already in `png` for an inline node preview.
+            result["frames"] = _stack_frames_preview(arr)
+            result["n_frames"] = int(arr.shape[0])
         return result
     if isinstance(value, str):
         # Multi-row numeric CSV → render as a table (with column headers when

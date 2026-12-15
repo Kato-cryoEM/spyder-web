@@ -50,7 +50,7 @@ export interface StackFrame {
 }
 
 export interface OutputPreview {
-  kind: "image" | "volume" | "plot" | "array" | "scalar" | "doc" | "other";
+  kind: "image" | "volume" | "stack" | "plot" | "array" | "scalar" | "doc" | "other";
   shape?: number[];
   dtype?: string;
   png?: string | null;
@@ -65,6 +65,10 @@ export interface OutputPreview {
     /** Total sample count before downsampling. */
     n_total: number;
   };
+  /** Per-frame PNG thumbnails for stack outputs (up to 32 frames). */
+  frames?: StackFrame[];
+  /** Total number of frames in the stack (may be > frames.length). */
+  n_frames?: number;
   /** Downsampled 3D volume (raw uint8 bytes, base64). */
   volume_u8?: string;
   /** Shape of the downsampled volume: [nz, ny, nx]. */
