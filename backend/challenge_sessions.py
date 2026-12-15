@@ -96,7 +96,7 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         # The drift logic is inlined here (not imported from the plugin)
         # so the fixture builds reliably in the Pyodide bundle without
         # relying on a second plugin-loader pass.
-        from pyspider import testdata as _td
+        from spyder import testdata as _td
         from scipy import ndimage as _ndi
         size = int(recipe.get("size", 128))
         if "sim_movie_clean" in recipe:

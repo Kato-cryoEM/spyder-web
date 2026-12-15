@@ -16,7 +16,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from backend.plugin_api import register, N, Param, d
-from pyspider import testdata as _td
+from spyder import testdata as _td
 
 
 def _drift_trajectory(n_frames: int, seed: int, amplitude: float
