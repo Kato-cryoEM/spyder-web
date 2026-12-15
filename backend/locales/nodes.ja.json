@@ -523,5 +523,13 @@
   "stats.moments": {
     "category": "統計",
     "doc": "画像ごとのサマリー: 最小値、最大値、平均、標準偏差、合計、および画像次元 **nx, ny, nz**（2D 画像では nz=1）。正規化のチェック、不良フレームの検出、または形状スカラーを Calculator に供給するのに有用です — 例えば極座標画像から `nx` を接続して、ピーク位置（列）を度に変換する計算 `-P1 * 360 / P2` を行います。\n\nSPIDER相当: FS  ·  関連項目: FS M, FI, FI H, LI X, ST"
+  },
+  "motion.correct": {
+    "category": "モーション",
+    "doc": "cryo-EM ムービーの各フレームを走行平均の参照画像に対して相互相関でアライメントし、サブピクセル精度 (放物線フィット) でシフトを推定して補正・総和します。MotionCor / Unblur / RELION の motion correction の核となるパイプライン (パッチ分割・線量重み付けは含まない)。\n\n**`n_iterations`**: 反復回数。参照画像をシフト収束に応じて更新。2 回で十分なことが多い。\n**`search_cap`**: 1 反復あたりの最大シフト (画素)。異常な CC ピークがフレームをフレーム外へ押し出すのを防ぐ。\n\n出力:\n  • `aligned_stack` — ドリフト補正済みフレーム (入力と同形状)\n  • `summed`        — 補正後の総和画像 (2D)\n  • `shifts_csv`    — フレームごとの `dy,dx` を SPIDER docfile 風に出力\n\n`data.sim_movie` と組み合わせるとドリフトぼけが消える様子が観察できます。実データは `io.load_stack` でマルチページ TIFF を読み込んで配線してください。"
+  },
+  "data.sim_movie": {
+    "category": "データ",
+    "doc": "cryo-EM ムービー疑似データ: Siemens-star の 'specimen' が滑らかなランダムウォークのドリフト軌跡で平行移動し、各フレームにガウシアンショットノイズが加わったスタック。motion correction の練習用入力として設計されており、整列して総和すればクリーンな星型が復元されます。\n\n`drift_amplitude` は各軸の最大偏位 (画素)、`noise_sigma` は画像単位 (base image は [0, 1] スケール)。ドリフト軌跡の平均を (0, 0) にアンカーしているので、完璧なモーション補正の結果は元の Siemens star と完全一致します。"
   }
 }
