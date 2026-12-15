@@ -407,18 +407,15 @@ def encode_output(value: Any, kind: str | None = None,
             # Centre-slice thumbnail so a 2D fallback is always available
             # (e.g. inline SpiderNode preview before Three.js initialises).
             png = _image_to_png_b64(arr)
-        # A 3D array is a volume if the source port said so OR if its
-        # shape looks cubic-ish (equal in all three dims within 2x), which
-        # catches the common 128³ EM density case even when the port is
-        # generically "image" kind. Otherwise it's a stack of 2D frames
-        # and the filmstrip view is more useful.
+        # A 3D array is a volume ONLY when the source port says so
+        # (kind = volume / fourier3d). Everything else — including a
+        # 100-frame stack whose shape happens to be near-cubic — is a
+        # stack of 2D frames, which the filmstrip view renders more
+        # usefully than the Three.js voxel cloud.
         is_volumetric = (
             arr.ndim == 3
             and not is_rgb_image
-            and (
-                kind in ("volume", "fourier3d")
-                or (max(arr.shape) <= 2 * min(arr.shape))
-            )
+            and kind in ("volume", "fourier3d")
         )
         is_stack = (arr.ndim == 3 and not is_rgb_image and not is_volumetric)
         result: dict = {
