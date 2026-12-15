@@ -92,28 +92,41 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
         # challenge. `sim_movie_stack` = noisy drift-blurred frames the
         # student motion-corrects; `sim_movie_clean` = drift-free Siemens
         # star (= the ideal sum, used by the judge).
+        #
+        # The drift logic is inlined here (not imported from the plugin)
+        # so the fixture builds reliably in the Pyodide bundle without
+        # relying on a second plugin-loader pass.
         from pyspider import testdata as _td
+        from scipy import ndimage as _ndi
         size = int(recipe.get("size", 128))
         if "sim_movie_clean" in recipe:
-            # The ground-truth target IS just the clean specimen — the
-            # simulator anchors drift mean at zero, so a perfect motion
-            # correction returns exactly this image.
+            # Ground-truth = the clean specimen (drift anchored at mean 0
+            # so perfect motion correction returns exactly this image).
             return _td.siemens_star(size, n_spokes=24).astype(np.float32)
-        # sim_movie_stack: defer to the plugin for consistent drift logic.
-        from pathlib import Path as _Path
-        import importlib.util
-        src = (_Path(__file__).resolve().parent
-               / "plugins" / "builtin" / "data" / "data_sim_movie.py")
-        spec = importlib.util.spec_from_file_location("_sim_movie_dyn", str(src))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod._fn_sim_movie(
-            size=size,
-            n_frames=int(recipe.get("n_frames", 20)),
-            drift_amplitude=float(recipe.get("drift_amplitude", 6.0)),
-            noise_sigma=float(recipe.get("noise_sigma", 0.5)),
-            seed=int(recipe.get("seed", 42)),
-        )["stack"].astype(np.float32)
+        n_frames = int(recipe.get("n_frames", 20))
+        drift_amplitude = float(recipe.get("drift_amplitude", 6.0))
+        noise_sigma = float(recipe.get("noise_sigma", 0.5))
+        seed = int(recipe.get("seed", 42))
+        rng_d = np.random.default_rng(seed)
+        vel = rng_d.standard_normal((n_frames, 2)).astype(np.float32)
+        k = max(1, n_frames // 5)
+        kernel = np.ones(k, dtype=np.float32) / k
+        vel[:, 0] = np.convolve(vel[:, 0], kernel, mode="same")
+        vel[:, 1] = np.convolve(vel[:, 1], kernel, mode="same")
+        pos = np.cumsum(vel, axis=0)
+        pos -= pos.mean(axis=0)
+        peak = max(1e-6, float(np.max(np.abs(pos))))
+        pos = (pos * (drift_amplitude / peak)).astype(np.float32)
+        base = _td.siemens_star(size, n_spokes=24).astype(np.float32)
+        rng_n = np.random.default_rng(seed + 1)
+        frames = np.empty((n_frames, size, size), dtype=np.float32)
+        for i in range(n_frames):
+            dy, dx = float(pos[i, 0]), float(pos[i, 1])
+            shifted = _ndi.shift(base, (dy, dx), order=3,
+                                  mode="constant", cval=0.0)
+            noise = rng_n.standard_normal((size, size)).astype(np.float32) * noise_sigma
+            frames[i] = (shifted + noise).astype(np.float32)
+        return frames
     if "pdb_volume" in recipe:
         # Load a bundled PDB-derived density map from backend/bundled_data/betagal/.
         # `source` selects which .mrc file (allowlisted to the betagal/ folder
