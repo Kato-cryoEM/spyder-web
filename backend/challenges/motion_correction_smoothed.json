@@ -1,0 +1,59 @@
+{
+  "id": "motion_correction_smoothed",
+  "title": {
+    "en": "Motion correction + trajectory smoothing",
+    "ja": "モーション補正 + 軌跡スムージング"
+  },
+  "summary": {
+    "en": "Add polynomial-fit regularisation to the per-frame drift estimates. The smoothed trajectory enforces the physical continuity of beam-induced motion and makes the final sum robust to shot noise.",
+    "ja": "各フレームの CC で得られるドリフト推定値に多項式フィットで時間的平滑化をかけます。滑らかな軌跡制約でビーム誘起モーションの物理的連続性を課し、ショットノイズに対して総和をロバストにします。"
+  },
+  "prompt": {
+    "en": "Same movie stack as Challenge 9 (20 frames, Siemens-star with drift + noise). Your pipeline must do **two things that Challenge 9 does not require**:\n\n  1. Estimate per-frame CC shifts (`align.cc_shift` wrapped in a DO loop; `stack.collect` of its `dy`/`dx` outputs accumulates the raw trajectory).\n  2. **Smooth the raw trajectory** with `math.polyfit_smooth` (order 3) with `zero_mean = on` — the zero-mean flag collapses the global-translation ambiguity, matching what `motion.correct` does internally.\n\nApply the SMOOTHED shifts (not the raw ones) to the original frames via a second DO loop, then sum.\n\n**Goal:** NCC ≥ 0.9 against the drift-free Siemens star (🔒 `clean_sum`). This mirrors stage 2 of real `motion.correct`.",
+    "ja": "Challenge 9 と同じムービースタック (20 フレーム、ドリフト + ノイズ付き Siemens star)。あなたのパイプラインは **Challenge 9 では不要だった 2 つの追加ステップ** を含む必要があります:\n\n  1. 各フレームの CC シフト推定を DO ループで回し、`align.cc_shift` の `dy`/`dx` 出力を `stack.collect` で蓄積して生の軌跡を得る。\n  2. **`math.polyfit_smooth` (order=3, `zero_mean = on`) で生軌跡を平滑化** する — zero_mean フラグが大域並進の曖昧性を解消 (`motion.correct` が内部で行う処理と同じ)。\n\n平滑化された (生ではなく) シフトを 2 つ目の DO ループで原フレームに適用し、総和。\n\n**ゴール**: ドリフトのない Siemens star (🔒 `clean_sum`) に対して NCC ≥ 0.9。これが `motion.correct` のステージ 2 を再現する内容です。"
+  },
+  "fixtures": [
+    {
+      "name": "clean_sum",
+      "kind": "image",
+      "hide_output": true,
+      "judge_only": true,
+      "recipe": {
+        "sim_movie_clean": true,
+        "size": 128
+      }
+    },
+    {
+      "name": "movie_stack",
+      "kind": "image",
+      "recipe": {
+        "sim_movie_stack": true,
+        "size": 128,
+        "n_frames": 20,
+        "drift_amplitude": 6.0,
+        "noise_sigma": 0.5,
+        "seed": 42
+      }
+    }
+  ],
+  "allowed_nodes": [
+    "flow.do",
+    "flow.state",
+    "stack.index",
+    "stack.collect",
+    "stack.mean",
+    "align.cc_shift",
+    "math.polyfit_smooth",
+    "arith.neg",
+    "geom.shift"
+  ],
+  "answer_port": "image",
+  "compare_to": "clean_sum",
+  "metric": "ncc",
+  "pass_score": 0.9,
+  "hint": {
+    "en": "Suggested pipeline (two-pass):\n\n  movie_stack ──> stack.mean  → initial_ref\n\n  ┌──[ P1 · flow.do(0..19) — estimate per-frame shifts ]────────┐\n  │  stack.index(movie_stack, i) → frame_i                       │\n  │  align.cc_shift(a=frame_i, b=initial_ref) → (dy_i, dx_i)    │\n  │  stack.collect(dy_i) → dy_raw                                │\n  │  stack.collect(dx_i) → dx_raw                                │\n  └──────────────────────────────────────────────────────────────┘\n\n  dy_raw → math.polyfit_smooth(order=3, zero_mean=on) → dy_smooth\n  dx_raw → math.polyfit_smooth(order=3, zero_mean=on) → dx_smooth\n\n  ┌──[ P2 · flow.do(0..19) — apply smoothed shifts ]────────────┐\n  │  stack.index(movie_stack, i) → frame_i                       │\n  │  stack.index(dy_smooth, i)   → dy_i (scalar)                 │\n  │  stack.index(dx_smooth, i)   → dx_i                          │\n  │  arith.neg(dy_i) → ndy    (shift the OPPOSITE way to undo)  │\n  │  arith.neg(dx_i) → ndx                                      │\n  │  geom.shift(frame_i, dy=ndy.out, dx=ndx.out) → aligned_i    │\n  │  stack.collect(aligned_i)                                    │\n  └──────────────────────────────────────────────────────────────┘\n\n  stack.collect → stack.mean → Submit\n\nKey points:\n  • **`arith.neg` output port is `out`** (not `image`) — wire `ndy.out → geom.shift.dy`, NOT `ndy.image`.\n  • `stack.collect` happily accumulates scalar inputs (0-D arrays) into a 1-D array across DO iterations.\n  • `stack.index` on a 1-D array returns a scalar at position `i`.\n  • `math.polyfit_smooth` with `zero_mean = on` removes the global offset ambiguity, so the summed image lands on the base image's canvas position (= what `clean_sum` is).\n  • Without smoothing, per-frame CC gives a shift of the frame relative to the (drift-blurred) running mean — those raw values + zero-mean subtraction still work, but the polynomial fit also absorbs per-frame shot-noise.\n  • You don't need an outer DO loop here — one pass of this pipeline already reaches NCC > 0.95.",
+    "ja": "想定パイプライン (2 パス):\n\n  movie_stack ──> stack.mean  → initial_ref\n\n  ┌──[ P1 · flow.do(0..19) — 各フレームのシフト推定 ]────────────┐\n  │  stack.index(movie_stack, i) → frame_i                       │\n  │  align.cc_shift(a=frame_i, b=initial_ref) → (dy_i, dx_i)    │\n  │  stack.collect(dy_i) → dy_raw                                │\n  │  stack.collect(dx_i) → dx_raw                                │\n  └──────────────────────────────────────────────────────────────┘\n\n  dy_raw → math.polyfit_smooth(order=3, zero_mean=on) → dy_smooth\n  dx_raw → math.polyfit_smooth(order=3, zero_mean=on) → dx_smooth\n\n  ┌──[ P2 · flow.do(0..19) — 平滑化シフトを適用 ]────────────────┐\n  │  stack.index(movie_stack, i) → frame_i                       │\n  │  stack.index(dy_smooth, i)   → dy_i (スカラー)               │\n  │  stack.index(dx_smooth, i)   → dx_i                          │\n  │  arith.neg(dy_i) → ndy    (打ち消す方向にシフトするため負符号)│\n  │  arith.neg(dx_i) → ndx                                      │\n  │  geom.shift(frame_i, dy=ndy.out, dx=ndx.out) → aligned_i    │\n  │  stack.collect(aligned_i)                                    │\n  └──────────────────────────────────────────────────────────────┘\n\n  stack.collect → stack.mean → 送信\n\n要点:\n  • **`arith.neg` の出力ポートは `out`** (`image` ではない) — `ndy.out → geom.shift.dy` に配線すること。\n  • `stack.collect` は DO ループ内で**スカラー入力** (0-D 配列) を**1-D 配列**として蓄積します。\n  • `stack.index` は 1-D 配列に対して位置 `i` のスカラーを返します。\n  • `math.polyfit_smooth` の `zero_mean = on` が大域並進の曖昧性を消して、総和画像を元画像のキャンバス位置 (= `clean_sum` の位置) に揃えます。\n  • 平滑化なしだと per-frame CC が (ドリフトぼけの) 走行平均に対するシフトを返すだけで、そのままだとノイズに弱い。多項式フィットがノイズを吸収しつつ物理的に滑らかな軌跡に戻します。\n  • 外側 DO ループは不要 — このパイプラインの 1 パスで NCC > 0.95 に到達します。"
+  },
+  "order": 10
+}

@@ -535,5 +535,13 @@
   "data.noise": {
     "category": "データ",
     "doc": "ノイズを生成 or 加算する単一ノード。\n\n**生成モード** (`image` 未配線): サイズ (ny, nx) のノイズ画像を出力 — SPIDER の `MK` 相当。\n\n**加算モード** (`image` 配線あり): 入力の全画素にノイズを加算 — SPIDER の `AN` / `NO` 相当。2D / スタック / ボリュームいずれにも透過的に対応 (1 ボクセル 1 独立サンプル)。\n\n分布:\n  • `gauss`   — N(mean, sigma)\n  • `uniform` — U(mean − sigma, mean + sigma)\n  • `poisson` — ゼロ平均のショットノイズ。加算モードでは λ = max(input, 0) を画素ごとに (Poisson 分散 = 信号、カウントデータに適切)。生成モードでは λ = `lam` の定数。\n\n`seed` を固定すればグラフの再実行が決定的になる (seed を変えると別のリアライゼーション)。"
+  },
+  "math.polyfit_smooth": {
+    "category": "数学",
+    "doc": "1 次元の系列 (shape (N,) または 2 次元 (N, K) の各列) に `order` 次の多項式をフィットして、同じ点で評価した平滑化系列を返す。2 次元入力は各列独立に平滑化されるので (N, 2) の `(dy, dx)` 系列は 1 呼び出しで済む。\n\n`zero_mean = on` で出力の平均を 0 に揃える (大域並進曖昧性の解消、`motion.correct` 相当)。\n\nフレーム軸は内部で [-1, 1] に正規化されるので、長い系列でも polyfit が well-conditioned。order は最大 `n_samples - 1` に自動クランプ。\n\n**モーション補正用途**: DO ループ内で `align.peaks.dy` を `stack.collect` に流して per-frame CC シフトを 1-D 配列に蓄積 → このノードに食わせて物理的に滑らかな軌跡を復元 → 2 つ目の DO ループで `geom.shift` で再適用。MotionCor2 / Unblur がショットノイズ下でロバストにしている核。"
+  },
+  "align.cc_shift": {
+    "category": "相関",
+    "doc": "直接 CC で並進シフト推定 (1 ノード版)。2 枚の 2-D 画像を受け取り、`b` を `a` に合わせる (dy, dx) を出力 (`ndi.shift(b, (-dy, -dx))` で位置合わせ)。サブピクセル精度は放物線フィット。\n\n`align.cc + align.peaks` を直列に組んだのと等価だが、直接 argmax + 放物線フィット (`motion.correct` 内部の `_xcorr_peak` と同じ) を使うので、CC ピークが隣接 2 ピクセルにまたがったとき (strict local-max tie-break が主峰を取り逃がすケース) でもロバスト。\n\nモーション補正チャレンジで CC + peaks + 符号反転 + shift の 4 ノードを `.dy` / `.dx` だけ欲しいケースに代替できる。"
   }
 }
