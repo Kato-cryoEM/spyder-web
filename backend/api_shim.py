@@ -80,9 +80,12 @@ def list_tutorials_json() -> str:
             except (OSError, json.JSONDecodeError) as e:
                 errors.append({"file": str(f), "error": str(e)})
                 continue
+            # `title` may be a plain string (legacy) OR a {lang: str} dict
+            # (post-i18n migration). Both are valid; the frontend's pick()
+            # helper handles each form.
             if not (isinstance(obj, dict)
                     and isinstance(obj.get("id"), str)
-                    and isinstance(obj.get("title"), str)
+                    and isinstance(obj.get("title"), (str, dict))
                     and isinstance(obj.get("steps"), list)):
                 errors.append({"file": str(f),
                                "error": "missing id / title / steps"})
