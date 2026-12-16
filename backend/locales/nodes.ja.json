@@ -531,5 +531,9 @@
   "data.sim_movie": {
     "category": "データ",
     "doc": "cryo-EM ムービー疑似データ: Siemens-star の 'specimen' が滑らかなランダムウォークのドリフト軌跡で平行移動し、各フレームにガウシアンショットノイズが加わったスタック。motion correction の練習用入力として設計されており、整列して総和すればクリーンな星型が復元されます。\n\n`drift_amplitude` は各軸の最大偏位 (画素)、`noise_sigma` は画像単位 (base image は [0, 1] スケール)。ドリフト軌跡の平均を (0, 0) にアンカーしているので、完璧なモーション補正の結果は元の Siemens star と完全一致します。"
+  },
+  "data.noise": {
+    "category": "データ",
+    "doc": "ノイズを生成 or 加算する単一ノード。\n\n**生成モード** (`image` 未配線): サイズ (ny, nx) のノイズ画像を出力 — SPIDER の `MK` 相当。\n\n**加算モード** (`image` 配線あり): 入力の全画素にノイズを加算 — SPIDER の `AN` / `NO` 相当。2D / スタック / ボリュームいずれにも透過的に対応 (1 ボクセル 1 独立サンプル)。\n\n分布:\n  • `gauss`   — N(mean, sigma)\n  • `uniform` — U(mean − sigma, mean + sigma)\n  • `poisson` — ゼロ平均のショットノイズ。加算モードでは λ = max(input, 0) を画素ごとに (Poisson 分散 = 信号、カウントデータに適切)。生成モードでは λ = `lam` の定数。\n\n`seed` を固定すればグラフの再実行が決定的になる (seed を変えると別のリアライゼーション)。"
   }
 }
