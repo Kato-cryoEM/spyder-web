@@ -543,5 +543,13 @@
   "align.cc_shift": {
     "category": "相関",
     "doc": "直接 CC で並進シフト推定 (1 ノード版)。2 枚の 2-D 画像を受け取り、`b` を `a` に合わせる (dy, dx) を出力 (`ndi.shift(b, (-dy, -dx))` で位置合わせ)。サブピクセル精度は放物線フィット。\n\n`align.cc + align.peaks` を直列に組んだのと等価だが、直接 argmax + 放物線フィット (`motion.correct` 内部の `_xcorr_peak` と同じ) を使うので、CC ピークが隣接 2 ピクセルにまたがったとき (strict local-max tie-break が主峰を取り逃がすケース) でもロバスト。\n\nモーション補正チャレンジで CC + peaks + 符号反転 + shift の 4 ノードを `.dy` / `.dx` だけ欲しいケースに代替できる。"
+  },
+  "motion.patch_correct": {
+    "category": "モーション",
+    "doc": "パッチ (ローカル) モーション補正ステップのみを単体で実行するノード — MotionCor2 がグローバル補正の後にかける差別化要素。\n\n**前提**: 入力は既にグローバル補正済みのスタック (Challenge 10 のパイプラインの出力など)。\n\n**処理**:\n  1. 各フレームを `patch_n × patch_n` セルに分割。\n  2. 各セルを走行平均の同位置セルと CC、サブピクセル精度でピーク推定。\n  3. 各パッチ位置の (dy, dx) 軌跡を `smooth_order` 次多項式で時間方向スムージング。\n  4. (patch_n × patch_n) の変位グリッドを bilinear 内挿で画像密度まで拡大 → フレームごとの密な変位場。\n  5. 1 回の `map_coordinates` で各フレームを変位場でワープ (補間は 1 回のみ)。\n\nステップ・バイ・ステップのモーション補正チャレンジで、Challenge 10 の大域補正パイプラインの後ろに 1 ノードで追加できる設計。"
+  },
+  "filter.dose_weighted_sum": {
+    "category": "フィルタ",
+    "doc": "Grant & Grigorieff (2015) のドーズ重み付き総和。各フレームが周波数依存の重みで寄与し、後フレームは高周波 k で急速に減衰 (放射線損傷の critical-dose 曲線に一致)。\n\n**式**:\n    N_c(k) = 0.245 · k^-1.665 + 2.81  (e/Å²)\n    q_i(k) = exp(-d_i / (2 · N_c(k)))\n    F̂(k)  = Σ q_i(k) · F_i(k) / Σ q_i(k)\n\nモーション補正パイプライン最後の `stack.mean` の置換として使う。`apix` (Å/pixel) と `dose_per_frame` (e/Å²) の物理スケールが必要 — これなしだと重みは意味を持たない。同じアライメント済みスタックの素の平均と比較するとドーズ重みがどこで効くか見える。"
   }
 }

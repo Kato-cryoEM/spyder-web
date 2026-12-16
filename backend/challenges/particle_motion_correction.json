@@ -1,16 +1,16 @@
 {
   "id": "particle_motion_correction",
   "title": {
-    "en": "Motion correction on a realistic particle movie (2k × 2k)",
-    "ja": "リアルな粒子ムービーのモーション補正 (2k × 2k)"
+    "en": "Patch motion correction — build it step by step",
+    "ja": "パッチモーション補正 — ステップバイステップで組み立てる"
   },
   "summary": {
-    "en": "A realistic cryo-EM movie: 40 β-gal projections scattered across a 2048×2048 field, 8 frames with smooth translational drift, small global rotation, spatially-varying patch motion, and Gaussian shot noise. Apply motion correction and reach the clean sum.",
-    "ja": "リアルな cryo-EM ムービー: 2048×2048 のフィールドに散らばった 40 個の β-gal 投影、8 フレーム、滑らかな並進ドリフト + 微小な大域回転 + 空間不均一なパッチモーション + ガウシアンショットノイズ。モーション補正を適用してクリーン和に到達してください。"
+    "en": "A realistic particle movie with global drift, slight global rotation, and spatially-varying patch motion. Build the full MotionCor-style pipeline in explicit stages: (1) per-frame CC, (2) polynomial trajectory smoothing, (3) apply global shifts, (4) patch (local) motion refine. Each stage is one visible node — no black-box `motion.correct`.",
+    "ja": "大域ドリフト + 微小な大域回転 + 空間不均一パッチモーションを含むリアルな粒子ムービー。MotionCor 系パイプラインの各段 ((1) フレームごとの CC、(2) 多項式軌跡スムージング、(3) 大域シフト適用、(4) パッチ (ローカル) モーション精密化) を全部ノードで組み立てます。ブラックボックスの `motion.correct` 使用不可。"
   },
   "prompt": {
-    "en": "On the canvas: `movie_stack` — a 2048 × 2048 × 8 cryo-EM movie synthesised from 40 β-galactosidase (PDB:1JZ8) projections placed at random positions on the field. Each frame suffers\n\n  • smooth translational drift (zero-mean, up to ±20 px)\n  • a tiny global rotation (< 0.5°, zero-mean)\n  • **spatially-varying patch motion** (local displacements of ±20 px that differ across the field of view)\n  • Gaussian shot noise (σ ≈ 0.4)\n\nThe palette is intentionally narrow: wire the movie through `motion.correct` and submit its `summed` output. Try with and without `patch_n` to compare — realistic cryo-EM data is where the patch (local) correction step earns its keep.\n\n**Goal:** NCC ≥ 0.93 against 🔒 `clean_sum` (the drift-free, noise-free micrograph).",
-    "ja": "キャンバスには `movie_stack` — 2048×2048×8 の cryo-EM ムービー。40 個の β-ガラクトシダーゼ (PDB:1JZ8) 投影がフィールド上のランダム位置に配置され、各フレームは:\n\n  • 滑らかな並進ドリフト (平均 0、±20 px まで)\n  • 微小な大域回転 (< 0.5°、平均 0)\n  • **空間不均一なパッチモーション** (視野内で局所位置ごとに異なる ±20 px の変位)\n  • ガウシアンショットノイズ (σ ≈ 0.4)\n\nを受けます。パレットは意図的に絞ってあり、ムービーを `motion.correct` に通して `summed` 出力を送信するだけ。`patch_n` の有無で結果を比較してみてください — リアルな cryo-EM データでこそ patch (ローカル) 補正の真価が出ます。\n\n**ゴール**: 🔒 `clean_sum` (ドリフトなし・ノイズなしのマイクログラフ) に対して NCC ≥ 0.93。"
+    "en": "On the canvas: `movie_stack` — 1024 × 1024 × 8 particle movie (30 β-gal projections scattered, smooth translational drift ±15 px, tiny global rotation, patch motion ±25 px, moderate shot noise).\n\nBuild the full motion-correction algorithm from primitives — four explicit stages:\n\n  **Stage 1 — Estimate per-frame global shifts**\n    DO loop over frames → `align.cc_shift(frame_i, running_mean)` → `stack.collect` the `dy` and `dx` scalars into 1-D arrays `dy_raw` / `dx_raw`.\n\n  **Stage 2 — Smooth the trajectory**\n    `math.polyfit_smooth(dy_raw, order=3, zero_mean=on)` → `dy_smooth` (and same for `dx`). Zero-mean collapses the global-translation ambiguity.\n\n  **Stage 3 — Apply global shifts to original frames**\n    DO loop over frames → `stack.index` the smoothed `dy_i`/`dx_i` → `arith.neg` → `geom.shift(frame_i, -dy_i, -dx_i)` → `stack.collect` → **globally-aligned stack**.\n\n  **Stage 4 — Patch (local) motion refine** ★ NEW ★\n    `motion.patch_correct(globally_aligned_stack, patch_n=5, smooth_order=2)` → fully-aligned stack. This is one node that encapsulates the patch-wise step of MotionCor2 (tile, per-patch CC, temporal smoothing, bilinear-upsampled warp).\n\n  **Final sum**: `stack.mean` → Submit.\n\n**Goal:** NCC ≥ 0.95 against 🔒 `clean_sum`. Global alone sits at ~0.95; adding patch pushes it higher.",
+    "ja": "キャンバスには `movie_stack` — 1024 × 1024 × 8 の粒子ムービー (30 個の β-gal 投影がランダム配置、滑らかな並進ドリフト ±15 px、微小な大域回転、パッチモーション ±25 px、中程度のショットノイズ)。\n\nモーション補正アルゴリズム全体をプリミティブから組み立てる — 明示的な 4 段階:\n\n  **ステージ 1 — フレームごとの大域シフト推定**\n    フレーム DO ループ → `align.cc_shift(frame_i, running_mean)` → `stack.collect` でスカラー `dy` / `dx` を 1 次元配列 `dy_raw` / `dx_raw` に蓄積。\n\n  **ステージ 2 — 軌跡の多項式スムージング**\n    `math.polyfit_smooth(dy_raw, order=3, zero_mean=on)` → `dy_smooth` (dx も同様)。`zero_mean` で大域並進の曖昧性を消す。\n\n  **ステージ 3 — 原フレームに大域シフトを適用**\n    フレーム DO ループ → `stack.index` で平滑化した `dy_i`/`dx_i` を取り出し → `arith.neg` → `geom.shift(frame_i, -dy_i, -dx_i)` → `stack.collect` → **大域補正済みスタック**。\n\n  **ステージ 4 — パッチ (ローカル) モーション精密化** ★ 新ステップ ★\n    `motion.patch_correct(globally_aligned_stack, patch_n=5, smooth_order=2)` → 完全補正済みスタック。MotionCor2 のパッチステップ (タイル分割 → パッチごと CC → 時間方向スムージング → bilinear 内挿で密な変位場 → ワープ) を 1 ノードで提供。\n\n  **最終総和**: `stack.mean` → 送信。\n\n**ゴール**: 🔒 `clean_sum` に対して NCC ≥ 0.95。大域補正のみで ~0.95 ギリギリ、パッチ補正を重ねると上がる。"
   },
   "fixtures": [
     {
@@ -20,8 +20,8 @@
       "judge_only": true,
       "recipe": {
         "particle_movie_clean": true,
-        "size": 2048,
-        "n_particles": 40,
+        "size": 1024,
+        "n_particles": 30,
         "seed": 42
       }
     },
@@ -30,29 +30,37 @@
       "kind": "image",
       "recipe": {
         "particle_movie_stack": true,
-        "size": 2048,
+        "size": 1024,
         "n_frames": 8,
-        "n_particles": 40,
+        "n_particles": 30,
         "apix_A": 2.0,
-        "drift_amplitude": 20.0,
+        "drift_amplitude": 15.0,
         "rotation_amplitude": 0.3,
-        "patch_amplitude": 20.0,
-        "noise_sigma": 0.4,
+        "patch_amplitude": 25.0,
+        "noise_sigma": 0.3,
         "seed": 42
       }
     }
   ],
   "allowed_nodes": [
-    "motion.correct",
-    "stack.mean"
+    "flow.do",
+    "flow.state",
+    "stack.index",
+    "stack.collect",
+    "stack.mean",
+    "align.cc_shift",
+    "math.polyfit_smooth",
+    "arith.neg",
+    "geom.shift",
+    "motion.patch_correct"
   ],
   "answer_port": "image",
   "compare_to": "clean_sum",
   "metric": "ncc",
-  "pass_score": 0.93,
+  "pass_score": 0.95,
   "hint": {
-    "en": "Fastest path to the pass threshold:\n\n  movie_stack → motion.correct(n_iterations=2, smooth_order=3) → summed → Submit\n\n`motion.correct` already does the hard parts: per-frame CC, sub-pixel peak refinement, polynomial trajectory smoothing (= Challenge 10 step 2), and optional patch (local) motion correction.\n\nExperiment to see where each ingredient earns its keep:\n  • Set `patch_n = 0` (default, global rigid only) and read the NCC score the judge reports.\n  • Then set `patch_n = 5` or `7` and compare — on this 2k field with spatially-varying motion, patch correction typically picks up another ~0.01–0.02 NCC.\n  • `dose_weight = on` with `apix = 2.0` and `dose_per_frame ≈ 1.0` (e/Å²) adds the Grant–Grigorieff dose filter. Not critical to pass, but useful to see.\n  • Raising `n_iterations` to 3–4 helps when noise is high; for this fixture 2 iterations converge.\n\nPerformance note: a 2048 × 2048 × 8 stack is ~130 MB in Pyodide. motion.correct runs in 10–20 s depending on patch_n. Be patient on the first run.\n\nIf you want to peek at the data: a raw `stack.mean` of `movie_stack` gives NCC ≈ 0.9 against the target — drift already blurs the sum but most particles are still visible.",
-    "ja": "合格ラインへの最速ルート:\n\n  movie_stack → motion.correct(n_iterations=2, smooth_order=3) → summed → 送信\n\n`motion.correct` がすでに全処理を内包しています: per-frame CC、サブピクセルピーク、多項式軌跡スムージング (= Challenge 10 のステップ 2)、オプションのパッチ (ローカル) モーション補正。\n\n各要素の効き方を試してみてください:\n  • `patch_n = 0` (デフォルト、グローバル剛体のみ) で判定スコア確認。\n  • 次に `patch_n = 5` や `7` を試して比較 — 2k フィールドの空間不均一モーションではパッチ補正が +0.01〜0.02 の NCC を稼ぐことが多い。\n  • `dose_weight = on` + `apix = 2.0` + `dose_per_frame ≈ 1.0` (e/Å²) で Grant–Grigorieff ドーズフィルタを追加。合格には不要だが体感用。\n  • `n_iterations` を 3–4 に上げるとノイズが高いときに効く。本 fixture は 2 回で収束。\n\nパフォーマンス注記: 2048×2048×8 スタックは Pyodide で ~130 MB。motion.correct は patch_n に応じて 10–20 秒かかります。初回は我慢。\n\nデータを覗く: `movie_stack` の素の `stack.mean` でも NCC ≈ 0.9 — ドリフトで総和はぼけるが粒子は見えるレベル。"
+    "en": "This challenge mirrors `motion.correct` BUT you build every stage explicitly — you can't fall back to the all-in-one node.\n\n**Stages 1-3 are identical to Challenge 10** (CC → collect → polyfit_smooth → apply). If you cleared Challenge 10, start by pasting the same graph.\n\n**Stage 4 (new)** — wire the `stack` output of your Stage-3 `stack.collect` straight into `motion.patch_correct.stack`. Default `patch_n = 5` is a good start; try 7 for a denser grid. Output `stack` is the final locally-aligned frames; feed it to `stack.mean` to get the summed image.\n\nSanity checks:\n  • After Stage 3 alone (= Challenge 10 answer) the NCC should be ~0.95. If much lower, verify `arith.neg` output port is `out` (not `image`) and `zero_mean = on` on the two polyfit nodes.\n  • Stage 4 adds ~0.001–0.01 NCC on this fixture — a small but genuine lift. You can observe the patch displacements visually: temporarily wire `motion.patch_correct`'s output to the Inspector and compare to the Stage-3 output.\n  • The whole pipeline runs in ~2 seconds on a 1024 × 1024 × 8 stack.",
+    "ja": "このチャレンジは `motion.correct` と同じアルゴリズムを**全ステージ自分で組み立てる**もの — 一発ノードは使えません。\n\n**ステージ 1-3 は Challenge 10 と全く同じ** (CC → collect → polyfit_smooth → apply)。Challenge 10 をクリア済みなら、同じグラフを貼り付けて始めてください。\n\n**ステージ 4 (新)** — ステージ 3 の `stack.collect` の `stack` 出力をそのまま `motion.patch_correct.stack` に配線。デフォルト `patch_n = 5` から始めて、より細かくしたいなら 7 も試す。出力 `stack` が最終的なローカル補正済みフレーム、それを `stack.mean` に流して総和を得る。\n\n動作確認:\n  • ステージ 3 までで NCC が ~0.95 (= Challenge 10 の答え) に到達するはず。大幅に低いなら `arith.neg` の出力ポートが `out` (`image` ではない) であること、polyfit 2 本の `zero_mean = on` を確認。\n  • ステージ 4 はこの fixture で +0.001〜0.01 NCC — 小さいが本物の改善。Inspector で `motion.patch_correct` の出力を見てステージ 3 の出力と比較すると、パッチ変位の効果を目視できる。\n  • パイプライン全体は 1024 × 1024 × 8 スタックで ~2 秒。"
   },
   "order": 11
 }
