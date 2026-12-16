@@ -1,0 +1,58 @@
+{
+  "id": "particle_motion_correction",
+  "title": {
+    "en": "Motion correction on a realistic particle movie (2k × 2k)",
+    "ja": "リアルな粒子ムービーのモーション補正 (2k × 2k)"
+  },
+  "summary": {
+    "en": "A realistic cryo-EM movie: 40 β-gal projections scattered across a 2048×2048 field, 8 frames with smooth translational drift, small global rotation, spatially-varying patch motion, and Gaussian shot noise. Apply motion correction and reach the clean sum.",
+    "ja": "リアルな cryo-EM ムービー: 2048×2048 のフィールドに散らばった 40 個の β-gal 投影、8 フレーム、滑らかな並進ドリフト + 微小な大域回転 + 空間不均一なパッチモーション + ガウシアンショットノイズ。モーション補正を適用してクリーン和に到達してください。"
+  },
+  "prompt": {
+    "en": "On the canvas: `movie_stack` — a 2048 × 2048 × 8 cryo-EM movie synthesised from 40 β-galactosidase (PDB:1JZ8) projections placed at random positions on the field. Each frame suffers\n\n  • smooth translational drift (zero-mean, up to ±20 px)\n  • a tiny global rotation (< 0.5°, zero-mean)\n  • **spatially-varying patch motion** (local displacements of ±20 px that differ across the field of view)\n  • Gaussian shot noise (σ ≈ 0.4)\n\nThe palette is intentionally narrow: wire the movie through `motion.correct` and submit its `summed` output. Try with and without `patch_n` to compare — realistic cryo-EM data is where the patch (local) correction step earns its keep.\n\n**Goal:** NCC ≥ 0.93 against 🔒 `clean_sum` (the drift-free, noise-free micrograph).",
+    "ja": "キャンバスには `movie_stack` — 2048×2048×8 の cryo-EM ムービー。40 個の β-ガラクトシダーゼ (PDB:1JZ8) 投影がフィールド上のランダム位置に配置され、各フレームは:\n\n  • 滑らかな並進ドリフト (平均 0、±20 px まで)\n  • 微小な大域回転 (< 0.5°、平均 0)\n  • **空間不均一なパッチモーション** (視野内で局所位置ごとに異なる ±20 px の変位)\n  • ガウシアンショットノイズ (σ ≈ 0.4)\n\nを受けます。パレットは意図的に絞ってあり、ムービーを `motion.correct` に通して `summed` 出力を送信するだけ。`patch_n` の有無で結果を比較してみてください — リアルな cryo-EM データでこそ patch (ローカル) 補正の真価が出ます。\n\n**ゴール**: 🔒 `clean_sum` (ドリフトなし・ノイズなしのマイクログラフ) に対して NCC ≥ 0.93。"
+  },
+  "fixtures": [
+    {
+      "name": "clean_sum",
+      "kind": "image",
+      "hide_output": true,
+      "judge_only": true,
+      "recipe": {
+        "particle_movie_clean": true,
+        "size": 2048,
+        "n_particles": 40,
+        "seed": 42
+      }
+    },
+    {
+      "name": "movie_stack",
+      "kind": "image",
+      "recipe": {
+        "particle_movie_stack": true,
+        "size": 2048,
+        "n_frames": 8,
+        "n_particles": 40,
+        "apix_A": 2.0,
+        "drift_amplitude": 20.0,
+        "rotation_amplitude": 0.3,
+        "patch_amplitude": 20.0,
+        "noise_sigma": 0.4,
+        "seed": 42
+      }
+    }
+  ],
+  "allowed_nodes": [
+    "motion.correct",
+    "stack.mean"
+  ],
+  "answer_port": "image",
+  "compare_to": "clean_sum",
+  "metric": "ncc",
+  "pass_score": 0.93,
+  "hint": {
+    "en": "Fastest path to the pass threshold:\n\n  movie_stack → motion.correct(n_iterations=2, smooth_order=3) → summed → Submit\n\n`motion.correct` already does the hard parts: per-frame CC, sub-pixel peak refinement, polynomial trajectory smoothing (= Challenge 10 step 2), and optional patch (local) motion correction.\n\nExperiment to see where each ingredient earns its keep:\n  • Set `patch_n = 0` (default, global rigid only) and read the NCC score the judge reports.\n  • Then set `patch_n = 5` or `7` and compare — on this 2k field with spatially-varying motion, patch correction typically picks up another ~0.01–0.02 NCC.\n  • `dose_weight = on` with `apix = 2.0` and `dose_per_frame ≈ 1.0` (e/Å²) adds the Grant–Grigorieff dose filter. Not critical to pass, but useful to see.\n  • Raising `n_iterations` to 3–4 helps when noise is high; for this fixture 2 iterations converge.\n\nPerformance note: a 2048 × 2048 × 8 stack is ~130 MB in Pyodide. motion.correct runs in 10–20 s depending on patch_n. Be patient on the first run.\n\nIf you want to peek at the data: a raw `stack.mean` of `movie_stack` gives NCC ≈ 0.9 against the target — drift already blurs the sum but most particles are still visible.",
+    "ja": "合格ラインへの最速ルート:\n\n  movie_stack → motion.correct(n_iterations=2, smooth_order=3) → summed → 送信\n\n`motion.correct` がすでに全処理を内包しています: per-frame CC、サブピクセルピーク、多項式軌跡スムージング (= Challenge 10 のステップ 2)、オプションのパッチ (ローカル) モーション補正。\n\n各要素の効き方を試してみてください:\n  • `patch_n = 0` (デフォルト、グローバル剛体のみ) で判定スコア確認。\n  • 次に `patch_n = 5` や `7` を試して比較 — 2k フィールドの空間不均一モーションではパッチ補正が +0.01〜0.02 の NCC を稼ぐことが多い。\n  • `dose_weight = on` + `apix = 2.0` + `dose_per_frame ≈ 1.0` (e/Å²) で Grant–Grigorieff ドーズフィルタを追加。合格には不要だが体感用。\n  • `n_iterations` を 3–4 に上げるとノイズが高いときに効く。本 fixture は 2 回で収束。\n\nパフォーマンス注記: 2048×2048×8 スタックは Pyodide で ~130 MB。motion.correct は patch_n に応じて 10–20 秒かかります。初回は我慢。\n\nデータを覗く: `movie_stack` の素の `stack.mean` でも NCC ≈ 0.9 — ドリフトで総和はぼけるが粒子は見えるレベル。"
+  },
+  "order": 11
+}

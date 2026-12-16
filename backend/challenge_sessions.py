@@ -127,6 +127,149 @@ def _apply_recipe(recipe: dict, built: dict[str, np.ndarray]) -> np.ndarray:
             noise = rng_n.standard_normal((size, size)).astype(np.float32) * noise_sigma
             frames[i] = (shifted + noise).astype(np.float32)
         return frames
+    if ("particle_movie_stack" in recipe
+            or "particle_movie_clean" in recipe):
+        # 2k × 2k particle-micrograph movie for the patch-motion challenge.
+        # Build ONE clean micrograph of β-gal projections, then
+        # produce `n_frames` warped copies with:
+        #   • Smooth global translation trajectory (dy_g(t), dx_g(t))
+        #   • Smooth global in-plane rotation trajectory θ_g(t)
+        #   • Patch motion: a spatially-varying displacement field whose
+        #     low-frequency components wobble gently across the field of
+        #     view — different regions drift by different amounts.
+        #   • Gaussian shot noise.
+        # `particle_movie_clean` returns the drift-free, noise-free
+        # base micrograph (the judge target).
+        import math as _math
+        from pathlib import Path as _Path
+        from scipy import ndimage as _ndi
+        from spyder.reconstruct import project as _project
+        from . import formats as _fmt
+
+        size = int(recipe.get("size", 2048))
+        n_frames = int(recipe.get("n_frames", 10))
+        n_particles = int(recipe.get("n_particles", 30))
+        apix = float(recipe.get("apix_A", 2.0))
+        drift_amp = float(recipe.get("drift_amplitude", 8.0))
+        rot_amp = float(recipe.get("rotation_amplitude", 0.4))
+        patch_amp = float(recipe.get("patch_amplitude", 5.0))
+        noise = float(recipe.get("noise_sigma", 0.4))
+        seed = int(recipe.get("seed", 42))
+
+        # Build the clean base micrograph by stamping β-gal projections.
+        pdb_map = (_Path(__file__).resolve().parent / "bundled_data"
+                   / "betagal" / "pdb_1jz8_2A.mrc")
+        if not pdb_map.exists():
+            raise FileNotFoundError(f"missing bundled map: {pdb_map}")
+        vol = _fmt.read_array(str(pdb_map)).astype(np.float32)
+        particle_side = vol.shape[0]
+        half = particle_side // 2
+        rng_pos = np.random.default_rng(seed * 1000 + 1)
+        rng_rot = np.random.default_rng(seed * 1000 + 2)
+        min_dist2 = int(particle_side * 1.1) ** 2
+        positions: list[tuple[int, int]] = []
+        tries = 0
+        while len(positions) < n_particles and tries < 20000:
+            y = int(rng_pos.integers(half + 2, size - half - 2))
+            x = int(rng_pos.integers(half + 2, size - half - 2))
+            if all((y - yy) ** 2 + (x - xx) ** 2 >= min_dist2
+                   for yy, xx in positions):
+                positions.append((y, x))
+            tries += 1
+        base = np.zeros((size, size), dtype=np.float32)
+        for (y, x) in positions:
+            phi = float(rng_rot.uniform(0.0, 360.0))
+            theta = float(np.rad2deg(np.arccos(rng_rot.uniform(-1.0, 1.0))))
+            psi = float(rng_rot.uniform(0.0, 360.0))
+            proj = _project(vol, phi, theta, psi).astype(np.float32)
+            y0 = y - half; x0 = x - half
+            base[y0:y0 + particle_side, x0:x0 + particle_side] += proj
+        if "particle_movie_clean" in recipe:
+            return base.astype(np.float32)
+
+        # Global translation trajectory (zero-mean smooth random walk).
+        rng_d = np.random.default_rng(seed + 100)
+        vel = rng_d.standard_normal((n_frames, 2)).astype(np.float32)
+        k = max(1, n_frames // 5)
+        kernel = np.ones(k, dtype=np.float32) / k
+        vel[:, 0] = np.convolve(vel[:, 0], kernel, mode="same")
+        vel[:, 1] = np.convolve(vel[:, 1], kernel, mode="same")
+        pos = np.cumsum(vel, axis=0); pos -= pos.mean(axis=0)
+        peak = max(1e-6, float(np.max(np.abs(pos))))
+        pos = (pos * (drift_amp / peak)).astype(np.float32)
+
+        # Global rotation trajectory (zero-mean, degrees).
+        rng_r = np.random.default_rng(seed + 200)
+        rot = rng_r.standard_normal(n_frames).astype(np.float32)
+        rot = np.convolve(rot, kernel, mode="same")
+        rot -= rot.mean()
+        rot_peak = max(1e-6, float(np.max(np.abs(rot))))
+        rot = rot * (rot_amp / rot_peak)
+
+        # Patch motion: per-frame (G, G, 2) low-frequency displacement grid.
+        # Use a finer G (7×7) so different regions of the FOV wobble
+        # distinctly — this is what makes patch-aware motion correction
+        # beat a global-rigid fit. Each (pyi, pxi) patch has its own
+        # independent low-frequency trajectory; neighbouring patches are
+        # NOT spatially smoothed, so the field is intentionally varied.
+        G = 7
+        rng_p = np.random.default_rng(seed + 300)
+        patch_field = rng_p.standard_normal((n_frames, G, G, 2)).astype(np.float32)
+        # Light temporal smoothing (shorter kernel than global drift so the
+        # per-patch trajectories keep their distinctness).
+        tk = max(1, n_frames // 8)
+        tkernel = np.ones(tk, dtype=np.float32) / tk
+        for pyi in range(G):
+            for pxi in range(G):
+                for ax in (0, 1):
+                    patch_field[:, pyi, pxi, ax] = np.convolve(
+                        patch_field[:, pyi, pxi, ax], tkernel, mode="same")
+        # Zero-mean per-axis across time and ACROSS PATCHES so the global
+        # drift component doesn't leak into the patch field (keeps them
+        # orthogonal — global correction handles global, patch handles
+        # local).
+        patch_field -= patch_field.mean(axis=(0, 1, 2), keepdims=True)
+        patch_peak = max(1e-6, float(np.max(np.abs(patch_field))))
+        patch_field = patch_field * (patch_amp / patch_peak)
+
+        # Patch-centre coordinates for bilinear upsample.
+        cy_grid = np.array([(i + 0.5) * size / G for i in range(G)],
+                            dtype=np.float32)
+        cx_grid = np.array([(j + 0.5) * size / G for j in range(G)],
+                            dtype=np.float32)
+        yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+        step_y = float(cy_grid[1] - cy_grid[0])
+        step_x = float(cx_grid[1] - cx_grid[0])
+        gy = ((yy - cy_grid[0]) / step_y).clip(0, G - 1)
+        gx = ((xx - cx_grid[0]) / step_x).clip(0, G - 1)
+
+        # Rotation centre.
+        cy_img = (size - 1) / 2.0
+        cx_img = (size - 1) / 2.0
+
+        rng_n = np.random.default_rng(seed + 400)
+        frames = np.empty((n_frames, size, size), dtype=np.float32)
+        for i in range(n_frames):
+            # Global rotation: resample base about centre.
+            if abs(rot[i]) > 1e-6:
+                rotated = _ndi.rotate(base, float(rot[i]), reshape=False,
+                                       order=1, mode="constant", cval=0.0)
+            else:
+                rotated = base
+            # Dense patch displacement upsampled from (G, G, 2)
+            field_y = _ndi.map_coordinates(
+                patch_field[i, :, :, 0], [gy, gx], order=1, mode="nearest")
+            field_x = _ndi.map_coordinates(
+                patch_field[i, :, :, 1], [gy, gx], order=1, mode="nearest")
+            # Sampling coordinates = (y, x) + global drift + local patch.
+            src_y = yy + float(pos[i, 0]) + field_y
+            src_x = xx + float(pos[i, 1]) + field_x
+            warped = _ndi.map_coordinates(
+                rotated, [src_y, src_x], order=1,
+                mode="constant", cval=0.0)
+            noise_frame = rng_n.standard_normal((size, size)).astype(np.float32) * noise
+            frames[i] = (warped + noise_frame).astype(np.float32)
+        return frames
     if "pdb_volume" in recipe:
         # Load a bundled PDB-derived density map from backend/bundled_data/betagal/.
         # `source` selects which .mrc file (allowlisted to the betagal/ folder
